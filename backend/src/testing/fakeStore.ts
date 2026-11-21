@@ -146,17 +146,6 @@ export function createFakeStore(
       return stats;
     },
 
-    async countReviewsSince(installationId, since) {
-      return state.reviews.filter((r) => r.installationId === installationId && r.createdAt >= since).length;
-    },
-
-    async findReview({ repoName, prNumber, commitSha }) {
-      const review = state.reviews.find(
-        (r) => r.repoName === repoName && r.prNumber === prNumber && r.commitSha === commitSha
-      );
-      return review ? copyReview(review) : null;
-    },
-
     async createReview({ issues = [], ...review }) {
       const duplicate = review.commitSha !== null && review.commitSha !== undefined && state.reviews.some(
         (r) => r.repoName === review.repoName && r.prNumber === review.prNumber && r.commitSha === review.commitSha

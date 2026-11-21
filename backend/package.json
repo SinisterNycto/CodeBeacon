@@ -4,7 +4,7 @@
   "description": "",
   "main": "dist/index.js",
   "scripts": {
-    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "test": "node --import tsx --test --test-concurrency=1 \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/index.js",
@@ -23,6 +23,7 @@
     "express": "^4.22.2",
     "express-async-errors": "^3.1.1",
     "express-rate-limit": "^7.5.1",
+    "pg-boss": "^12.38.2",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
     "resend": "^6.17.1"

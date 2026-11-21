@@ -1,20 +1,11 @@
-import type { Prisma, PrismaClient } from '@prisma/client';
-import type { QueueDb, ReviewStats, RunStatus, Store } from './types.js';
+import type { PrismaClient } from '@prisma/client';
+import { fromPrisma } from 'pg-boss';
+import type { ReviewStats, RunStatus, Store } from './types.js';
 
 // Admission locks live in their own advisory-lock namespace (the first key),
 // so they can't collide with anyone else's locks on the same database.
 const ADMISSION_LOCK_NAMESPACE = 1;
 const ACTIVE: RunStatus[] = ['queued', 'running', 'done'];
-
-/** Lets pg-boss run its SQL on our open Prisma transaction. */
-function queueDbFor(tx: Prisma.TransactionClient): QueueDb {
-  return {
-    async executeSql(text, values = []) {
-      const rows = await tx.$queryRawUnsafe<any[]>(text, ...values); // any: rows are pg-boss's own
-      return { rows };
-    },
-  };
-}
 
 export const EMPTY_STATS: Readonly<ReviewStats> = Object.freeze({
   totalReviews: 0, totalIssues: 0, critical: 0, warning: 0, suggestion: 0,
@@ -107,14 +98,6 @@ export function createStore(prisma: PrismaClient): Store {
       return stats;
     },
 
-    async countReviewsSince(installationId, since) {
-      return prisma.review.count({ where: { installationId, createdAt: { gte: since } } });
-    },
-
-    async findReview({ repoName, prNumber, commitSha }) {
-      return prisma.review.findFirst({ where: { repoName, prNumber, commitSha } });
-    },
-
     async createReview({ issues = [], ...review }) {
       return prisma.review.create({
         data: {
@@ -175,7 +158,8 @@ export function createStore(prisma: PrismaClient): Store {
           : await tx.reviewRun.create({ data: fields });
 
         if (status === 'skipped') return { outcome: 'skipped' as const, run };
-        await enqueue(run, queueDbFor(tx));
+        // pg-boss's Prisma adapter runs the job insert on this transaction.
+        await enqueue(run, fromPrisma(tx));
         return { outcome: 'queued' as const, run };
       });
     },

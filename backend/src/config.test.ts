@@ -38,3 +38,16 @@ test('loadConfig splits FRONTEND_ORIGIN into authorized parties', () => {
 test('loadConfig rejects a non-numeric review cap', () => {
   assert.throws(() => loadConfig({ ...fullEnv, MAX_REVIEWS_PER_INSTALLATION_PER_DAY: 'lots' }), /MAX_REVIEWS_PER_INSTALLATION_PER_DAY/);
 });
+
+test('loadConfig has queue defaults that let the database sleep', () => {
+  const config = loadConfig(fullEnv);
+  assert.equal(config.reviewConcurrency, 2);
+  assert.equal(config.queuePollIntervalSeconds, 600);
+  assert.equal(config.queueRetryLimit, 3);
+  assert.equal(config.queueRetryDelaySeconds, 30);
+});
+
+test('loadConfig allows a retry limit of zero but not a negative one', () => {
+  assert.equal(loadConfig({ ...fullEnv, QUEUE_RETRY_LIMIT: '0' }).queueRetryLimit, 0);
+  assert.throws(() => loadConfig({ ...fullEnv, QUEUE_RETRY_LIMIT: '-1' }), /QUEUE_RETRY_LIMIT/);
+});

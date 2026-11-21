@@ -92,14 +92,6 @@ function storeContract(label: string, makeStore: () => Store | Promise<Store>) {
     assert.deepEqual(await store.reviewedRepos(), [{ repoName: 'acme/api', installationId: 99 }]);
   });
 
-  test(`${label}: countReviewsSince counts one installation inside the window`, async () => {
-    const store = await makeStore();
-    await store.createReview(review({ commitSha: 'old', createdAt: new Date('2020-01-01') }));
-    await store.createReview(review({ commitSha: 'new' }));
-    await store.createReview(review({ commitSha: 'other', installationId: 11 }));
-    assert.equal(await store.countReviewsSince(10, new Date(Date.now() - 86_400_000)), 1);
-  });
-
   test(`${label}: saveRepoAccess upserts one row per user and repo`, async () => {
     const store = await makeStore();
     const user = await store.syncUser({ clerkId: 'c1', githubId: 1, githubLogin: 'x' });

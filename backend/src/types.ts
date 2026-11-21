@@ -102,8 +102,6 @@ export interface Store {
   saveRepoAccess(userId: string, repoName: string, canRead: boolean, checkedAt: Date): Promise<void>;
   listReviews(input: { repoNames: string[]; repo?: string; limit?: number }): Promise<ReviewWithIssues[]>;
   reviewStats(repoNames: string[]): Promise<ReviewStats>;
-  countReviewsSince(installationId: number, since: Date): Promise<number>;
-  findReview(input: { repoName: string; prNumber: number; commitSha: string }): Promise<Review | null>;
   createReview(data: NewReview): Promise<ReviewWithIssues>;
   alertRecipients(githubId: number): Promise<string[]>;
 

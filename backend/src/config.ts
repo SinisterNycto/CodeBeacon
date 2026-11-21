@@ -25,6 +25,16 @@ function positiveInt(env: Env, name: string, fallback: number): number {
   return parsed;
 }
 
+function nonNegativeInt(env: Env, name: string, fallback: number): number {
+  const raw = value(env, name);
+  if (!raw) return fallback;
+  const parsed = Number(raw);
+  if (!Number.isInteger(parsed) || parsed < 0) {
+    throw new Error(`${name} must be a non-negative integer, got "${raw}"`);
+  }
+  return parsed;
+}
+
 function list(env: Env, name: string): string[] {
   return value(env, name)
     .split(',')
@@ -58,6 +68,13 @@ export function loadConfig(env: Env = process.env) {
     maxReviewsPerInstallationPerDay: positiveInt(env, 'MAX_REVIEWS_PER_INSTALLATION_PER_DAY', 50),
     repoAccessTtlMs: positiveInt(env, 'REPO_ACCESS_TTL_MS', 10 * 60 * 1000),
     logLevel: value(env, 'LOG_LEVEL') || 'info',
+    reviewConcurrency: positiveInt(env, 'REVIEW_CONCURRENCY', 2),
+    // The worker is woken in process after every enqueue and retry delay, so
+    // polling is only a backstop. A slow poll lets a serverless database
+    // (Neon) scale to zero between reviews.
+    queuePollIntervalSeconds: positiveInt(env, 'QUEUE_POLL_INTERVAL_SECONDS', 600),
+    queueRetryLimit: nonNegativeInt(env, 'QUEUE_RETRY_LIMIT', 3),
+    queueRetryDelaySeconds: positiveInt(env, 'QUEUE_RETRY_DELAY_SECONDS', 30),
   });
 }
 
