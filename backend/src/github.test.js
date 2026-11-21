@@ -1,0 +1,61 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { createGithub } = require('./github');
+
+function httpError(status) {
+  return Object.assign(new Error(`HTTP ${status}`), { status });
+}
+
+function fakeApp({ permission, permissionError, installationId, installationError } = {}) {
+  const requests = [];
+  const octokit = {
+    async request(route, params) {
+      requests.push({ route, params });
+      if (permissionError) throw permissionError;
+      return { data: { permission } };
+    },
+  };
+  return {
+    requests,
+    async getInstallationOctokit(id) {
+      requests.push({ installation: id });
+      return octokit;
+    },
+    octokit: {
+      async request(route, params) {
+        requests.push({ route, params });
+        if (installationError) throw installationError;
+        return { data: { id: installationId } };
+      },
+    },
+  };
+}
+
+const config = { githubAppId: '1', githubPrivateKey: 'key' };
+const make = (app) => createGithub(config, { app });
+
+test('canRead is true for any permission other than none', async () => {
+  for (const permission of ['admin', 'write', 'read']) {
+    assert.equal(await make(fakeApp({ permission })).canRead(1, 'acme/api', 'octocat'), true);
+  }
+  assert.equal(await make(fakeApp({ permission: 'none' })).canRead(1, 'acme/api', 'octocat'), false);
+});
+
+test('canRead asks about the right repo and user with the installation token', async () => {
+  const app = fakeApp({ permission: 'read' });
+  await make(app).canRead(42, 'acme/api', 'octocat');
+  assert.deepEqual(app.requests[0], { installation: 42 });
+  assert.equal(app.requests[1].route, 'GET /repos/{owner}/{repo}/collaborators/{username}/permission');
+  assert.deepEqual(app.requests[1].params, { owner: 'acme', repo: 'api', username: 'octocat' });
+});
+
+test('canRead is false on 404 and rethrows other errors', async () => {
+  assert.equal(await make(fakeApp({ permissionError: httpError(404) })).canRead(1, 'acme/api', 'x'), false);
+  await assert.rejects(make(fakeApp({ permissionError: httpError(502) })).canRead(1, 'acme/api', 'x'), /502/);
+});
+
+test('installationIdFor returns the id, or null when the app is not installed', async () => {
+  assert.equal(await make(fakeApp({ installationId: 77 })).installationIdFor('acme/api'), 77);
+  assert.equal(await make(fakeApp({ installationError: httpError(404) })).installationIdFor('acme/api'), null);
+  await assert.rejects(make(fakeApp({ installationError: httpError(500) })).installationIdFor('acme/api'), /500/);
+});

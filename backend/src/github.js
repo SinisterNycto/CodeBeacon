@@ -1,19 +1,6 @@
 const { App } = require('@octokit/app');
 const { formatDiff, buildLineMap, splitIssues } = require('./diffLines');
 
-if (!process.env.GITHUB_APP_ID || !process.env.GITHUB_PRIVATE_KEY) {
-  console.warn("WARNING: GITHUB_APP_ID or GITHUB_PRIVATE_KEY is missing.");
-}
-
-const app = new App({
-  appId: process.env.GITHUB_APP_ID,
-  privateKey: process.env.GITHUB_PRIVATE_KEY?.replace(/\\n/g, '\n'),
-});
-
-async function getOctokit(installationId) {
-  return await app.getInstallationOctokit(installationId);
-}
-
 async function getPRFiles(octokit, owner, repo, pull_number) {
   const route = "GET /repos/{owner}/{repo}/pulls/{pull_number}/files";
   const params = { owner, repo, pull_number, per_page: 100 };
@@ -98,8 +85,66 @@ async function postReviewComments(octokit, owner, repo, pull_number, commit_id, 
   }
 }
 
+function splitRepo(repoFullName) {
+  const [owner, repo] = String(repoFullName).split('/');
+  return { owner, repo };
+}
+
+/**
+ * Everything that talks to GitHub as our app. `app` can be injected in tests.
+ */
+function createGithub({ githubAppId, githubPrivateKey }, { app } = {}) {
+  const githubApp = app ?? new App({ appId: githubAppId, privateKey: githubPrivateKey });
+
+  async function getOctokit(installationId) {
+    return githubApp.getInstallationOctokit(installationId);
+  }
+
+  // Uses the installation token, so it works for any user without needing
+  // their own GitHub token. GitHub answers admin/write/read/none.
+  async function canRead(installationId, repoFullName, login) {
+    const octokit = await getOctokit(installationId);
+    try {
+      const { data } = await octokit.request(
+        'GET /repos/{owner}/{repo}/collaborators/{username}/permission',
+        { ...splitRepo(repoFullName), username: login }
+      );
+      return data.permission !== 'none';
+    } catch (error) {
+      if (error.status === 404) return false;
+      throw error;
+    }
+  }
+
+  async function installationIdFor(repoFullName) {
+    try {
+      const { data } = await githubApp.octokit.request(
+        'GET /repos/{owner}/{repo}/installation',
+        splitRepo(repoFullName)
+      );
+      return data.id;
+    } catch (error) {
+      if (error.status === 404) return null;
+      throw error;
+    }
+  }
+
+  return { getOctokit, getPRFiles, postReviewComments, canRead, installationIdFor };
+}
+
+// Temporary default instance for webhook.js until it takes its dependencies
+// as arguments.
+let defaultGithub;
+function getOctokit(installationId) {
+  if (!defaultGithub) {
+    const { loadConfig } = require('./config');
+    defaultGithub = createGithub(loadConfig());
+  }
+  return defaultGithub.getOctokit(installationId);
+}
+
 module.exports = {
-  app,
+  createGithub,
   getOctokit,
   getPRFiles,
   postReviewComments,
