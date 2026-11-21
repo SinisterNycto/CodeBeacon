@@ -1,4 +1,4 @@
-import type { Issue, RepoAccessRow, ReviewStats, ReviewWithIssues, Store, User } from '../types.js';
+import type { Issue, RepoAccessRow, ReviewRun, ReviewStats, ReviewWithIssues, RunStatus, Store, User } from '../types.js';
 import { EMPTY_STATS } from '../store.js';
 
 type SeedUser = Partial<User> & { id: string; clerkId: string };
@@ -13,6 +13,7 @@ export interface FakeStore extends Store {
     users: User[];
     reviews: ReviewWithIssues[];
     repoAccess: SeedAccess[];
+    runs: ReviewRun[];
   };
 }
 
@@ -20,6 +21,8 @@ export interface FakeStore extends Store {
  * In-memory Store with the same behaviour as store.ts. The contract tests in
  * store.test.ts run against both, so the two can't drift apart.
  */
+const ACTIVE: RunStatus[] = ['queued', 'running', 'done'];
+
 export function createFakeStore(
   { users = [], reviews = [], repoAccess = [] }: { users?: SeedUser[]; reviews?: SeedReview[]; repoAccess?: SeedAccess[] } = {},
 ): FakeStore {
@@ -56,6 +59,7 @@ export function createFakeStore(
       };
     }),
     repoAccess: repoAccess.map((row) => ({ ...row })),
+    runs: [],
   };
 
   const copyReview = (review: ReviewWithIssues): ReviewWithIssues => ({
@@ -181,5 +185,117 @@ export function createFakeStore(
         .map((user) => user.alertEmail as string);
       return [...new Set(emails)];
     },
+
+    // No awaits between the checks and the write, so each call is atomic
+    // in a single-threaded event loop, like the advisory lock in store.ts.
+    async admitRun(input, { dailyLimit, since }, enqueue) {
+      const sameDelivery = state.runs.find((r) => r.deliveryId === input.deliveryId);
+      if (sameDelivery) return { outcome: 'duplicate', run: { ...sameDelivery } };
+
+      const sameCommit = (r: { repoName: string; prNumber: number; commitSha: string | null }) => (
+        r.repoName === input.repoName && r.prNumber === input.prNumber && r.commitSha === input.commitSha
+      );
+      const existing = state.runs.find(sameCommit);
+      if (existing && ACTIVE.includes(existing.status)) return { outcome: 'duplicate', run: { ...existing } };
+      if (!existing) {
+        const legacy = state.reviews.find(sameCommit);
+        if (legacy) {
+          const run = newRun({ ...input, status: 'done', reviewId: legacy.id, finishedAt: new Date() });
+          state.runs.push(run);
+          return { outcome: 'duplicate', run: { ...run } };
+        }
+      }
+
+      const used = state.runs.filter((r) => (
+        r.installationId === input.installationId && r.queuedAt >= since && r.status !== 'skipped'
+      )).length;
+      const status: RunStatus = used >= dailyLimit ? 'skipped' : 'queued';
+      const fields = {
+        ...input,
+        status,
+        error: status === 'skipped' ? 'daily_limit' : null,
+        queuedAt: new Date(),
+        startedAt: null,
+        finishedAt: status === 'skipped' ? new Date() : null,
+      };
+      const before = existing ? { ...existing } : null;
+      const run = existing ? Object.assign(existing, fields) : newRun(fields);
+      if (!existing) state.runs.push(run);
+
+      if (status === 'skipped') return { outcome: 'skipped', run: { ...run } };
+      try {
+        await enqueue({ ...run }, null);
+      } catch (error) {
+        // Roll back, as the real transaction would.
+        if (before) Object.assign(run, before);
+        else state.runs.splice(state.runs.indexOf(run), 1);
+        throw error;
+      }
+      return { outcome: 'queued', run: { ...run } };
+    },
+
+    async getRun(id) {
+      const run = state.runs.find((r) => r.id === id);
+      return run ? { ...run } : null;
+    },
+
+    async startRun(id) {
+      const run = state.runs.find((r) => r.id === id);
+      if (!run || (run.status !== 'queued' && run.status !== 'running')) return null;
+      Object.assign(run, { status: 'running', attempts: run.attempts + 1, startedAt: new Date() });
+      return { ...run };
+    },
+
+    async requeueRun(id, error) {
+      Object.assign(findRun(id), { status: 'queued', error });
+    },
+
+    async failRun(id, error) {
+      Object.assign(findRun(id), { status: 'failed', error, finishedAt: new Date() });
+    },
+
+    async skipRun(id, reason) {
+      Object.assign(findRun(id), { status: 'skipped', error: reason, finishedAt: new Date() });
+    },
+
+    async completeRun(id, { verdict, summary, issues }) {
+      const run = findRun(id);
+      const review = await this.createReview({
+        repoName: run.repoName,
+        prNumber: run.prNumber,
+        prTitle: run.prTitle,
+        prAuthor: run.prAuthor,
+        prAuthorId: run.prAuthorId,
+        installationId: run.installationId,
+        commitSha: run.commitSha,
+        verdict,
+        summary,
+        issues,
+      });
+      Object.assign(run, { status: 'done', reviewId: review.id, error: null, finishedAt: new Date() });
+      return review;
+    },
   };
+
+  function findRun(runId: string): ReviewRun {
+    const run = state.runs.find((r) => r.id === runId);
+    if (!run) throw new Error(`No run ${runId}`);
+    return run;
+  }
+
+  function newRun(fields: Partial<ReviewRun> & Pick<ReviewRun, 'installationId' | 'repoName' | 'prNumber' | 'prTitle' | 'prAuthor' | 'commitSha'>): ReviewRun {
+    return {
+      id: id('run'),
+      deliveryId: null,
+      prAuthorId: null,
+      status: 'queued',
+      attempts: 0,
+      error: null,
+      queuedAt: new Date(),
+      startedAt: null,
+      finishedAt: null,
+      reviewId: null,
+      ...fields,
+    };
+  }
 }

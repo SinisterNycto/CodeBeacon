@@ -21,6 +21,7 @@ model Review {
   commitSha      String?
   createdAt      DateTime @default(now())
   issues         Issue[]
+  run            ReviewRun?
 
   @@unique([repoName, prNumber, commitSha])
   @@index([repoName, createdAt])
@@ -57,4 +58,37 @@ model RepoAccess {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, repoName])
+}
+
+enum RunStatus {
+  queued
+  running
+  done
+  failed
+  skipped
+}
+
+// One attempt to review one commit, from webhook delivery to finished review.
+// A Review row exists only for a run that reached `done`.
+model ReviewRun {
+  id             String    @id @default(cuid())
+  deliveryId     String?   @unique
+  installationId Int
+  repoName       String
+  prNumber       Int
+  prTitle        String
+  prAuthor       String
+  prAuthorId     Int?
+  commitSha      String
+  status         RunStatus @default(queued)
+  attempts       Int       @default(0)
+  error          String?
+  queuedAt       DateTime  @default(now())
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  reviewId       String?   @unique
+  review         Review?   @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+
+  @@unique([repoName, prNumber, commitSha])
+  @@index([installationId, queuedAt])
 }

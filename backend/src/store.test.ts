@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { PrismaClient } from '@prisma/client';
 import { createFakeStore } from './testing/fakeStore.js';
 import { createStore } from './store.js';
-import type { NewReview, Store } from './types.js';
+import type { NewReview, ReviewRun, RunInput, Store } from './types.js';
 
 /**
  * Behaviour both stores must share. Always runs against the fake; runs against
@@ -109,6 +109,192 @@ function storeContract(label: string, makeStore: () => Store | Promise<Store>) {
     assert.equal(rows.length, 1);
     assert.equal(rows[0].canRead, true);
   });
+
+  // --- review runs ---
+
+  const runInput = (overrides: Partial<RunInput> = {}): RunInput => ({
+    deliveryId: 'd1',
+    installationId: 10,
+    repoName: 'acme/api',
+    prNumber: 1,
+    prTitle: 'Add thing',
+    prAuthor: 'octocat',
+    prAuthorId: 1,
+    commitSha: 'sha1',
+    ...overrides,
+  });
+  const window = () => ({ dailyLimit: 2, since: new Date(Date.now() - 86_400_000) });
+  const recorder = () => {
+    const calls: string[] = [];
+    return { calls, enqueue: async (run: ReviewRun) => { calls.push(run.id); } };
+  };
+
+  test(`${label}: first delivery is queued and enqueued once`, async () => {
+    const store = await makeStore();
+    const { calls, enqueue } = recorder();
+    const result = await store.admitRun(runInput(), window(), enqueue);
+    assert.equal(result.outcome, 'queued');
+    assert.equal(result.run.status, 'queued');
+    assert.equal(result.run.attempts, 0);
+    assert.deepEqual(calls, [result.run.id]);
+  });
+
+  test(`${label}: the same delivery id again is a duplicate and is not enqueued`, async () => {
+    const store = await makeStore();
+    const { calls, enqueue } = recorder();
+    const first = await store.admitRun(runInput(), window(), enqueue);
+    const again = await store.admitRun(runInput(), window(), enqueue);
+    assert.equal(again.outcome, 'duplicate');
+    assert.equal(again.run.id, first.run.id);
+    assert.equal(calls.length, 1);
+  });
+
+  test(`${label}: a new delivery for a queued, running or done commit is a duplicate`, async () => {
+    const store = await makeStore();
+    const { calls, enqueue } = recorder();
+    const { run } = await store.admitRun(runInput(), window(), enqueue);
+    assert.equal((await store.admitRun(runInput({ deliveryId: 'd2' }), window(), enqueue)).outcome, 'duplicate');
+    await store.startRun(run.id);
+    assert.equal((await store.admitRun(runInput({ deliveryId: 'd3' }), window(), enqueue)).outcome, 'duplicate');
+    await store.completeRun(run.id, { verdict: 'COMMENT', summary: 'ok', issues: [] });
+    assert.equal((await store.admitRun(runInput({ deliveryId: 'd4' }), window(), enqueue)).outcome, 'duplicate');
+    assert.equal(calls.length, 1);
+  });
+
+  test(`${label}: a commit reviewed before runs existed is a duplicate`, async () => {
+    const store = await makeStore();
+    await store.createReview(review({ commitSha: 'sha1' }));
+    const { calls, enqueue } = recorder();
+    assert.equal((await store.admitRun(runInput(), window(), enqueue)).outcome, 'duplicate');
+    assert.equal(calls.length, 0);
+  });
+
+  test(`${label}: a new delivery for a failed commit re-queues the same run`, async () => {
+    const store = await makeStore();
+    const { calls, enqueue } = recorder();
+    const { run } = await store.admitRun(runInput(), window(), enqueue);
+    await store.startRun(run.id);
+    await store.failRun(run.id, 'model exploded');
+    const again = await store.admitRun(runInput({ deliveryId: 'd2' }), window(), enqueue);
+    assert.equal(again.outcome, 'queued');
+    assert.equal(again.run.id, run.id);
+    assert.equal(again.run.deliveryId, 'd2');
+    assert.equal(again.run.error, null);
+    assert.deepEqual(calls, [run.id, run.id]);
+  });
+
+  test(`${label}: at the daily limit a run is skipped and not enqueued`, async () => {
+    const store = await makeStore();
+    const { calls, enqueue } = recorder();
+    await store.admitRun(runInput({ deliveryId: 'a', commitSha: 'a' }), window(), enqueue);
+    await store.admitRun(runInput({ deliveryId: 'b', commitSha: 'b' }), window(), enqueue);
+    const third = await store.admitRun(runInput({ deliveryId: 'c', commitSha: 'c' }), window(), enqueue);
+    assert.equal(third.outcome, 'skipped');
+    assert.equal(third.run.status, 'skipped');
+    assert.equal(third.run.error, 'daily_limit');
+    assert.equal(calls.length, 2);
+  });
+
+  test(`${label}: the limit ignores other installations and skipped runs`, async () => {
+    const store = await makeStore();
+    const { enqueue } = recorder();
+    const always = (dailyLimit: number) => ({ dailyLimit, since: new Date(0) });
+    await store.admitRun(runInput({ deliveryId: 'b', commitSha: 'b', installationId: 11 }), always(5), enqueue);
+    assert.equal((await store.admitRun(runInput({ deliveryId: 'c', commitSha: 'c' }), always(0), enqueue)).outcome, 'skipped');
+    assert.equal((await store.admitRun(runInput({ deliveryId: 'd', commitSha: 'd' }), always(1), enqueue)).outcome, 'queued');
+  });
+
+  test(`${label}: the limit only counts runs queued inside the window`, async () => {
+    const store = await makeStore();
+    const { enqueue } = recorder();
+    await store.admitRun(runInput({ deliveryId: 'a', commitSha: 'a' }), window(), enqueue);
+    const later = { dailyLimit: 1, since: new Date(Date.now() + 60_000) };
+    assert.equal((await store.admitRun(runInput({ deliveryId: 'e', commitSha: 'e' }), later, enqueue)).outcome, 'queued');
+    const now = { dailyLimit: 1, since: new Date(Date.now() - 60_000) };
+    assert.equal((await store.admitRun(runInput({ deliveryId: 'f', commitSha: 'f' }), now, enqueue)).outcome, 'skipped');
+  });
+
+  test(`${label}: a skipped commit is re-queued by a later delivery under the limit`, async () => {
+    const store = await makeStore();
+    const { calls, enqueue } = recorder();
+    const skipped = await store.admitRun(runInput(), { dailyLimit: 0, since: new Date(0) }, enqueue);
+    assert.equal(skipped.outcome, 'skipped');
+    const again = await store.admitRun(runInput({ deliveryId: 'd2' }), window(), enqueue);
+    assert.equal(again.outcome, 'queued');
+    assert.equal(again.run.id, skipped.run.id);
+    assert.equal(calls.length, 1);
+  });
+
+  test(`${label}: enqueue throwing leaves no run behind`, async () => {
+    const store = await makeStore();
+    await assert.rejects(
+      store.admitRun(runInput(), window(), async () => { throw new Error('queue down'); }),
+      /queue down/,
+    );
+    const { calls, enqueue } = recorder();
+    const retry = await store.admitRun(runInput(), window(), enqueue);
+    assert.equal(retry.outcome, 'queued');
+    assert.equal(calls.length, 1);
+  });
+
+  test(`${label}: startRun counts attempts and refuses a finished run`, async () => {
+    const store = await makeStore();
+    const { run } = await store.admitRun(runInput(), window(), recorder().enqueue);
+    const first = await store.startRun(run.id);
+    assert.equal(first?.status, 'running');
+    assert.equal(first?.attempts, 1);
+    assert.ok(first?.startedAt instanceof Date);
+    await store.requeueRun(run.id, 'HTTP 429');
+    const queued = await store.getRun(run.id);
+    assert.equal(queued?.status, 'queued');
+    assert.equal(queued?.error, 'HTTP 429');
+    assert.equal((await store.startRun(run.id))?.attempts, 2);
+    await store.failRun(run.id, 'gave up');
+    assert.equal(await store.startRun(run.id), null);
+    const failed = await store.getRun(run.id);
+    assert.equal(failed?.status, 'failed');
+    assert.ok(failed?.finishedAt instanceof Date);
+  });
+
+  test(`${label}: a running run can be started again after a crash`, async () => {
+    const store = await makeStore();
+    const { run } = await store.admitRun(runInput(), window(), recorder().enqueue);
+    await store.startRun(run.id);
+    assert.equal((await store.startRun(run.id))?.attempts, 2);
+  });
+
+  test(`${label}: skipRun records the reason`, async () => {
+    const store = await makeStore();
+    const { run } = await store.admitRun(runInput(), window(), recorder().enqueue);
+    await store.startRun(run.id);
+    await store.skipRun(run.id, 'empty_diff');
+    const skipped = await store.getRun(run.id);
+    assert.equal(skipped?.status, 'skipped');
+    assert.equal(skipped?.error, 'empty_diff');
+  });
+
+  test(`${label}: completeRun saves the review from the run and links it`, async () => {
+    const store = await makeStore();
+    const { run } = await store.admitRun(runInput(), window(), recorder().enqueue);
+    await store.startRun(run.id);
+    const saved = await store.completeRun(run.id, {
+      verdict: 'REQUEST_CHANGES',
+      summary: 'Risky.',
+      issues: [{ file: 'a.js', line: 3, severity: 'critical', message: 'boom' }],
+    });
+    assert.equal(saved.repoName, 'acme/api');
+    assert.equal(saved.prNumber, 1);
+    assert.equal(saved.commitSha, 'sha1');
+    assert.equal(saved.installationId, 10);
+    assert.equal(saved.prAuthorId, 1);
+    assert.equal(saved.issueCount, 1);
+    assert.equal(saved.issues[0].message, 'boom');
+    const done = await store.getRun(run.id);
+    assert.equal(done?.status, 'done');
+    assert.equal(done?.reviewId, saved.id);
+    assert.equal(done?.error, null);
+    assert.deepEqual((await store.listReviews({ repoNames: ['acme/api'] })).map((r) => r.id), [saved.id]);
+  });
 }
 
 storeContract('fake store', () => createFakeStore());
@@ -117,8 +303,37 @@ if (process.env.TEST_DATABASE_URL) {
   const prisma = new PrismaClient({ datasources: { db: { url: process.env.TEST_DATABASE_URL } } });
 
   storeContract('postgres store', async () => {
-    await prisma.$executeRawUnsafe('TRUNCATE "Issue", "Review", "RepoAccess", "User" CASCADE');
+    await prisma.$executeRawUnsafe('TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User" CASCADE');
     return createStore(prisma);
+  });
+
+  // Only a real database can show that admission is atomic under concurrency.
+  const concurrentInput = (i: number, overrides: Partial<RunInput> = {}): RunInput => ({
+    deliveryId: `d${i}`, installationId: 10, repoName: 'acme/api', prNumber: i, prTitle: 't',
+    prAuthor: 'octocat', prAuthorId: 1, commitSha: `sha${i}`, ...overrides,
+  });
+
+  test('postgres store: ten concurrent admits for one installation with limit 2 -> 2 queued, 8 skipped', async () => {
+    await prisma.$executeRawUnsafe('TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User" CASCADE');
+    const store = createStore(prisma);
+    const limit = { dailyLimit: 2, since: new Date(Date.now() - 86_400_000) };
+    const results = await Promise.all(
+      Array.from({ length: 10 }, (_, i) => store.admitRun(concurrentInput(i), limit, async () => {})),
+    );
+    const outcomes = results.map((r) => r.outcome).sort();
+    assert.deepEqual(outcomes, [...Array(8).fill('skipped'), 'queued', 'queued'].sort());
+  });
+
+  test('postgres store: two concurrent deliveries for one commit -> one queued, one duplicate', async () => {
+    await prisma.$executeRawUnsafe('TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User" CASCADE');
+    const store = createStore(prisma);
+    const limit = { dailyLimit: 50, since: new Date(Date.now() - 86_400_000) };
+    let enqueued = 0;
+    const results = await Promise.all([1, 2].map((i) => (
+      store.admitRun(concurrentInput(i, { prNumber: 7, commitSha: 'same' }), limit, async () => { enqueued += 1; })
+    )));
+    assert.deepEqual(results.map((r) => r.outcome).sort(), ['duplicate', 'queued']);
+    assert.equal(enqueued, 1);
   });
 
   test.after(() => prisma.$disconnect());

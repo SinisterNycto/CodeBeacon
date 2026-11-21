@@ -1,8 +1,8 @@
-import type { Issue, Review, User } from '@prisma/client';
+import type { Issue, Review, ReviewRun, RunStatus, User } from '@prisma/client';
 import type { Config } from './config.js';
 
 export type { Config };
-export type { Issue, Review, User };
+export type { Issue, Review, ReviewRun, RunStatus, User };
 
 export type Verdict = 'APPROVE' | 'REQUEST_CHANGES' | 'COMMENT';
 export type Severity = 'critical' | 'warning' | 'suggestion';
@@ -58,6 +58,37 @@ export interface RepoAccessRow {
   checkedAt: Date;
 }
 
+/** What a webhook delivery tells us about the commit to review. */
+export interface RunInput {
+  deliveryId: string;
+  installationId: number;
+  repoName: string;
+  prNumber: number;
+  prTitle: string;
+  prAuthor: string;
+  prAuthorId: number | null;
+  commitSha: string;
+}
+
+export type AdmitOutcome = 'queued' | 'duplicate' | 'skipped';
+
+/**
+ * Runs SQL on the admission transaction. pg-boss accepts this shape as its
+ * `db` option, so the job insert commits or rolls back with the run row.
+ */
+export interface QueueDb {
+  executeSql(text: string, values?: unknown[]): Promise<{ rows: any[] }>; // any: pg-boss reads its own result rows
+}
+
+export type Enqueue = (run: ReviewRun, db: QueueDb | null) => Promise<void>;
+
+/** The model's answer, as saved once a run is done. */
+export interface RunResult {
+  verdict: string;
+  summary: string;
+  issues: NewIssue[];
+}
+
 /**
  * Every database query the app makes. Routes and the webhook depend on this
  * interface, not on Prisma, so tests can swap in testing/fakeStore.ts.
@@ -75,6 +106,22 @@ export interface Store {
   findReview(input: { repoName: string; prNumber: number; commitSha: string }): Promise<Review | null>;
   createReview(data: NewReview): Promise<ReviewWithIssues>;
   alertRecipients(githubId: number): Promise<string[]>;
+
+  /**
+   * Decide whether a delivery becomes a queued run, atomically per
+   * installation: duplicate delivery or already handled commit -> duplicate;
+   * daily limit reached -> skipped; otherwise the run is queued and
+   * `enqueue` runs inside the same transaction (if it throws, nothing is kept).
+   */
+  admitRun(input: RunInput, limit: { dailyLimit: number; since: Date }, enqueue: Enqueue): Promise<{ outcome: AdmitOutcome; run: ReviewRun }>;
+  getRun(id: string): Promise<ReviewRun | null>;
+  /** queued or running -> running, attempts + 1. Null if the run is finished. */
+  startRun(id: string): Promise<ReviewRun | null>;
+  requeueRun(id: string, error: string): Promise<void>;
+  failRun(id: string, error: string): Promise<void>;
+  skipRun(id: string, reason: string): Promise<void>;
+  /** Save the review and mark the run done, in one transaction. */
+  completeRun(id: string, result: RunResult): Promise<ReviewWithIssues>;
 }
 
 /** Line numbers GitHub accepts for review comments, per file. */
