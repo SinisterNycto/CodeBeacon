@@ -132,20 +132,8 @@ function createGithub({ githubAppId, githubPrivateKey }, { app } = {}) {
   return { getOctokit, getPRFiles, postReviewComments, canRead, installationIdFor };
 }
 
-// Temporary default instance for webhook.js until it takes its dependencies
-// as arguments.
-let defaultGithub;
-function getOctokit(installationId) {
-  if (!defaultGithub) {
-    const { loadConfig } = require('./config');
-    defaultGithub = createGithub(loadConfig());
-  }
-  return defaultGithub.getOctokit(installationId);
-}
-
 module.exports = {
   createGithub,
-  getOctokit,
   getPRFiles,
   postReviewComments,
 };

@@ -88,14 +88,4 @@ function createReviewer({ geminiApiKey, geminiModel, geminiFallbackModel }, { ge
   return { reviewPRDiff };
 }
 
-// Temporary default for webhook.js until it takes its dependencies as arguments.
-let defaultReviewer;
-function reviewPRDiff(diffText) {
-  if (!defaultReviewer) {
-    const { loadConfig } = require('./config');
-    defaultReviewer = createReviewer(loadConfig());
-  }
-  return defaultReviewer.reviewPRDiff(diffText);
-}
-
-module.exports = { createReviewer, reviewPRDiff, SYSTEM_PROMPT };
+module.exports = { createReviewer, SYSTEM_PROMPT };

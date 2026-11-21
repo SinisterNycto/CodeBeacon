@@ -1,45 +1,31 @@
 const { Resend } = require('resend');
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 /**
- * Sends an email alert using Resend API
- * @param {string} subject - The subject of the email
- * @param {string} text - The plain text body
- * @param {string} html - The HTML body
- * @param {string} destinationEmail - The email address to send the alert to
+ * createMailer(config) -> { sendAlertEmail(subject, text, html, to) }.
+ * Never throws: a failed alert email must not fail the review.
  */
-async function sendAlertEmail(subject, text, html, destinationEmail) {
-  try {
-    const toEmail = destinationEmail || process.env.ALERT_DESTINATION_EMAIL || "engineering-manager@company.com";
-    
-    if (!process.env.RESEND_API_KEY) {
-      console.warn("WARNING: RESEND_API_KEY is not set. Check your Render Environment Variables.");
-      console.log(`[Mock Email] To: ${toEmail} | Subject: ${subject}`);
+function createMailer({ resendApiKey, alertFromEmail }, { resend } = {}) {
+  const client = resend ?? (resendApiKey ? new Resend(resendApiKey) : null);
+
+  async function sendAlertEmail(subject, text, html, to) {
+    if (!to) return;
+    if (!resendApiKey || !client) {
+      console.warn(`RESEND_API_KEY is not set; skipping alert email "${subject}".`);
       return;
     }
-
-    // Send the email via Resend
-    const { data, error } = await resend.emails.send({
-      from: 'CodeBeacon Alerts <onboarding@resend.dev>', // Resend free tier requires this specific sender
-      to: [toEmail],
-      subject: subject,
-      html: html,
-      text: text,
-    });
-
-    if (error) {
-      console.error("Resend API Error:", error);
-      return;
+    try {
+      const { data, error } = await client.emails.send({ from: alertFromEmail, to: [to], subject, html, text });
+      if (error) {
+        console.error('Resend API error:', error);
+        return;
+      }
+      console.log(`Alert email sent: ${subject} (id ${data?.id})`);
+    } catch (error) {
+      console.error('Failed to send alert email:', error);
     }
-
-    console.log("----------------------------------------");
-    console.log(`[Resend Email Sent] ${subject} -> ${toEmail} | ID: ${data.id}`);
-    console.log("----------------------------------------");
-
-  } catch (error) {
-    console.error("Failed to send alert email via Resend:", error);
   }
+
+  return { sendAlertEmail };
 }
 
-module.exports = { sendAlertEmail };
+module.exports = { createMailer };

@@ -9,7 +9,9 @@ const { createStore } = require('./store');
 const { createApp } = require('./app');
 const { createApiRouter } = require('./routes/api');
 const { createGithub } = require('./github');
-const { handleWebhook } = require('./webhook');
+const { createWebhookHandler } = require('./webhook');
+const { createReviewer } = require('./reviewer');
+const { createMailer } = require('./mailer');
 const { createSessionVerifier } = require('./auth/session');
 const { createIdentityResolver } = require('./auth/identity');
 const { createRepoAccess } = require('./auth/repoAccess');
@@ -20,7 +22,13 @@ const clerk = createClerkClient({ secretKey: config.clerkSecretKey });
 
 const app = createApp({
   store,
-  webhookHandler: handleWebhook,
+  webhookHandler: createWebhookHandler({
+    config,
+    store,
+    github,
+    reviewer: createReviewer(config),
+    mailer: createMailer(config),
+  }),
   apiRouter: createApiRouter({
     store,
     resolveIdentity: createIdentityResolver({ clerk, store }),

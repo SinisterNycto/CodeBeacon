@@ -1,190 +1,17 @@
 const crypto = require('crypto');
-const { getOctokit, getPRFiles, postReviewComments } = require('./github');
-const { reviewPRDiff } = require('./reviewer');
-const { prisma } = require('./db');
-const { sendAlertEmail } = require('./mailer');
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const REVIEWED_ACTIONS = new Set(['opened', 'synchronize']);
 
 /**
- * Verify GitHub webhook signature using HMAC-SHA256
+ * GitHub signs the raw request body with the webhook secret (HMAC-SHA256).
  */
-function verifyGitHubSignature(req) {
-  const signature = req.headers['x-hub-signature-256'];
-  if (!signature) return false;
-
-  const secret = process.env.GITHUB_WEBHOOK_SECRET;
-  if (!secret) {
-    console.warn("WARNING: GITHUB_WEBHOOK_SECRET is not set. Signature verification will fail.");
-    return false;
-  }
-
-  const hmac = crypto.createHmac('sha256', secret);
-  // req.rawBody must be populated by express middleware
-  const digest = 'sha256=' + hmac.update(req.rawBody).digest('hex');
-  
-  try {
-    return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(digest));
-  } catch (e) {
-    return false;
-  }
-}
-
-/**
- * Handle incoming webhooks from GitHub
- */
-async function handleWebhook(req, res) {
-  const event = req.headers['x-github-event'];
-  
-  if (!verifyGitHubSignature(req)) {
-    console.error("Webhook signature verification failed.");
-    return res.status(401).send('Unauthorized: Invalid signature');
-  }
-
-  if (event === 'pull_request') {
-    const action = req.body.action;
-    if (action === 'opened' || action === 'synchronize') {
-      const pr = req.body.pull_request;
-      const repo = req.body.repository;
-      const installationId = req.body.installation?.id;
-
-      if (!installationId) {
-        console.error("No installation ID provided in webhook payload.");
-        return res.status(400).send("No installation ID");
-      }
-
-      res.status(200).send('Webhook received, processing review asynchronously.');
-
-      processReview(installationId, repo.owner.login, repo.name, pr.number, pr.title, pr.user.login, pr.head.sha)
-        .catch(err => console.error("Error processing review asynchronously:", err));
-      
-      return;
-    }
-  }
-
-  res.status(200).send('Event ignored.');
-}
-
-/**
- * Background task to review PR, post comments, and save to DB
- */
-async function processReview(installationId, owner, repoName, prNumber, prTitle, prAuthor, commitSha) {
-  console.log(`Starting review for ${owner}/${repoName}#${prNumber}...`);
-  
-  try {
-    const repoFullName = `${owner}/${repoName}`;
-    let alreadyReviewed = null;
-    try {
-      alreadyReviewed = await prisma.review.findFirst({
-        where: { repoName: repoFullName, prNumber, commitSha },
-      });
-    } catch (lookupError) {
-      console.warn("Dedupe lookup failed. Continuing with the review.", lookupError.message);
-    }
-    if (alreadyReviewed) {
-      console.log(`Review already stored for ${repoFullName}#${prNumber} @ ${commitSha}. Skipping.`);
-      return;
-    }
-
-    const octokit = await getOctokit(installationId);
-
-    const { text: diff, lineMap } = await getPRFiles(octokit, owner, repoName, prNumber);
-    if (!diff.trim()) {
-      console.log(`No diff found for ${repoFullName}#${prNumber}. Skipping review.`);
-      return;
-    }
-
-    const reviewResult = await reviewPRDiff(diff);
-
-    await postReviewComments(octokit, owner, repoName, prNumber, commitSha, reviewResult, lineMap);
-    
-    const issueCount = Array.isArray(reviewResult.issues) ? reviewResult.issues.length : 0;
-    
-    let savedReview;
-    try {
-      savedReview = await prisma.review.create({
-        data: {
-          repoName: `${owner}/${repoName}`,
-          prNumber,
-          prTitle,
-          prAuthor,
-          verdict: reviewResult.verdict,
-          summary: reviewResult.summary,
-          issueCount,
-          commitSha,
-          issues: {
-            create: Array.isArray(reviewResult.issues) ? reviewResult.issues.map(i => ({
-              file: i.file || 'unknown',
-              line: i.line || 0,
-              severity: i.severity || 'suggestion',
-              message: i.message || 'No message provided'
-            })) : []
-          }
-        }
-      });
-    } catch (saveError) {
-      if (saveError?.code === 'P2002') {
-        console.log(`Review already saved for ${repoFullName}#${prNumber} @ ${commitSha}.`);
-        return;
-      }
-      throw saveError;
-    }
-
-    console.log(`Review saved to DB with ID: ${savedReview.id}`);
-
-    // Check for critical alerts
-    let hasCritical = false;
-    if (Array.isArray(reviewResult.issues)) {
-      hasCritical = reviewResult.issues.some(i => i.severity && i.severity.toLowerCase() === 'critical');
-    }
-
-    if (reviewResult.verdict === 'REQUEST_CHANGES' || hasCritical) {
-      const subject = `🚨 CRITICAL ALERT: PR #${prNumber} in ${owner}/${repoName}`;
-      const text = `A recent Pull Request requires immediate attention.\n\nRepository: ${owner}/${repoName}\nPR Number: ${prNumber}\nAuthor: ${prAuthor}\nVerdict: ${reviewResult.verdict}\nSummary: ${reviewResult.summary}\nCritical Issues Found: ${hasCritical ? 'Yes' : 'No'}`;
-      const html = `
-        <h2>Pull Request Alert</h2>
-        <p>A recent Pull Request requires immediate attention.</p>
-        <ul>
-          <li><b>Repository:</b> ${escapeHtml(owner)}/${escapeHtml(repoName)}</li>
-          <li><b>PR Number:</b> #${prNumber}</li>
-          <li><b>Author:</b> ${escapeHtml(prAuthor)}</li>
-          <li><b>Verdict:</b> ${escapeHtml(reviewResult.verdict)}</li>
-        </ul>
-        <p><b>Summary:</b> ${escapeHtml(reviewResult.summary)}</p>
-        <p><b>Critical Issues Found:</b> ${hasCritical ? 'Yes' : 'No'}</p>
-      `;
-      
-      // Lookup user preference from database
-      try {
-        const users = await prisma.user.findMany({ 
-          where: { 
-            githubLogin: { 
-              equals: prAuthor, 
-              mode: 'insensitive' 
-            } 
-          } 
-        });
-        
-        if (users.length > 0) {
-          for (const user of users) {
-            if (user.alertEmail) {
-              console.log(`Routing alert to custom email ${user.alertEmail} for PR author ${prAuthor}`);
-              sendAlertEmail(subject, text, html, user.alertEmail).catch(console.error);
-            }
-          }
-        } else {
-          // Fallback if no user found
-          const debugHtml = html + `<br><hr><p><small><b>DEBUG INFO:</b> Database lookup for PR Author '<b>${prAuthor}</b>' returned 0 results. Falling back to default admin email.</small></p>`;
-          sendAlertEmail(subject, text, debugHtml, null).catch(console.error);
-        }
-      } catch (err) {
-        console.error("Error looking up custom alert emails:", err);
-        // Fallback on error
-        const debugHtml = html + `<br><hr><p><small><b>DEBUG INFO:</b> Prisma Database query CRASHED (check Render logs). Falling back to default admin email.</small></p>`;
-        sendAlertEmail(subject, text, debugHtml, null).catch(console.error);
-      }
-    }
-  } catch (error) {
-    console.error("Critical error in processReview:", error);
-  }
+function verifySignature(rawBody, signature, secret) {
+  if (!rawBody || typeof signature !== 'string' || !secret) return false;
+  const expected = `sha256=${crypto.createHmac('sha256', secret).update(rawBody).digest('hex')}`;
+  const a = Buffer.from(signature);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 function escapeHtml(value) {
@@ -195,4 +22,150 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;');
 }
 
-module.exports = { handleWebhook };
+function alertEmail({ owner, repoName, prNumber, prAuthor }, review, hasCritical) {
+  const repo = `${owner}/${repoName}`;
+  const subject = `CodeBeacon alert: PR #${prNumber} in ${repo}`;
+  const text = [
+    'A recent pull request needs attention.',
+    '',
+    `Repository: ${repo}`,
+    `PR number: ${prNumber}`,
+    `Author: ${prAuthor}`,
+    `Verdict: ${review.verdict}`,
+    `Critical issues found: ${hasCritical ? 'yes' : 'no'}`,
+    `Summary: ${review.summary}`,
+  ].join('\n');
+  const html = `
+    <h2>Pull request alert</h2>
+    <p>A recent pull request needs attention.</p>
+    <ul>
+      <li><b>Repository:</b> ${escapeHtml(repo)}</li>
+      <li><b>PR number:</b> #${escapeHtml(prNumber)}</li>
+      <li><b>Author:</b> ${escapeHtml(prAuthor)}</li>
+      <li><b>Verdict:</b> ${escapeHtml(review.verdict)}</li>
+      <li><b>Critical issues found:</b> ${hasCritical ? 'yes' : 'no'}</li>
+    </ul>
+    <p><b>Summary:</b> ${escapeHtml(review.summary)}</p>
+  `;
+  return { subject, text, html };
+}
+
+/**
+ * Review one pull request commit: fetch the diff, ask the model, post the
+ * result to GitHub, save it, and email the author if they opted in.
+ *
+ * job: { installationId, owner, repoName, prNumber, prTitle, prAuthor, prAuthorId, commitSha }
+ */
+function createReviewProcessor({ config, store, github, reviewer, mailer, now = Date.now }) {
+  return async function processReview(job) {
+    const { installationId, owner, repoName, prNumber, prTitle, prAuthor, prAuthorId, commitSha } = job;
+    const repoFullName = `${owner}/${repoName}`;
+    console.log(`Starting review for ${repoFullName}#${prNumber} @ ${commitSha}`);
+
+    try {
+      if (await store.findReview({ repoName: repoFullName, prNumber, commitSha })) {
+        console.log(`Review already stored for ${repoFullName}#${prNumber} @ ${commitSha}. Skipping.`);
+        return;
+      }
+
+      // Every review spends our model quota, so one installation can't use it all.
+      const used = await store.countReviewsSince(installationId, new Date(now() - DAY_MS));
+      if (used >= config.maxReviewsPerInstallationPerDay) {
+        console.warn(`Installation ${installationId} reached its daily limit of ${config.maxReviewsPerInstallationPerDay} reviews. Skipping ${repoFullName}#${prNumber}.`);
+        return;
+      }
+
+      const octokit = await github.getOctokit(installationId);
+      const { text: diff, lineMap } = await github.getPRFiles(octokit, owner, repoName, prNumber);
+      if (!diff.trim()) {
+        console.log(`No diff found for ${repoFullName}#${prNumber}. Skipping review.`);
+        return;
+      }
+
+      const review = await reviewer.reviewPRDiff(diff);
+      await github.postReviewComments(octokit, owner, repoName, prNumber, commitSha, review, lineMap);
+
+      const issues = Array.isArray(review.issues) ? review.issues : [];
+      try {
+        const saved = await store.createReview({
+          repoName: repoFullName,
+          prNumber,
+          prTitle,
+          prAuthor,
+          prAuthorId: prAuthorId ?? null,
+          installationId,
+          verdict: review.verdict,
+          summary: review.summary,
+          commitSha,
+          issues: issues.map((issue) => ({
+            file: issue.file || 'unknown',
+            line: issue.line || 0,
+            severity: issue.severity || 'suggestion',
+            message: issue.message || 'No message provided',
+          })),
+        });
+        console.log(`Review saved with id ${saved.id}`);
+      } catch (error) {
+        if (error?.code === 'P2002') {
+          console.log(`Review already saved for ${repoFullName}#${prNumber} @ ${commitSha}.`);
+          return;
+        }
+        throw error;
+      }
+
+      const hasCritical = issues.some((issue) => String(issue.severity).toLowerCase() === 'critical');
+      if (review.verdict !== 'REQUEST_CHANGES' && !hasCritical) return;
+
+      // Only the PR author, matched by GitHub's numeric id (stable across
+      // renames), and only if they set an alert email.
+      const recipients = prAuthorId ? await store.alertRecipients(prAuthorId) : [];
+      const { subject, text, html } = alertEmail(job, review, hasCritical);
+      await Promise.all(recipients.map((to) => mailer.sendAlertEmail(subject, text, html, to)));
+    } catch (error) {
+      console.error(`Review failed for ${repoFullName}#${prNumber}:`, error);
+    }
+  };
+}
+
+/**
+ * Express handler for GitHub webhooks. It answers quickly and reviews in the
+ * background, because GitHub gives up on deliveries after 10 seconds.
+ * `processReview` can be injected in tests.
+ */
+function createWebhookHandler(deps) {
+  const processReview = deps.processReview ?? createReviewProcessor(deps);
+
+  return function handleWebhook(req, res) {
+    if (!req.is('application/json')) {
+      return res.status(415).json({ error: 'unsupported_media_type' });
+    }
+    if (!verifySignature(req.rawBody, req.get('x-hub-signature-256'), deps.config.githubWebhookSecret)) {
+      console.warn('Webhook signature verification failed.');
+      return res.status(401).json({ error: 'invalid_signature' });
+    }
+
+    const event = req.get('x-github-event');
+    const { action, pull_request: pr, repository: repo, installation } = req.body ?? {};
+    if (event !== 'pull_request' || !REVIEWED_ACTIONS.has(action)) {
+      return res.status(200).json({ status: 'ignored' });
+    }
+    if (!installation?.id || !pr || !repo) {
+      return res.status(400).json({ error: 'missing_installation' });
+    }
+
+    res.status(200).json({ status: 'queued' });
+    processReview({
+      installationId: installation.id,
+      owner: repo.owner.login,
+      repoName: repo.name,
+      prNumber: pr.number,
+      prTitle: pr.title,
+      prAuthor: pr.user.login,
+      prAuthorId: pr.user.id,
+      commitSha: pr.head.sha,
+    }).catch((error) => console.error('Error processing review:', error));
+    return undefined;
+  };
+}
+
+module.exports = { createWebhookHandler, createReviewProcessor, verifySignature };

@@ -21,6 +21,11 @@ services:
       GITHUB_APP_ID: ${GITHUB_APP_ID}
       GITHUB_PRIVATE_KEY: ${GITHUB_PRIVATE_KEY}
       GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
+      FRONTEND_ORIGIN: http://localhost:3000
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      ALERT_FROM_EMAIL: ${ALERT_FROM_EMAIL:-CodeBeacon Alerts <onboarding@resend.dev>}
+      MAX_REVIEWS_PER_INSTALLATION_PER_DAY: ${MAX_REVIEWS_PER_INSTALLATION_PER_DAY:-50}
     depends_on:
       - postgres
 
@@ -30,7 +35,8 @@ services:
       - "3000:3000"
     environment:
       API_URL: http://backend:3001
-      NEXT_PUBLIC_API_URL: http://localhost:3001
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
     depends_on:
       - backend
 
