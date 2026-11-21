@@ -12,7 +12,7 @@ export interface ReviewJobData {
 export interface WorkerDeps {
   store: Store;
   github: Pick<Github, 'getOctokit' | 'getPRFiles' | 'postReviewComments'>;
-  reviewer: Reviewer;
+  reviewer: Pick<Reviewer, 'reviewPRDiff'>;
   mailer: Mailer;
   queue: Pick<ReviewQueue, 'wakeAfter'>;
   config: Pick<Config, 'queueRetryLimit' | 'queueRetryDelaySeconds'>;

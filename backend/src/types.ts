@@ -159,8 +159,30 @@ export interface Github {
   installationIdFor(repoFullName: string): Promise<number | null>;
 }
 
+/** Everything the model sees about one changed file. */
+export interface FileReviewInput {
+  filename: string;
+  status: string;
+  /** The patch with new-file line numbers on the left (review/context.ts). */
+  numberedPatch: string;
+  /** Numbered head-version lines around the hunks, or null if the file couldn't be read. */
+  context: string | null;
+  prTitle: string;
+  /** From the base branch's .codebeacon.yml. */
+  rules: string[];
+  /** Findings already reported on this file, so the model doesn't repeat them. */
+  earlier: Array<{ line: number; message: string }>;
+}
+
+export interface FileReview {
+  /** One sentence on what changed in the file. */
+  summary: string;
+  issues: ReviewIssue[];
+}
+
 export interface Reviewer {
   reviewPRDiff(diffText: string): Promise<ReviewResult>;
+  reviewFile(input: FileReviewInput): Promise<FileReview>;
 }
 
 export interface Mailer {

@@ -1,4 +1,4 @@
-import type { LineMap, PullRequestFile, ReviewIssue, ReviewResult, Severity, Verdict } from './types.js';
+import type { FileReview, LineMap, PullRequestFile, ReviewIssue, ReviewResult, Severity, Verdict } from './types.js';
 
 export const MAX_DIFF_CHARS = 120_000;
 
@@ -89,6 +89,24 @@ export function normalizeReview(parsed: unknown): ReviewResult {
         message: typeof issue.message === 'string' ? issue.message.trim() : '',
       }))
       .filter((issue) => issue.file && issue.message),
+  };
+}
+
+/** One file's answer; every issue is pinned to `filename` whatever the model wrote. */
+export function normalizeFileReview(parsed: unknown, filename: string): FileReview {
+  const input = (parsed && typeof parsed === 'object' ? parsed : {}) as Record<string, unknown>;
+  const issues = Array.isArray(input.issues) ? input.issues : [];
+  return {
+    summary: typeof input.summary === 'string' ? input.summary.trim() : '',
+    issues: issues
+      .filter((issue): issue is Record<string, unknown> => Boolean(issue) && typeof issue === 'object')
+      .map((issue) => ({
+        file: filename,
+        line: Number.isFinite(Number(issue.line)) ? Number(issue.line) : 0,
+        severity: normalizeSeverity(issue.severity),
+        message: typeof issue.message === 'string' ? issue.message.trim() : '',
+      }))
+      .filter((issue) => issue.message),
   };
 }
 
