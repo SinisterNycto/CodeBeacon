@@ -1,0 +1,252 @@
+[
+  {
+    "source": "bugsinpy",
+    "project": "black",
+    "bug": 10
+  },
+  {
+    "source": "bugsinpy",
+    "project": "black",
+    "bug": 21
+  },
+  {
+    "source": "bugsinpy",
+    "project": "cookiecutter",
+    "bug": 1
+  },
+  {
+    "source": "bugsinpy",
+    "project": "cookiecutter",
+    "bug": 3
+  },
+  {
+    "source": "bugsinpy",
+    "project": "fastapi",
+    "bug": 2
+  },
+  {
+    "source": "bugsinpy",
+    "project": "fastapi",
+    "bug": 16
+  },
+  {
+    "source": "bugsinpy",
+    "project": "httpie",
+    "bug": 2
+  },
+  {
+    "source": "bugsinpy",
+    "project": "httpie",
+    "bug": 5
+  },
+  {
+    "source": "bugsinpy",
+    "project": "keras",
+    "bug": 3
+  },
+  {
+    "source": "bugsinpy",
+    "project": "keras",
+    "bug": 45
+  },
+  {
+    "source": "bugsinpy",
+    "project": "luigi",
+    "bug": 1
+  },
+  {
+    "source": "bugsinpy",
+    "project": "luigi",
+    "bug": 33
+  },
+  {
+    "source": "bugsinpy",
+    "project": "matplotlib",
+    "bug": 3
+  },
+  {
+    "source": "bugsinpy",
+    "project": "matplotlib",
+    "bug": 29
+  },
+  {
+    "source": "bugsinpy",
+    "project": "pandas",
+    "bug": 1
+  },
+  {
+    "source": "bugsinpy",
+    "project": "pandas",
+    "bug": 168
+  },
+  {
+    "source": "bugsinpy",
+    "project": "PySnooper",
+    "bug": 1
+  },
+  {
+    "source": "bugsinpy",
+    "project": "PySnooper",
+    "bug": 3
+  },
+  {
+    "source": "bugsinpy",
+    "project": "sanic",
+    "bug": 1
+  },
+  {
+    "source": "bugsinpy",
+    "project": "sanic",
+    "bug": 5
+  },
+  {
+    "source": "bugsinpy",
+    "project": "scrapy",
+    "bug": 1
+  },
+  {
+    "source": "bugsinpy",
+    "project": "scrapy",
+    "bug": 40
+  },
+  {
+    "source": "bugsinpy",
+    "project": "spacy",
+    "bug": 1
+  },
+  {
+    "source": "bugsinpy",
+    "project": "spacy",
+    "bug": 7
+  },
+  {
+    "source": "bugsinpy",
+    "project": "thefuck",
+    "bug": 1
+  },
+  {
+    "source": "bugsinpy",
+    "project": "thefuck",
+    "bug": 32
+  },
+  {
+    "source": "bugsinpy",
+    "project": "tornado",
+    "bug": 1
+  },
+  {
+    "source": "bugsinpy",
+    "project": "tornado",
+    "bug": 14
+  },
+  {
+    "source": "bugsinpy",
+    "project": "tqdm",
+    "bug": 1
+  },
+  {
+    "source": "bugsinpy",
+    "project": "tqdm",
+    "bug": 9
+  },
+  {
+    "source": "bugsinpy",
+    "project": "youtube-dl",
+    "bug": 2
+  },
+  {
+    "source": "bugsinpy",
+    "project": "youtube-dl",
+    "bug": 43
+  },
+  {
+    "source": "bugsjs",
+    "project": "bower",
+    "bug": 2
+  },
+  {
+    "source": "bugsjs",
+    "project": "bower",
+    "bug": 3
+  },
+  {
+    "source": "bugsjs",
+    "project": "eslint",
+    "bug": 1
+  },
+  {
+    "source": "bugsjs",
+    "project": "eslint",
+    "bug": 333
+  },
+  {
+    "source": "bugsjs",
+    "project": "express",
+    "bug": 1
+  },
+  {
+    "source": "bugsjs",
+    "project": "express",
+    "bug": 27
+  },
+  {
+    "source": "bugsjs",
+    "project": "hessian.js",
+    "bug": 1
+  },
+  {
+    "source": "bugsjs",
+    "project": "hessian.js",
+    "bug": 9
+  },
+  {
+    "source": "bugsjs",
+    "project": "hexo",
+    "bug": 3
+  },
+  {
+    "source": "bugsjs",
+    "project": "hexo",
+    "bug": 12
+  },
+  {
+    "source": "bugsjs",
+    "project": "karma",
+    "bug": 1
+  },
+  {
+    "source": "bugsjs",
+    "project": "karma",
+    "bug": 22
+  },
+  {
+    "source": "bugsjs",
+    "project": "mongoose",
+    "bug": 1
+  },
+  {
+    "source": "bugsjs",
+    "project": "mongoose",
+    "bug": 29
+  },
+  {
+    "source": "bugsjs",
+    "project": "node_redis",
+    "bug": 3
+  },
+  {
+    "source": "bugsjs",
+    "project": "node_redis",
+    "bug": 7
+  },
+  {
+    "source": "bugsjs",
+    "project": "shields",
+    "bug": 1
+  },
+  {
+    "source": "bugsjs",
+    "project": "shields",
+    "bug": 4
+  }
+]

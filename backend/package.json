@@ -8,7 +8,9 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/index.js",
-    "dev": "tsx watch src/index.ts | pino-pretty"
+    "dev": "tsx watch src/index.ts | pino-pretty",
+    "eval:build": "tsx src/eval/build.ts",
+    "eval": "tsx src/eval/cli.ts"
   },
   "keywords": [],
   "author": "",
