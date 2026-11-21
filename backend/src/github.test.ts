@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGithub, postReviewComments, type GithubAppLike } from './github.js';
+import { createGithub, getPullRequest, postReviewComments, type GithubAppLike } from './github.js';
 import type { ReviewResult } from './types.js';
 import { silentLogger } from './testing/logger.js';
 
@@ -119,4 +119,17 @@ test('fallback comment after a failed review post is neutralised too', async () 
   }, lineMap, silentLogger);
   const fallback = octokit.requests.at(-1)?.params.body;
   assert.ok(fallback.includes('@​octocat'));
+});
+
+test('getPullRequest maps the fields the queue needs', async () => {
+  const requests: Recorded[] = [];
+  const octokit = {
+    async request(route: string, params?: Record<string, unknown>) {
+      requests.push({ route, params });
+      return { data: { number: 7, title: 'T', state: 'open', draft: true, head: { sha: 'h' }, base: { sha: 'b' }, user: { login: 'octocat', id: 1 } } };
+    },
+  };
+  const pr = await getPullRequest(octokit, 'acme', 'api', 7);
+  assert.deepEqual(pr, { number: 7, title: 'T', state: 'open', draft: true, headSha: 'h', baseSha: 'b', author: 'octocat', authorId: 1 });
+  assert.equal(requests[0].route, 'GET /repos/{owner}/{repo}/pulls/{pull_number}');
 });

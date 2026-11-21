@@ -54,7 +54,7 @@ async function start(): Promise<Server> {
   const app = createApp({
     logger,
     store,
-    webhookHandler: createWebhookHandler({ config, queue }),
+    webhookHandler: createWebhookHandler({ config, queue, github }),
     apiRouter: createApiRouter({
       store,
       resolveIdentity: createIdentityResolver({ clerk, store }),

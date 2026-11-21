@@ -3,7 +3,7 @@ import { formatDiff, buildLineMap, splitIssues } from './diffLines.js';
 import { neutralizeMentions } from './safety.js';
 import type { Config } from './config.js';
 import type { Logger } from './logger.js';
-import type { Github, LineMap, OctokitLike, PullRequestFile, ReviewIssue, ReviewResult } from './types.js';
+import type { Github, LineMap, OctokitLike, PullRequestFile, PullRequestInfo, ReactionContent, ReviewIssue, ReviewResult } from './types.js';
 
 export async function getPRFiles(octokit: OctokitLike, owner: string, repo: string, pullNumber: number) {
   const route = 'GET /repos/{owner}/{repo}/pulls/{pull_number}/files';
@@ -15,6 +15,26 @@ export async function getPRFiles(octokit: OctokitLike, owner: string, repo: stri
     text: formatDiff(files),
     lineMap: buildLineMap(files),
   };
+}
+
+export async function getPullRequest(octokit: OctokitLike, owner: string, repo: string, pullNumber: number): Promise<PullRequestInfo> {
+  const { data } = await octokit.request('GET /repos/{owner}/{repo}/pulls/{pull_number}', { owner, repo, pull_number: pullNumber });
+  return {
+    number: data.number,
+    title: data.title ?? '',
+    state: data.state === 'open' ? 'open' : 'closed',
+    draft: Boolean(data.draft),
+    headSha: data.head.sha,
+    baseSha: data.base.sha,
+    author: data.user?.login ?? 'unknown',
+    authorId: data.user?.id ?? null,
+  };
+}
+
+export async function addReaction(octokit: OctokitLike, owner: string, repo: string, commentId: number, content: ReactionContent) {
+  await octokit.request('POST /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions', {
+    owner, repo, comment_id: commentId, content,
+  });
 }
 
 function escapeMd(value: unknown): string {
@@ -153,6 +173,8 @@ export function createGithub(
 
   return {
     getOctokit,
+    getPullRequest,
+    addReaction,
     getPRFiles,
     postReviewComments: (octokit, owner, repo, pullNumber, commitId, review, lineMap) => (
       postReviewComments(octokit, owner, repo, pullNumber, commitId, review, lineMap, logger)

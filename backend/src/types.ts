@@ -167,8 +167,23 @@ export interface PullRequestFile {
   deletions?: number;
 }
 
+export interface PullRequestInfo {
+  number: number;
+  title: string;
+  state: 'open' | 'closed';
+  draft: boolean;
+  headSha: string;
+  baseSha: string;
+  author: string;
+  authorId: number | null;
+}
+
+export type ReactionContent = 'eyes' | '+1' | 'rocket';
+
 export interface Github {
   getOctokit(installationId: number): Promise<OctokitLike>;
+  getPullRequest(octokit: OctokitLike, owner: string, repo: string, pullNumber: number): Promise<PullRequestInfo>;
+  addReaction(octokit: OctokitLike, owner: string, repo: string, commentId: number, content: ReactionContent): Promise<void>;
   getPRFiles(octokit: OctokitLike, owner: string, repo: string, pullNumber: number): Promise<{ text: string; lineMap: LineMap }>;
   postReviewComments(
     octokit: OctokitLike,
