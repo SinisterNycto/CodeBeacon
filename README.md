@@ -70,6 +70,9 @@ The application follows a robust 3-layer architecture. A Node.js backend acts as
 3. **Gemini reviews:** The backend fetches the PR diff via Octokit and sends it to the Gemini API, asking for a structured JSON code review.
 4. **Comments posted + dashboard updated:** The backend uses Octokit to post the summary and inline comments back to the PR on GitHub, and then saves the review to the PostgreSQL database which updates the Next.js dashboard.
 
+### Configure a repository
+Add a `.codebeacon.yml` to the default branch to ignore paths, add review rules, set a severity threshold or turn inline comments off. See [`.codebeacon.example.yml`](.codebeacon.example.yml). Comment `@codebeacon review` on a pull request (with write access) to ask for a full review at any time. How the engine works is in [`docs/design.md`](docs/design.md).
+
 ## 6. Future Improvements
 * Implement RAG (Retrieval-Augmented Generation) for full repository context awareness beyond single-file diffs
 * Integrate Slack webhooks for team-wide critical issue notifications

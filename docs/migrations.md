@@ -42,6 +42,13 @@ the old failure placeholder ("AI Review failed due to an internal error or
 parsing issue."). Those were failed model calls saved as reviews; their issues
 are deleted with them.
 
+`3_review_engine` adds the run trigger (`push` or `comment`), the base commit
+of incremental reviews, the check run id, finding fingerprints and a
+`PullRequest` table for the summary comment id. It also drops the unique
+index on (repo, PR, commit) from `Review` and `ReviewRun`, because a requested
+re-review may review a commit again; plain indexes replace them. Nothing is
+deleted and existing rows get the defaults (`push`, nulls).
+
 ## The job queue's schema
 
 pg-boss keeps its tables in its own `pgboss` schema, in the same database.

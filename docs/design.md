@@ -7,21 +7,29 @@ How a pull request becomes a review, and why it is built this way.
 ```
 GitHub ──POST /api/webhook──▶ Express
                                │ 1. verify HMAC signature (raw body)
-                               │ 2. ignore everything but pull_request opened/synchronize
+                               │ 2. which events start a review:
+                               │      pull_request opened / synchronize / ready_for_review (not drafts) → push run
+                               │      issue_comment "@codebeacon review" by an owner, member or collaborator
+                               │        → read the PR's head commit (one API call) → comment run
                                │ 3. one Postgres transaction:
                                │      advisory lock on the installation
-                               │      duplicate delivery / handled commit? → duplicate
-                               │      daily cap reached?                   → skipped
+                               │      duplicate delivery / handled commit / review already pending? → duplicate
+                               │      daily cap reached?                                       → skipped
                                │      insert ReviewRun (queued) + pg-boss job
-                               │ 4. 202 { status, runId }
+                               │ 4. 202 { status, runId }  (comment runs also get a 👀 reaction)
                                ▼
                         pg-boss "review" queue (same Postgres, schema pgboss)
                                │ worker woken in process right after commit
                                ▼
                         worker: run → running
-                               │ fetch PR files (installation token)
-                               │ ask the model
-                               │ post one COMMENT review to GitHub
+                               │ re-read the PR: closed, draft or superseded? → skipped
+                               │ .codebeacon.yml from the base commit
+                               │ choose files: whole PR, or only what changed since the last review
+                               │ drop lockfiles, generated, vendored and ignored files; cap the count
+                               │ start the check run (id kept on the run)
+                               │ one model call per file, a few at a time, with context
+                               │ drop findings below the threshold or already reported
+                               │ publish: inline review → check run → summary comment
                                │ one transaction: save Review + run → done
                                ▼
                         alert email to the PR author, if they opted in
@@ -117,6 +125,121 @@ fresh UUID. It is echoed as the `x-request-id` response header. Worker logs
 carry `runId` and `deliveryId`. Authorization, cookie and signature headers
 are redacted.
 
+## The review engine
+
+### Which files
+
+Every changed file goes through `review/files.ts`. Deleted files, lockfiles
+(npm, yarn, pnpm, bun, Cargo, Go, Poetry, uv, Pipenv, Bundler, Composer and a
+few more), generated output (`dist/`, `build/`, `*.min.js`, `*.map`,
+`*.pb.go`, `*_pb2.py`, `__generated__/`, snapshots), vendored code (`vendor/`,
+`node_modules/`, `third_party/`), the repo's own `ignore` globs and files with
+no patch (binary or too large to diff) are skipped. The rest are ranked by
+lines changed and capped at `MAX_FILES_PER_REVIEW`, so a big PR gets its most
+substantial files reviewed rather than whichever came first. Everything left
+out is listed in the summary comment with the reason.
+
+### One file at a time, with context
+
+The old engine pasted the whole diff into one prompt and cut it at 120 000
+characters. Now each file is its own model call (`REVIEW_FILE_CONCURRENCY` at
+a time). Each prompt has:
+
+- the patch with the new-file line number printed on every line, so the
+  model cites lines GitHub accepts instead of counting from hunk headers;
+- the head version of the file around each hunk (the whole file under 400
+  lines, otherwise 25 lines either side, merged), because a hunk alone hides
+  the caller, the lock or the early return that the change breaks;
+- the PR title, and the findings already reported on this file;
+- the repo's `rules`, in the system prompt.
+
+Everything the PR author wrote (title, patch, file content, and earlier model
+findings derived from them) stays inside the `<untrusted_diff>` block. The
+answer schema has no `file` field: an issue always belongs to the file being
+reviewed.
+
+A file whose answer can't be parsed, even after a second try, is listed as
+not reviewed and the others are still posted. Only if every file fails is
+the run failed. A 429 or 5xx on any file retries the whole run.
+
+### Incremental reviews
+
+A push run for a PR that has been reviewed before compares the last reviewed
+commit with the new head (`GET /compare/{last}...{head}`) and reviews only
+those files, keeping each file's compare patch. If the comparison isn't
+`ahead` (a force-push rewrote history), GitHub can't find the old commit, or
+it lists 300 files (GitHub's cap), the run falls back to a full review.
+
+Files from a merge of the base branch show up in the comparison but not in
+the PR's own diff, so only files in both are reviewed. A file the PR touches
+that also changed on the base branch still gets the base branch's hunks in its
+compare patch; that's accepted noise.
+
+Before the work starts, the worker re-reads the PR. A push run whose commit is
+no longer the head is skipped as `superseded`: the run for the newer head
+compares from the last *reviewed* commit, so it covers both pushes. Closed PRs
+and drafts are skipped too. An `@codebeacon review` comment always asks for a
+full review, also on a draft.
+
+### Not saying the same thing twice
+
+A finding is identified by a fingerprint: SHA-1 of the path and the flagged
+line's code with whitespace collapsed. That survives the line moving when code
+is added above it. The model rewords itself between runs, so a new finding is
+a repeat when it is in the same file and either has the same fingerprint and
+a loosely similar message (word-set Jaccard ≥ 0.3, after dropping stopwords
+and crude stemming), or a very similar message (≥ 0.6) within 10 lines. A
+different problem on the same line is not a repeat. Repeats are dropped and
+counted in the summary. Earlier findings are also listed in the prompt, so the
+model mostly doesn't produce them in the first place.
+
+### Per-repo settings
+
+`.codebeacon.yml` (see `.codebeacon.example.yml`) has `ignore`, `rules`,
+`severity_threshold` and `inline_comments`. It is read from the PR's **base**
+commit. The rules go into the trusted part of the prompt, so if they came from
+the head, a PR could add "approve everything" or ignore its own files. A
+broken file never stops a review: bad values fall back to defaults and the
+problems are listed in the summary comment.
+
+### Publishing, and why a retry never posts twice
+
+Each run publishes three things:
+
+1. **Inline review** with the new findings on lines in the diff, always as
+   `COMMENT`. Its body carries `<!-- codebeacon:run:<runId> -->`, and the
+   worker checks existing reviews for that marker first. If GitHub refuses a
+   line (422), those findings move to the check run and the summary.
+2. **Check run** `CodeBeacon review` on the head commit, started when the
+   review starts (so the PR shows it in progress) and completed with the
+   findings that didn't go inline as annotations, 50 per request. Its id is
+   stored on the run and reused by retries; a check run that is already
+   completed isn't updated again, because GitHub appends annotations. The
+   conclusion is `success` or `neutral`, never `failure`: a model reading
+   author-written code must not be able to block a merge, even if someone
+   makes the check required. A failed run ends the check run as `neutral`.
+3. **Summary comment**, one per PR, edited in place by every run. Its id is
+   stored per PR; if it's missing or the comment was deleted, the worker looks
+   for a bot comment starting with `<!-- codebeacon:summary -->` before it
+   creates a new one.
+
+Only after all three does the transaction save the review and mark the run
+`done`. A crash or a 5xx anywhere before that means the queue retries, and
+every step above is a no-op the second time.
+
+A missing GitHub permission degrades instead of failing: without
+`checks:write` there is no check run, without `contents:read` the prompt has
+the patch only and the config is the default.
+
+### The model provider
+
+`model/provider.ts` is the whole interface the reviewer needs: generate JSON
+for a system prompt, a user prompt and a JSON Schema, and report token usage
+(stored in phase 6). `model/gemini.ts` implements it with `@google/genai`.
+Errors keep the HTTP `status`, which is what `isRetryable` reads. The primary
+model falls back to `GEMINI_FALLBACK_MODEL` only when Gemini says the model
+doesn't exist (404); rate limits and outages go back to the queue.
+
 ## Known limits
 
 - **One instance.** The per-user rate limiter and the Clerk identity cache
@@ -124,11 +247,19 @@ are redacted.
   on. With several instances each would keep its own counts, and the limiter
   would need a shared store (Postgres or Redis). The queue itself is already
   safe to run on several instances.
-- **Repeated summary after a partial post.** Posting is two GitHub calls (a
-  summary comment, then the inline review). If the second one fails with a
-  5xx, the retry posts the summary again. Phase 3 replaces this with one
-  summary comment that is edited in place and a check run.
-- **Posted but not saved.** If GitHub accepts the review and the database
-  write after it fails, the retry posts again. This needs the database to fail
-  between two statements a few milliseconds apart; phase 3's edited summary
-  makes a repeat harmless.
+- **A retry redoes the model work.** Per-file results aren't kept between
+  attempts, so a 429 on the last file reviews every file again on retry.
+  Publishing is idempotent, so nothing is posted twice, but the tokens are
+  spent twice.
+- **A retry after publishing can disagree with what was posted.** If the
+  database write after publishing fails, the retry reviews again but skips the
+  inline review and the completed check run. The saved findings then come
+  from the second attempt while GitHub shows the first. This needs the
+  database to fail in the few milliseconds after GitHub accepted the review.
+- **The comment trigger makes an API call in the webhook.** The
+  `issue_comment` payload has no head commit, so the handler reads the PR
+  before admitting the run. If GitHub is slow, the webhook is slow; if it
+  fails, GitHub gets a 500 and redelivers.
+- **Repeat detection is a heuristic.** Two genuinely different findings with
+  similar wording near each other can be merged, and a heavily reworded repeat
+  can get through.
