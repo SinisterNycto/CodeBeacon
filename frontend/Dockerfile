@@ -3,7 +3,12 @@
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+# npm skips Next's platform-specific compiler when the lockfile was written on
+# another OS, and Next then downloads it during the build. Install the Alpine
+# binary for this CPU explicitly, at the version Next expects.
+RUN npm ci \
+ && npm install --no-save --no-audit --no-fund \
+      "@next/swc-linux-$(node -p 'process.arch')-musl@$(node -p 'require("next/package.json").version')"
 
 FROM node:22-alpine AS build
 WORKDIR /app
