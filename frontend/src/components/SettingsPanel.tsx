@@ -5,47 +5,39 @@ import { useUser } from '@clerk/nextjs';
 import { X, Save, User, Mail } from 'lucide-react';
 import { motion } from 'framer-motion';
 
+type SaveStatus = 'idle' | 'success' | 'invalid' | 'error';
+
 export default function SettingsPanel({ onClose }: { onClose: () => void }) {
   const { user } = useUser();
-  const [githubUsername, setGithubUsername] = useState('');
+  const [githubLogin, setGithubLogin] = useState<string | null>(null);
   const [alertEmail, setAlertEmail] = useState('');
   const [isSaving, setIsSaving] = useState(false);
-  const [saveStatus, setSaveStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
 
   useEffect(() => {
-    if (user?.id) {
-      fetch(`/api/users?clerkId=${user.id}&t=${Date.now()}`, { cache: 'no-store' })
-        .then(res => res.json())
-        .then(data => {
-          if (data && data.githubUsername) setGithubUsername(data.githubUsername);
-          if (data && data.alertEmail) {
-            setAlertEmail(data.alertEmail);
-          } else {
-            setAlertEmail(user.primaryEmailAddress?.emailAddress || '');
-          }
-        })
-        .catch(err => console.error("Failed to load user preferences", err));
-    }
-  }, [user?.id]);
+    if (!user?.id) return;
+    fetch('/api/me', { cache: 'no-store' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        setGithubLogin(data?.githubLogin ?? null);
+        setAlertEmail(data?.alertEmail || user.primaryEmailAddress?.emailAddress || '');
+      })
+      .catch(err => console.error("Failed to load user preferences", err));
+  }, [user?.id, user?.primaryEmailAddress?.emailAddress]);
 
   const handleSave = async () => {
     setIsSaving(true);
     setSaveStatus('idle');
     try {
-      const res = await fetch('/api/users', {
-        method: 'POST',
+      const res = await fetch('/api/me', {
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          clerkId: user?.id,
-          githubUsername: githubUsername.trim(),
-          alertEmail: alertEmail.trim()
-        })
+        body: JSON.stringify({ alertEmail: alertEmail.trim() || null }),
       });
-      if (res.ok) {
-        setSaveStatus('success');
-      } else {
-        setSaveStatus('error');
-      }
+      const body = await res.json().catch(() => null);
+      if (res.ok) setSaveStatus('success');
+      else if (body?.error === 'invalid_email') setSaveStatus('invalid');
+      else setSaveStatus('error');
     } catch (err) {
       console.error(err);
       setSaveStatus('error');
@@ -84,28 +76,24 @@ export default function SettingsPanel({ onClose }: { onClose: () => void }) {
         <div className="p-6 flex flex-col gap-5">
           <div className="p-4 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 rounded-2xl">
             <p className="text-sm text-blue-800 dark:text-blue-200/80 leading-relaxed">
-              Link your GitHub username to automatically route PR alerts to your preferred email address.
+              We email you when a review of one of your pull requests finds a critical issue. Leave the email empty to turn alerts off.
             </p>
           </div>
 
           <div>
             <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-2">
               <User className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-              GitHub Username
+              GitHub account
             </label>
-            <input 
-              type="text"
-              placeholder="e.g. SinisterNycto"
-              value={githubUsername}
-              onChange={(e) => setGithubUsername(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm"
-            />
+            <p className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 text-slate-900 dark:text-white">
+              {githubLogin ? `@${githubLogin}` : 'Not connected'}
+            </p>
           </div>
 
           <div>
             <label className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-2">
               <Mail className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-              Alert Email Address
+              Alert email (optional)
             </label>
             <input 
               type="email"
@@ -117,7 +105,7 @@ export default function SettingsPanel({ onClose }: { onClose: () => void }) {
 
           <button
             onClick={handleSave}
-            disabled={isSaving || !githubUsername || !alertEmail}
+            disabled={isSaving || !githubLogin}
             className="mt-2 w-full flex justify-center items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 rounded-xl transition-all shadow-[0_0_20px_rgba(59,130,246,0.3)] disabled:opacity-50 disabled:shadow-none"
           >
             {isSaving ? (
@@ -130,6 +118,9 @@ export default function SettingsPanel({ onClose }: { onClose: () => void }) {
             )}
           </button>
           
+          {saveStatus === 'invalid' && (
+            <p className="text-rose-400 text-sm text-center">That doesn&apos;t look like a valid email address.</p>
+          )}
           {saveStatus === 'error' && (
             <p className="text-rose-400 text-sm text-center">Failed to save preferences. Please try again.</p>
           )}

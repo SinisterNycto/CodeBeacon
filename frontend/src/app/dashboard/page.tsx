@@ -1,18 +1,36 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import StatsRow from '@/components/StatsRow';
 import ReviewsTable from '@/components/ReviewsTable';
 import ReviewDetail from '@/components/ReviewDetail';
 import SeverityChart from '@/components/SeverityChart';
 import { Review, Stats } from '@/types';
-import { RefreshCw, Bot, Filter, Settings, Radio } from 'lucide-react';
+import { RefreshCw, Filter, Settings, Radio, Link2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useMemo } from 'react';
-import { SignInButton, UserButton, useUser } from '@clerk/nextjs';
+import { SignInButton, UserButton, useClerk, useUser } from '@clerk/nextjs';
 import SettingsPanel from '@/components/SettingsPanel';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import Link from 'next/link';
+
+type Account =
+  | { status: 'loading' }
+  | { status: 'not_linked' }
+  | { status: 'linked'; githubLogin: string }
+  | { status: 'error' };
+
+async function loadAccount(): Promise<Account> {
+  try {
+    const res = await fetch('/api/me', { cache: 'no-store' });
+    const body = await res.json().catch(() => null);
+    if (res.status === 403 && body?.error === 'github_not_linked') return { status: 'not_linked' };
+    if (res.ok && body?.githubLogin) return { status: 'linked', githubLogin: body.githubLogin };
+  } catch (error) {
+    console.error("Failed to load account:", error);
+  }
+  return { status: 'error' };
+}
+
 export default function Dashboard() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
@@ -20,36 +38,34 @@ export default function Dashboard() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const { isSignedIn, user, isLoaded } = useUser();
-  const [githubUsername, setGithubUsername] = useState<string | null>(null);
-  
+  const { openUserProfile } = useClerk();
+  const [account, setAccount] = useState<Account>({ status: 'loading' });
+
   const [verdictFilter, setVerdictFilter] = useState('ALL');
   const [repoFilter, setRepoFilter] = useState('ALL');
 
+  // Re-check when the user links or unlinks an account in their Clerk profile.
+  const linkedAccountCount = user?.externalAccounts?.length ?? 0;
   useEffect(() => {
-    if (isSignedIn && user?.id) {
-      fetch(`/api/users?clerkId=${user.id}`)
-        .then(res => res.ok ? res.json() : null)
-        .then(data => {
-          if (data?.githubUsername) {
-            setGithubUsername(data.githubUsername);
-          }
-        });
-    } else if (isLoaded && !isSignedIn) {
-      setGithubUsername(null);
-      setReviews([]);
-      setStats(null);
-    }
-  }, [isSignedIn, user?.id, isLoaded]);
+    if (!isLoaded || !isSignedIn) return;
+    let cancelled = false;
+    loadAccount().then((next) => {
+      if (!cancelled) setAccount(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoaded, isSignedIn, linkedAccountCount]);
 
-  const fetchData = async () => {
-    if (!githubUsername) return;
+  const isLinked = Boolean(isSignedIn) && account.status === 'linked';
+
+  const fetchData = useCallback(async () => {
     setIsRefreshing(true);
     try {
       const [reviewsRes, statsRes] = await Promise.all([
-        fetch(`/api/reviews?author=${githubUsername}`),
-        fetch(`/api/stats?author=${githubUsername}`)
+        fetch('/api/reviews', { cache: 'no-store' }),
+        fetch('/api/stats', { cache: 'no-store' }),
       ]);
-      
       if (reviewsRes.ok) setReviews(await reviewsRes.json());
       if (statsRes.ok) setStats(await statsRes.json());
     } catch (error) {
@@ -57,28 +73,32 @@ export default function Dashboard() {
     } finally {
       setIsRefreshing(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    if (githubUsername) {
-      fetchData();
-      const interval = setInterval(fetchData, 30000); // 30 seconds auto-refresh
-      return () => clearInterval(interval);
-    }
-  }, [githubUsername]);
+    if (!isLinked) return;
+    const initial = setTimeout(fetchData, 0);
+    const interval = setInterval(fetchData, 30000); // 30 seconds auto-refresh
+    return () => {
+      clearTimeout(initial);
+      clearInterval(interval);
+    };
+  }, [isLinked, fetchData]);
+
+  const visibleReviews = useMemo(() => (isLinked ? reviews : []), [isLinked, reviews]);
 
   const uniqueRepos = useMemo(() => {
-    const repos = new Set(reviews.map(r => r.repoName));
+    const repos = new Set(visibleReviews.map(r => r.repoName));
     return Array.from(repos);
-  }, [reviews]);
+  }, [visibleReviews]);
 
   const filteredReviews = useMemo(() => {
-    return reviews.filter(r => {
+    return visibleReviews.filter(r => {
       const matchVerdict = verdictFilter === 'ALL' || r.verdict === verdictFilter;
       const matchRepo = repoFilter === 'ALL' || r.repoName === repoFilter;
       return matchVerdict && matchRepo;
     });
-  }, [reviews, verdictFilter, repoFilter]);
+  }, [visibleReviews, verdictFilter, repoFilter]);
 
   const filteredStats = useMemo(() => {
     return {
@@ -89,6 +109,11 @@ export default function Dashboard() {
       suggestion: filteredReviews.reduce((acc, r) => acc + (r.issues?.filter(i => i.severity?.toLowerCase() === 'suggestion').length || 0), 0)
     };
   }, [filteredReviews]);
+
+  // The table only holds the latest 50 reviews; without filters, show the
+  // server's all-time totals instead.
+  const noFilters = verdictFilter === 'ALL' && repoFilter === 'ALL';
+  const shownStats = isLinked && noFilters && stats ? stats : filteredStats;
 
   return (
     <main className="min-h-screen bg-transparent p-6 md:p-12 font-sans selection:bg-blue-500/30">
@@ -133,7 +158,7 @@ export default function Dashboard() {
                 </button>
                 <button 
                   onClick={fetchData}
-                  disabled={isRefreshing}
+                  disabled={isRefreshing || !isLinked}
                   className="flex items-center gap-2 px-5 py-2.5 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/10 dark:hover:border-white/20 rounded-xl transition-all text-sm font-semibold tracking-wide disabled:opacity-50 shadow-sm active:scale-95 text-slate-700 dark:text-white"
                 >
                   <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-blue-500 dark:text-blue-400' : 'text-slate-500 dark:text-blue-300'}`} />
@@ -147,7 +172,30 @@ export default function Dashboard() {
           </div>
         </motion.header>
 
-        <StatsRow stats={filteredStats} />
+        {isSignedIn && account.status === 'not_linked' && (
+          <div className="glass-panel p-8 rounded-3xl flex flex-col items-start gap-4">
+            <h2 className="text-xl font-outfit font-bold text-slate-800 dark:text-white flex items-center gap-2">
+              <Link2 className="w-5 h-5" /> Connect your GitHub account
+            </h2>
+            <p className="text-slate-600 dark:text-slate-300">
+              Connect your GitHub account to see reviews for your repositories.
+            </p>
+            <button
+              onClick={() => openUserProfile()}
+              className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 rounded-xl text-white font-semibold transition-all"
+            >
+              Connect GitHub
+            </button>
+          </div>
+        )}
+
+        {isSignedIn && account.status === 'error' && (
+          <div className="glass-panel p-6 rounded-3xl text-rose-500">
+            Could not load your account. Refresh the page to try again.
+          </div>
+        )}
+
+        <StatsRow stats={shownStats} />
         
         <motion.div
           initial={{ opacity: 0, y: 20 }}
