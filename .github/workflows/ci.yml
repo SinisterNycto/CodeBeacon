@@ -46,7 +46,9 @@ jobs:
           npx prisma migrate deploy
           npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
 
+      - run: npm run typecheck
       - run: npm test
+      - run: npm run build
 
   frontend:
     runs-on: ubuntu-latest
