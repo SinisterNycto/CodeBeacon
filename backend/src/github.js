@@ -1,5 +1,6 @@
 const { App } = require('@octokit/app');
 const { formatDiff, buildLineMap, splitIssues } = require('./diffLines');
+const { neutralizeMentions } = require('./safety');
 
 async function getPRFiles(octokit, owner, repo, pull_number) {
   const route = "GET /repos/{owner}/{repo}/pulls/{pull_number}/files";
@@ -28,13 +29,16 @@ async function postIssueComment(octokit, owner, repo, pull_number, body) {
     owner,
     repo,
     issue_number: pull_number,
-    body,
+    body: neutralizeMentions(body),
   });
 }
 
 /**
  * Post a summary and inline comments. Findings whose line is not in the diff
  * stay in the summary so one bad line number cannot drop the whole review.
+ *
+ * The review is always a COMMENT: the verdict comes from a model reading
+ * author-controlled text, so it must never approve or block a merge.
  */
 async function postReviewComments(octokit, owner, repo, pull_number, commit_id, reviewData, lineMap) {
   const { inline, unmet } = splitIssues(reviewData.issues, lineMap);
@@ -57,12 +61,8 @@ async function postReviewComments(octokit, owner, repo, pull_number, commit_id, 
   const comments = inline.map((issue) => ({
     path: issue.file,
     line: issue.line,
-    body: `**[${String(issue.severity || 'suggestion').toUpperCase()}]** ${issue.message}`,
+    body: neutralizeMentions(`**[${String(issue.severity || 'suggestion').toUpperCase()}]** ${issue.message}`),
   }));
-
-  let event = 'COMMENT';
-  if (reviewData.verdict === 'APPROVE') event = 'APPROVE';
-  if (reviewData.verdict === 'REQUEST_CHANGES') event = 'REQUEST_CHANGES';
 
   try {
     await octokit.request("POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews", {
@@ -70,7 +70,7 @@ async function postReviewComments(octokit, owner, repo, pull_number, commit_id, 
       repo,
       pull_number,
       commit_id,
-      event,
+      event: 'COMMENT',
       comments,
     });
   } catch (err) {

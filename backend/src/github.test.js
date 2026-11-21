@@ -59,3 +59,58 @@ test('installationIdFor returns the id, or null when the app is not installed', 
   assert.equal(await make(fakeApp({ installationError: httpError(404) })).installationIdFor('acme/api'), null);
   await assert.rejects(make(fakeApp({ installationError: httpError(500) })).installationIdFor('acme/api'), /500/);
 });
+
+function recordingOctokit({ failReview = false } = {}) {
+  const requests = [];
+  return {
+    requests,
+    async request(route, params) {
+      requests.push({ route, params });
+      if (failReview && route.includes('/reviews')) throw new Error('422');
+      return { data: {} };
+    },
+  };
+}
+
+const { postReviewComments } = require('./github');
+const lineMap = new Map([['src/a.js', new Set([3])]]);
+
+test('verdict APPROVE is posted as a COMMENT review', async () => {
+  for (const verdict of ['APPROVE', 'REQUEST_CHANGES', 'COMMENT']) {
+    const octokit = recordingOctokit();
+    await postReviewComments(octokit, 'acme', 'api', 1, 'sha', {
+      verdict,
+      summary: 'ok',
+      issues: [{ file: 'src/a.js', line: 3, severity: 'warning', message: 'm' }],
+    }, lineMap);
+    const review = octokit.requests.find((r) => r.route.includes('/reviews'));
+    assert.equal(review.params.event, 'COMMENT', `verdict ${verdict}`);
+  }
+});
+
+test('mentions in model output are neutralised in every posted body', async () => {
+  const octokit = recordingOctokit();
+  await postReviewComments(octokit, 'acme', 'api', 1, 'sha', {
+    verdict: 'COMMENT',
+    summary: 'cc @octocat',
+    issues: [
+      { file: 'src/a.js', line: 3, severity: 'warning', message: 'ask @maintainer' },
+      { file: 'src/a.js', line: 99, severity: 'warning', message: 'and @team/x' },
+    ],
+  }, lineMap);
+  const bodies = octokit.requests.flatMap((r) => [r.params.body, ...(r.params.comments ?? []).map((c) => c.body)]).filter(Boolean);
+  const all = bodies.join('\n');
+  assert.ok(!/@(octocat|maintainer|team)/.test(all), all);
+  assert.ok(all.includes('@​octocat'));
+});
+
+test('fallback comment after a failed review post is neutralised too', async () => {
+  const octokit = recordingOctokit({ failReview: true });
+  await postReviewComments(octokit, 'acme', 'api', 1, 'sha', {
+    verdict: 'COMMENT',
+    summary: '',
+    issues: [{ file: 'src/a.js', line: 3, severity: 'warning', message: 'hi @octocat' }],
+  }, lineMap);
+  const fallback = octokit.requests.at(-1).params.body;
+  assert.ok(fallback.includes('@​octocat'));
+});
