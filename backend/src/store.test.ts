@@ -387,6 +387,18 @@ function storeContract(label: string, makeStore: () => Store | Promise<Store>) {
     assert.equal((await store.getRun(run.id))?.checkRunId, 9_876_543_210n);
   });
 
+  test(`${label}: a re-queued failed run forgets its finished check run`, async () => {
+    const store = await makeStore();
+    const { enqueue } = recorder();
+    const { run } = await store.admitRun(runInput(), window(), enqueue);
+    await store.startRun(run.id);
+    await store.setCheckRunId(run.id, 77n);
+    await store.failRun(run.id, 'HTTP 503');
+    const again = await store.admitRun(runInput({ deliveryId: 'd2' }), window(), enqueue);
+    assert.equal(again.run.id, run.id);
+    assert.equal(again.run.checkRunId, null);
+  });
+
   test(`${label}: the summary comment id round-trips per pull request`, async () => {
     const store = await makeStore();
     assert.equal(await store.getSummaryCommentId('acme/api', 1), null);

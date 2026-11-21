@@ -215,6 +215,8 @@ export function createFakeStore(
         trigger,
         status,
         error: status === 'skipped' ? 'daily_limit' : null,
+        // A re-queued run gets a new check run; the old one is already completed.
+        checkRunId: null,
         queuedAt: new Date(),
         startedAt: null,
         finishedAt: status === 'skipped' ? new Date() : null,
