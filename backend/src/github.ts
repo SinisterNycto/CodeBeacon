@@ -2,6 +2,7 @@ import { App } from '@octokit/app';
 import { formatDiff, buildLineMap, splitIssues } from './diffLines.js';
 import { neutralizeMentions } from './safety.js';
 import type { Config } from './config.js';
+import type { Logger } from './logger.js';
 import type { Github, LineMap, OctokitLike, PullRequestFile, ReviewIssue, ReviewResult } from './types.js';
 
 export async function getPRFiles(octokit: OctokitLike, owner: string, repo: string, pullNumber: number) {
@@ -50,6 +51,7 @@ export async function postReviewComments(
   commitId: string,
   reviewData: ReviewResult,
   lineMap: LineMap,
+  logger: Logger,
 ): Promise<void> {
   const { inline, unmet } = splitIssues(reviewData.issues, lineMap);
   const unmetNote = unmet.length
@@ -84,7 +86,7 @@ export async function postReviewComments(
       comments,
     });
   } catch (err) {
-    console.error('Failed to post inline PR review. Posting the findings as a comment.', (err as Error).message);
+    logger.warn({ err }, 'inline review rejected by github; posting findings as a comment');
     await postIssueComment(
       octokit,
       owner,
@@ -111,7 +113,7 @@ export interface GithubAppLike {
  */
 export function createGithub(
   { githubAppId, githubPrivateKey }: Pick<Config, 'githubAppId' | 'githubPrivateKey'>,
-  { app }: { app?: GithubAppLike } = {},
+  { logger, app }: { logger: Logger; app?: GithubAppLike },
 ): Github {
   const githubApp: GithubAppLike = app
     ?? (new App({ appId: githubAppId, privateKey: githubPrivateKey }) as unknown as GithubAppLike);
@@ -149,5 +151,13 @@ export function createGithub(
     }
   }
 
-  return { getOctokit, getPRFiles, postReviewComments, canRead, installationIdFor };
+  return {
+    getOctokit,
+    getPRFiles,
+    postReviewComments: (octokit, owner, repo, pullNumber, commitId, review, lineMap) => (
+      postReviewComments(octokit, owner, repo, pullNumber, commitId, review, lineMap, logger)
+    ),
+    canRead,
+    installationIdFor,
+  };
 }

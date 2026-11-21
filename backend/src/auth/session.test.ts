@@ -5,6 +5,7 @@ import { createApp } from '../app.js';
 import { createFakeStore } from '../testing/fakeStore.js';
 import { request } from '../testing/http.js';
 import { createSessionVerifier } from './session.js';
+import { silentLogger } from '../testing/logger.js';
 
 const verifySession = async (token: string) => (token === 'good' ? 'user_1' : token === 'other' ? 'user_2' : null);
 
@@ -12,6 +13,7 @@ function makeApp({ rateLimitPerMinute }: { rateLimitPerMinute?: number } = {}) {
   const apiRouter = express.Router();
   apiRouter.get('/whoami', (req, res) => res.json({ clerkUserId: req.clerkUserId }));
   return createApp({
+    logger: silentLogger,
     store: createFakeStore(),
     webhookHandler: (req, res) => res.status(202).json({ ok: true }),
     apiRouter,

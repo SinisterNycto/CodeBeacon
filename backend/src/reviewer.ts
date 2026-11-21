@@ -2,6 +2,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import { normalizeReview } from './diffLines.js';
 import { wrapUntrustedDiff } from './safety.js';
 import type { Config } from './config.js';
+import type { Logger } from './logger.js';
 import type { Reviewer, ReviewResult } from './types.js';
 
 export const SYSTEM_PROMPT = `You are a senior software engineer doing a code review.
@@ -59,7 +60,7 @@ export interface GenAILike {
  */
 export function createReviewer(
   { geminiApiKey, geminiModel, geminiFallbackModel }: Pick<Config, 'geminiApiKey' | 'geminiModel' | 'geminiFallbackModel'>,
-  { genAI }: { genAI?: GenAILike } = {},
+  { logger, genAI }: { logger: Logger; genAI?: GenAILike },
 ): Reviewer {
   const client: GenAILike = genAI ?? new GoogleGenerativeAI(geminiApiKey);
 
@@ -78,7 +79,7 @@ export function createReviewer(
       return parseModelJson(await generateText(modelName, prompt, true));
     } catch (jsonModeError) {
       if (modelUnavailable(jsonModeError)) throw jsonModeError;
-      console.warn(`JSON mode failed on ${modelName}. Retrying as plain text.`, (jsonModeError as Error)?.message || jsonModeError);
+      logger.warn({ err: jsonModeError, model: modelName }, 'json mode failed; retrying as plain text');
       return parseModelJson(await generateText(modelName, prompt, false));
     }
   }
@@ -90,11 +91,11 @@ export function createReviewer(
         return await generateWithModel(geminiModel, prompt);
       } catch (primaryError) {
         if (geminiModel === geminiFallbackModel || !modelUnavailable(primaryError)) throw primaryError;
-        console.warn(`${geminiModel} is unavailable. Falling back to ${geminiFallbackModel}.`);
+        logger.warn({ model: geminiModel, fallback: geminiFallbackModel }, 'model unavailable; using fallback');
         return await generateWithModel(geminiFallbackModel, prompt);
       }
     } catch (error) {
-      console.error('Error generating or parsing Gemini review:', error);
+      logger.error({ err: error }, 'model review failed');
       return { ...FAILED_REVIEW, issues: [] };
     }
   }

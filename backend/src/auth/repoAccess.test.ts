@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRepoAccess } from './repoAccess.js';
 import { createFakeStore } from '../testing/fakeStore.js';
+import { silentLogger } from '../testing/logger.js';
 
 type Seed = NonNullable<Parameters<typeof createFakeStore>[0]>;
 
@@ -39,7 +40,7 @@ function setup(
   { reviews: Seed['reviews']; repoAccess?: Seed['repoAccess']; github: ReturnType<typeof fakeGithub>; clock?: { now: number } },
 ) {
   const store = createFakeStore({ reviews, repoAccess });
-  const access = createRepoAccess({ store, github, ttlMs: TTL, now: () => clock.now });
+  const access = createRepoAccess({ store, github, ttlMs: TTL, logger: silentLogger, now: () => clock.now });
   return { store, access, clock };
 }
 

@@ -4,6 +4,7 @@ import { createApp } from './app.js';
 import { createFakeStore } from './testing/fakeStore.js';
 import { request } from './testing/http.js';
 import type { RequestHandler } from 'express';
+import { silentLogger } from './testing/logger.js';
 
 const rejectingWebhook: RequestHandler = (req, res) => {
   if (!req.rawBody) {
@@ -14,7 +15,7 @@ const rejectingWebhook: RequestHandler = (req, res) => {
 };
 
 function makeApp() {
-  return createApp({ store: createFakeStore(), webhookHandler: rejectingWebhook });
+  return createApp({ logger: silentLogger, store: createFakeStore(), webhookHandler: rejectingWebhook });
 }
 
 test('healthz responds ok', async () => {
@@ -36,6 +37,7 @@ test('a 200 KB webhook payload reaches signature checking', async () => {
 
 test('unhandled errors return a generic 500', async () => {
   const app = createApp({
+    logger: silentLogger,
     store: createFakeStore(),
     webhookHandler: async () => { throw new Error('boom: secret detail'); },
   });

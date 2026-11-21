@@ -6,6 +6,7 @@ import { createFakeStore } from '../testing/fakeStore.js';
 import { createFakeClerk, githubAccount } from '../testing/fakeClerk.js';
 import { createIdentityResolver } from '../auth/identity.js';
 import { request } from '../testing/http.js';
+import { silentLogger } from '../testing/logger.js';
 
 const sessions: Record<string, string> = { alice: 'clerk_alice', bob: 'clerk_bob' };
 const verifySession = async (token: string) => sessions[token] ?? null;
@@ -22,6 +23,7 @@ function setup() {
   const resolveIdentity = createIdentityResolver({ clerk, store });
   const repoAccess = { readableRepos: async (user: { githubLogin: string | null }) => (user.githubLogin === 'alice' ? ['acme/api'] : []) };
   const app = createApp({
+    logger: silentLogger,
     store,
     webhookHandler: (req, res) => res.sendStatus(204),
     apiRouter: createApiRouter({ store, resolveIdentity, repoAccess }),

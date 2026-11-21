@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGithub, postReviewComments, type GithubAppLike } from './github.js';
 import type { ReviewResult } from './types.js';
+import { silentLogger } from './testing/logger.js';
 
 type Recorded = { route?: string; params?: any; installation?: number }; // any: tests read arbitrary request params
 
@@ -38,7 +39,7 @@ function fakeApp(
 }
 
 const config = { githubAppId: '1', githubPrivateKey: 'key' };
-const make = (app: GithubAppLike) => createGithub(config, { app });
+const make = (app: GithubAppLike) => createGithub(config, { app, logger: silentLogger });
 
 test('canRead is true for any permission other than none', async () => {
   for (const permission of ['admin', 'write', 'read']) {
@@ -87,7 +88,7 @@ test('verdict APPROVE is posted as a COMMENT review', async () => {
       verdict,
       summary: 'ok',
       issues: [{ file: 'src/a.js', line: 3, severity: 'warning', message: 'm' }],
-    }, lineMap);
+    }, lineMap, silentLogger);
     const review = octokit.requests.find((r) => r.route?.includes('/reviews'));
     assert.equal(review?.params.event, 'COMMENT', `verdict ${verdict}`);
   }
@@ -102,7 +103,7 @@ test('mentions in model output are neutralised in every posted body', async () =
       { file: 'src/a.js', line: 3, severity: 'warning', message: 'ask @maintainer' },
       { file: 'src/a.js', line: 99, severity: 'warning', message: 'and @team/x' },
     ],
-  }, lineMap);
+  }, lineMap, silentLogger);
   const bodies = octokit.requests.flatMap((r) => [r.params.body, ...(r.params.comments ?? []).map((c: { body: string }) => c.body)]).filter(Boolean);
   const all = bodies.join('\n');
   assert.ok(!/@(octocat|maintainer|team)/.test(all), all);
@@ -115,7 +116,7 @@ test('fallback comment after a failed review post is neutralised too', async () 
     verdict: 'COMMENT',
     summary: '',
     issues: [{ file: 'src/a.js', line: 3, severity: 'warning', message: 'hi @octocat' }],
-  }, lineMap);
+  }, lineMap, silentLogger);
   const fallback = octokit.requests.at(-1)?.params.body;
   assert.ok(fallback.includes('@​octocat'));
 });

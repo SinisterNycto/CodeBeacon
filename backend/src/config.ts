@@ -57,6 +57,7 @@ export function loadConfig(env: Env = process.env) {
     alertFromEmail: value(env, 'ALERT_FROM_EMAIL') || 'CodeBeacon Alerts <onboarding@resend.dev>',
     maxReviewsPerInstallationPerDay: positiveInt(env, 'MAX_REVIEWS_PER_INSTALLATION_PER_DAY', 50),
     repoAccessTtlMs: positiveInt(env, 'REPO_ACCESS_TTL_MS', 10 * 60 * 1000),
+    logLevel: value(env, 'LOG_LEVEL') || 'info',
   });
 }
 

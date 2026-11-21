@@ -8,6 +8,7 @@ import { request } from './testing/http.js';
 import type { ReviewJob } from './webhook.js';
 import type { FakeStore } from './testing/fakeStore.js';
 import type { ReviewResult } from './types.js';
+import { silentLogger } from './testing/logger.js';
 
 const SECRET = 'webhook-secret';
 const DAY = 24 * 60 * 60 * 1000;
@@ -29,6 +30,7 @@ function prPayload(overrides = {}) {
 
 function handlerApp(processReview: (job: ReviewJob) => Promise<unknown>) {
   return createApp({
+    logger: silentLogger,
     store: createFakeStore(),
     webhookHandler: createWebhookHandler({ config, processReview: async (job) => { await processReview(job); } }),
   });
@@ -109,7 +111,7 @@ function processorDeps({ store = createFakeStore(), review }: { store?: FakeStor
     },
   };
   const mailer = { async sendAlertEmail(subject: string, text: string, html: string, to: string | null | undefined) { calls.emails.push({ subject, to, html }); } };
-  return { calls, store, deps: { config, store, github, reviewer, mailer, now: () => Date.now() } };
+  return { calls, store, deps: { config, store, github, reviewer, mailer, logger: silentLogger, now: () => Date.now() } };
 }
 
 test('installation at its daily cap posts nothing to github', async () => {

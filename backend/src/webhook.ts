@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import type { RequestHandler } from 'express';
 import type { Config } from './config.js';
+import type { Logger } from './logger.js';
 import type { Github, Mailer, ReviewResult, Reviewer, Store } from './types.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -70,6 +71,7 @@ export interface ReviewDeps {
   github: Pick<Github, 'getOctokit' | 'getPRFiles' | 'postReviewComments'>;
   reviewer: Reviewer;
   mailer: Mailer;
+  logger: Logger;
   now?: () => number;
 }
 
@@ -77,29 +79,30 @@ export interface ReviewDeps {
  * Review one pull request commit: fetch the diff, ask the model, post the
  * result to GitHub, save it, and email the author if they opted in.
  */
-export function createReviewProcessor({ config, store, github, reviewer, mailer, now = Date.now }: ReviewDeps) {
-  return async function processReview(job: ReviewJob): Promise<void> {
+export function createReviewProcessor({ config, store, github, reviewer, mailer, logger, now = Date.now }: ReviewDeps) {
+  return async function processReview(job: ReviewJob, parentLog: Logger = logger): Promise<void> {
     const { installationId, owner, repoName, prNumber, prTitle, prAuthor, prAuthorId, commitSha } = job;
     const repoFullName = `${owner}/${repoName}`;
-    console.log(`Starting review for ${repoFullName}#${prNumber} @ ${commitSha}`);
+    const log = parentLog.child({ repo: repoFullName, pr: prNumber, commitSha });
+    log.info('review started');
 
     try {
       if (await store.findReview({ repoName: repoFullName, prNumber, commitSha })) {
-        console.log(`Review already stored for ${repoFullName}#${prNumber} @ ${commitSha}. Skipping.`);
+        log.info('commit already reviewed; skipping');
         return;
       }
 
       // Every review spends our model quota, so one installation can't use it all.
       const used = await store.countReviewsSince(installationId, new Date(now() - DAY_MS));
       if (used >= config.maxReviewsPerInstallationPerDay) {
-        console.warn(`Installation ${installationId} reached its daily limit of ${config.maxReviewsPerInstallationPerDay} reviews. Skipping ${repoFullName}#${prNumber}.`);
+        log.warn({ installationId, limit: config.maxReviewsPerInstallationPerDay }, 'installation reached its daily review limit; skipping');
         return;
       }
 
       const octokit = await github.getOctokit(installationId);
       const { text: diff, lineMap } = await github.getPRFiles(octokit, owner, repoName, prNumber);
       if (!diff.trim()) {
-        console.log(`No diff found for ${repoFullName}#${prNumber}. Skipping review.`);
+        log.info('empty diff; skipping');
         return;
       }
 
@@ -125,10 +128,10 @@ export function createReviewProcessor({ config, store, github, reviewer, mailer,
             message: issue.message || 'No message provided',
           })),
         });
-        console.log(`Review saved with id ${saved.id}`);
+        log.info({ reviewId: saved.id }, 'review saved');
       } catch (error) {
         if ((error as { code?: string })?.code === 'P2002') {
-          console.log(`Review already saved for ${repoFullName}#${prNumber} @ ${commitSha}.`);
+          log.info('review already saved');
           return;
         }
         throw error;
@@ -143,7 +146,7 @@ export function createReviewProcessor({ config, store, github, reviewer, mailer,
       const { subject, text, html } = alertEmail(job, review, hasCritical);
       await Promise.all(recipients.map((to) => mailer.sendAlertEmail(subject, text, html, to)));
     } catch (error) {
-      console.error(`Review failed for ${repoFullName}#${prNumber}:`, error);
+      log.error({ err: error }, 'review failed');
     }
   };
 }
@@ -154,7 +157,7 @@ export function createReviewProcessor({ config, store, github, reviewer, mailer,
  * `processReview` can be injected in tests.
  */
 export function createWebhookHandler(
-  deps: Partial<ReviewDeps> & Pick<ReviewDeps, 'config'> & { processReview?: (job: ReviewJob) => Promise<void> },
+  deps: Partial<ReviewDeps> & Pick<ReviewDeps, 'config'> & { processReview?: (job: ReviewJob, log: Logger) => Promise<void> },
 ): RequestHandler {
   const processReview = deps.processReview ?? createReviewProcessor(deps as ReviewDeps);
 
@@ -164,7 +167,7 @@ export function createWebhookHandler(
       return;
     }
     if (!verifySignature(req.rawBody, req.get('x-hub-signature-256'), deps.config.githubWebhookSecret)) {
-      console.warn('Webhook signature verification failed.');
+      req.log.warn('webhook signature verification failed');
       res.status(401).json({ error: 'invalid_signature' });
       return;
     }
@@ -190,6 +193,6 @@ export function createWebhookHandler(
       prAuthor: pr.user.login,
       prAuthorId: pr.user.id,
       commitSha: pr.head.sha,
-    }).catch((error) => console.error('Error processing review:', error));
+    }, req.log).catch((error) => req.log.error({ err: error }, 'error processing review'));
   };
 }

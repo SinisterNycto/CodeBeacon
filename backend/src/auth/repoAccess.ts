@@ -1,3 +1,4 @@
+import type { Logger } from '../logger.js';
 import type { Github, RepoAccessRow, Store, User } from '../types.js';
 
 const MAX_PARALLEL_CHECKS = 5;
@@ -27,8 +28,8 @@ export interface RepoAccess {
  * a previous answer is reused; with no previous answer the repo stays hidden.
  */
 export function createRepoAccess(
-  { store, github, ttlMs, now = Date.now }:
-  { store: Store; github: Pick<Github, 'canRead' | 'installationIdFor'>; ttlMs: number; now?: () => number },
+  { store, github, ttlMs, logger, now = Date.now }:
+  { store: Store; github: Pick<Github, 'canRead' | 'installationIdFor'>; ttlMs: number; logger: Logger; now?: () => number },
 ): RepoAccess {
   async function check(
     user: Pick<User, 'id' | 'githubLogin'>,
@@ -47,7 +48,7 @@ export function createRepoAccess(
       await store.saveRepoAccess(user.id, repo.repoName, canRead, checkedAt);
       return canRead;
     } catch (error) {
-      console.warn(`Repo access check failed for ${repo.repoName}:`, (error as Error).message);
+      logger.warn({ err: error, repo: repo.repoName }, 'repo access check failed');
       return cached ? cached.canRead : false;
     }
   }
