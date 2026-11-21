@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ApiError, type GenerateContentParameters, type GenerateContentResponse } from '@google/genai';
+import { createGeminiProvider, type GenAIClientLike } from './gemini.js';
+import { isRetryable } from '../errors.js';
+
+function fakeClient(respond: () => Partial<GenerateContentResponse> | Promise<Partial<GenerateContentResponse>>) {
+  const calls: GenerateContentParameters[] = [];
+  const client: GenAIClientLike = {
+    models: {
+      async generateContent(params) {
+        calls.push(params);
+        return (await respond()) as GenerateContentResponse;
+      },
+    },
+  };
+  return { client, calls };
+}
+
+test('sends the system prompt, json mime type and schema', async () => {
+  const { client, calls } = fakeClient(() => ({ text: '{}' }));
+  const schema = { type: 'object' };
+  await createGeminiProvider({ apiKey: 'k' }, { client }).generate({ model: 'm', system: 'sys', prompt: 'hi', schema });
+  assert.equal(calls[0].model, 'm');
+  assert.equal(calls[0].contents, 'hi');
+  assert.equal(calls[0].config?.systemInstruction, 'sys');
+  assert.equal(calls[0].config?.responseMimeType, 'application/json');
+  assert.equal(calls[0].config?.responseJsonSchema, schema);
+});
+
+test('returns the text, the model and token usage', async () => {
+  const { client } = fakeClient(() => ({
+    text: '{"ok":true}',
+    usageMetadata: { promptTokenCount: 120, candidatesTokenCount: 30 },
+  }));
+  const result = await createGeminiProvider({ apiKey: 'k' }, { client }).generate({ model: 'm', system: 's', prompt: 'p' });
+  assert.deepEqual(result, { text: '{"ok":true}', model: 'm', usage: { inputTokens: 120, outputTokens: 30 } });
+});
+
+test('usage is null when the response has none', async () => {
+  const { client } = fakeClient(() => ({ text: '{}' }));
+  const result = await createGeminiProvider({ apiKey: 'k' }, { client }).generate({ model: 'm', system: 's', prompt: 'p' });
+  assert.equal(result.usage, null);
+});
+
+test('an ApiError with status 429 passes through and is retryable', async () => {
+  const { client } = fakeClient(() => { throw new ApiError({ message: 'quota', status: 429 }); });
+  await assert.rejects(
+    createGeminiProvider({ apiKey: 'k' }, { client }).generate({ model: 'm', system: 's', prompt: 'p' }),
+    (error) => error instanceof ApiError && isRetryable(error),
+  );
+});

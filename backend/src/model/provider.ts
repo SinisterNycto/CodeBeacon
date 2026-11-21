@@ -1,0 +1,29 @@
+export interface TokenUsage {
+  inputTokens: number;
+  outputTokens: number;
+}
+
+export interface GenerateRequest {
+  model: string;
+  /** Trusted instructions. */
+  system: string;
+  /** The user turn; anything the PR author wrote must already be wrapped as untrusted. */
+  prompt: string;
+  /** JSON Schema the answer must follow. */
+  schema?: object;
+}
+
+export interface GenerateResponse {
+  text: string;
+  model: string;
+  /** Kept for phase 6 (cost per review); null when the provider doesn't report it. */
+  usage: TokenUsage | null;
+}
+
+/**
+ * The one thing the reviewer needs from a model vendor. Errors must carry the
+ * HTTP status as `status` so the queue can tell a rate limit from a bad request.
+ */
+export interface ModelProvider {
+  generate(request: GenerateRequest): Promise<GenerateResponse>;
+}
