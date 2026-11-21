@@ -51,3 +51,18 @@ test('loadConfig allows a retry limit of zero but not a negative one', () => {
   assert.equal(loadConfig({ ...fullEnv, QUEUE_RETRY_LIMIT: '0' }).queueRetryLimit, 0);
   assert.throws(() => loadConfig({ ...fullEnv, QUEUE_RETRY_LIMIT: '-1' }), /QUEUE_RETRY_LIMIT/);
 });
+
+test('loadConfig has review engine defaults', () => {
+  const config = loadConfig(fullEnv);
+  assert.equal(config.maxFilesPerReview, 25);
+  assert.equal(config.reviewFileConcurrency, 4);
+  assert.equal(config.botMention, '@codebeacon');
+});
+
+test('loadConfig reads review engine overrides and rejects a mention without @', () => {
+  const config = loadConfig({ ...fullEnv, MAX_FILES_PER_REVIEW: '10', REVIEW_FILE_CONCURRENCY: '2', BOT_MENTION: '@beacon-bot' });
+  assert.equal(config.maxFilesPerReview, 10);
+  assert.equal(config.reviewFileConcurrency, 2);
+  assert.equal(config.botMention, '@beacon-bot');
+  assert.throws(() => loadConfig({ ...fullEnv, BOT_MENTION: 'beacon' }), /BOT_MENTION/);
+});

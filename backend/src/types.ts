@@ -137,7 +137,10 @@ export interface OctokitLike {
 export interface PullRequestFile {
   filename: string;
   status?: string;
+  /** Missing for binary files and for diffs GitHub considers too large. */
   patch?: string;
+  additions?: number;
+  deletions?: number;
 }
 
 export interface Github {

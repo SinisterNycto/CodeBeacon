@@ -35,6 +35,14 @@ function nonNegativeInt(env: Env, name: string, fallback: number): number {
   return parsed;
 }
 
+function mention(env: Env, name: string, fallback: string): string {
+  const raw = value(env, name) || fallback;
+  if (!/^@[A-Za-z0-9][A-Za-z0-9-]*$/.test(raw)) {
+    throw new Error(`${name} must look like @name, got "${raw}"`);
+  }
+  return raw;
+}
+
 function list(env: Env, name: string): string[] {
   return value(env, name)
     .split(',')
@@ -75,6 +83,11 @@ export function loadConfig(env: Env = process.env) {
     queuePollIntervalSeconds: positiveInt(env, 'QUEUE_POLL_INTERVAL_SECONDS', 600),
     queueRetryLimit: nonNegativeInt(env, 'QUEUE_RETRY_LIMIT', 3),
     queueRetryDelaySeconds: positiveInt(env, 'QUEUE_RETRY_DELAY_SECONDS', 30),
+    // One model call per file: these bound the cost and the burst per review.
+    maxFilesPerReview: positiveInt(env, 'MAX_FILES_PER_REVIEW', 25),
+    reviewFileConcurrency: positiveInt(env, 'REVIEW_FILE_CONCURRENCY', 4),
+    // "<mention> review" in a PR comment asks for a full review.
+    botMention: mention(env, 'BOT_MENTION', '@codebeacon'),
   });
 }
 
