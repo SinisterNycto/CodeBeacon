@@ -41,7 +41,12 @@ export function createRepoAccess(
       let { installationId } = repo;
       if (installationId === null) {
         installationId = await github.installationIdFor(repo.repoName);
-        if (installationId === null) return false;
+        if (installationId === null) {
+          // The app isn't installed there (any more). That is an answer, not
+          // an outage, so cache it like any other denial.
+          await store.saveRepoAccess(user.id, repo.repoName, false, checkedAt);
+          return false;
+        }
         await store.setInstallationForRepo(repo.repoName, installationId);
       }
       const canRead = await github.canRead(installationId, repo.repoName, user.githubLogin ?? '');

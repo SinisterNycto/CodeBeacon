@@ -111,3 +111,13 @@ test('no reviewed repos -> empty list without calling github', async () => {
   assert.deepEqual(await access.readableRepos(user), []);
   assert.equal(github.calls.canRead.length + github.calls.installationIdFor.length, 0);
 });
+
+test('no installation -> the denial is cached, so a second call inside the ttl asks github nothing', async () => {
+  const github = fakeGithub({ readable: ['acme/api'] });
+  const { access, store, clock } = setup({ reviews: [review('acme/api', null)], github });
+  assert.deepEqual(await access.readableRepos(user), []);
+  assert.equal(store.state.repoAccess[0]?.canRead, false);
+  clock.now += TTL - 1;
+  assert.deepEqual(await access.readableRepos(user), []);
+  assert.equal(github.calls.installationIdFor.length, 1);
+});
