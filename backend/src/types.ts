@@ -14,13 +14,6 @@ export interface ReviewIssue {
   message: string;
 }
 
-/** What the model returns once normalised. */
-export interface ReviewResult {
-  summary: string;
-  verdict: Verdict;
-  issues: ReviewIssue[];
-}
-
 export type ReviewWithIssues = Review & { issues: Issue[] };
 
 export interface ReviewStats {
@@ -167,6 +160,14 @@ export interface PullRequestFile {
   deletions?: number;
 }
 
+export interface CompareResult {
+  /** 'ahead' when base is an ancestor of head; 'diverged' after a force-push. */
+  status: string;
+  files: PullRequestFile[];
+  /** GitHub lists at most 300 files in a comparison. */
+  truncated: boolean;
+}
+
 export interface PullRequestInfo {
   number: number;
   title: string;
@@ -212,16 +213,12 @@ export interface Github {
     octokit: OctokitLike, owner: string, repo: string, pullNumber: number,
     review: { commitId: string; runId: string; comments: InlineComment[] },
   ): Promise<InlineOutcome>;
-  getPRFiles(octokit: OctokitLike, owner: string, repo: string, pullNumber: number): Promise<{ text: string; lineMap: LineMap }>;
-  postReviewComments(
-    octokit: OctokitLike,
-    owner: string,
-    repo: string,
-    pullNumber: number,
-    commitId: string,
-    review: ReviewResult,
-    lineMap: LineMap,
-  ): Promise<void>;
+  listPullRequestFiles(octokit: OctokitLike, owner: string, repo: string, pullNumber: number): Promise<PullRequestFile[]>;
+  /** Files changed between two commits; null when GitHub can't compare them (404). */
+  compareCommits(octokit: OctokitLike, owner: string, repo: string, base: string, head: string): Promise<CompareResult | null>;
+  /** A file's text at `ref`; null if it can't be read (missing, no permission, over 1 MB, binary). */
+  getFileContent(octokit: OctokitLike, owner: string, repo: string, path: string, ref: string): Promise<string | null>;
+  getRepoConfigText(octokit: OctokitLike, owner: string, repo: string, ref: string): Promise<string | null>;
   canRead(installationId: number, repoFullName: string, login: string): Promise<boolean>;
   installationIdFor(repoFullName: string): Promise<number | null>;
 }
@@ -248,7 +245,6 @@ export interface FileReview {
 }
 
 export interface Reviewer {
-  reviewPRDiff(diffText: string): Promise<ReviewResult>;
   reviewFile(input: FileReviewInput): Promise<FileReview>;
 }
 

@@ -6,6 +6,7 @@ import { createBoss, ensureQueue, QUEUE_NAME } from './boss.js';
 import { createReviewQueue } from './reviewQueue.js';
 import { createReviewWorker, type ReviewJobData } from './worker.js';
 import { silentLogger } from '../testing/logger.js';
+import { createFakeGithub } from '../testing/fakeGithub.js';
 import type { RunInput, Store } from '../types.js';
 
 /**
@@ -18,7 +19,9 @@ const url = process.env.TEST_DATABASE_URL;
 if (url) {
   const prisma = new PrismaClient({ datasources: { db: { url } } });
   const boss = createBoss({ databaseUrl: url }, silentLogger);
-  const config = { queueRetryLimit: 1, queueRetryDelaySeconds: 1, maxReviewsPerInstallationPerDay: 50 };
+  const config = {
+    queueRetryLimit: 1, queueRetryDelaySeconds: 1, maxReviewsPerInstallationPerDay: 50, maxFilesPerReview: 25, reviewFileConcurrency: 2,
+  };
   let store: Store;
   let delivery = 0;
 
@@ -69,15 +72,12 @@ if (url) {
   test('pg-boss: a worker claims the job and the run ends done', async () => {
     await boss.deleteAllJobs(QUEUE_NAME);
     const queue = createReviewQueue({ store, boss, config, logger: silentLogger });
-    let posted = 0;
+    const runInput = input();
+    const { github, calls } = createFakeGithub({ pr: { number: runInput.prNumber, headSha: runInput.commitSha } });
     const worker = createReviewWorker({
       store,
-      github: {
-        async getOctokit() { return { request: async () => ({ data: {} }) }; },
-        async getPRFiles() { return { text: 'File: a.js\n+x', lineMap: new Map() }; },
-        async postReviewComments() { posted += 1; },
-      },
-      reviewer: { async reviewPRDiff() { return { summary: 'Fine.', verdict: 'COMMENT', issues: [] }; } },
+      github,
+      reviewer: { async reviewFile() { return { summary: 'Fine.', issues: [] }; } },
       mailer: { async sendAlertEmail() {} },
       queue,
       config,
@@ -87,7 +87,7 @@ if (url) {
     const workerId = await boss.work<ReviewJobData>(QUEUE_NAME, { pollingIntervalSeconds: 60 }, worker);
     queue.attach(workerId);
     try {
-      const { runId } = await queue.enqueue(input());
+      const { runId } = await queue.enqueue(runInput);
       const deadline = Date.now() + 10_000;
       let status = 'queued';
       while (Date.now() < deadline) {
@@ -96,7 +96,8 @@ if (url) {
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
       assert.equal(status, 'done');
-      assert.equal(posted, 1);
+      assert.equal(calls.summaries.length, 1);
+      assert.equal((await store.getRun(runId))?.checkRunId, 900n);
     } finally {
       await boss.offWork(QUEUE_NAME, { id: workerId });
       queue.close();

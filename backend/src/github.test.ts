@@ -1,12 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  createGithub, finishCheckRun, getPullRequest, postInlineReview, postReviewComments, startCheckRun, upsertSummaryComment,
-  type GithubAppLike,
+  compareCommits, createGithub, finishCheckRun, getFileContent, getPullRequest, getRepoConfigText, postInlineReview,
+  startCheckRun, upsertSummaryComment, type GithubAppLike,
 } from './github.js';
 import { SUMMARY_MARKER } from './review/summary.js';
 import { fakeOctokit } from './testing/fakeOctokit.js';
-import type { ReviewResult } from './types.js';
 import { silentLogger } from './testing/logger.js';
 
 type Recorded = { route?: string; params?: any; installation?: number }; // any: tests read arbitrary request params
@@ -72,58 +71,39 @@ test('installationIdFor returns the id, or null when the app is not installed', 
   await assert.rejects(make(fakeApp({ installationError: httpError(500) })).installationIdFor('acme/api'), /500/);
 });
 
-function recordingOctokit({ failReview = false }: { failReview?: boolean } = {}) {
-  const requests: Recorded[] = [];
-  return {
-    requests,
-    async request(route: string, params?: Record<string, unknown>) {
-      requests.push({ route, params });
-      if (failReview && route.includes('/reviews')) throw new Error('422');
-      return { data: {} };
-    },
-  };
-}
+test('compareCommits returns the files, reports truncation and maps 404 to null', async () => {
+  const route = 'GET /repos/{owner}/{repo}/compare/{basehead}';
+  const { octokit, calls } = fakeOctokit({ [route]: () => ({ status: 'ahead', files: [{ filename: 'a.ts', status: 'modified', patch: 'p', additions: 1, deletions: 0 }] }) });
+  assert.deepEqual(await compareCommits(octokit, 'acme', 'api', 'old', 'new'), {
+    status: 'ahead', truncated: false, files: [{ filename: 'a.ts', status: 'modified', patch: 'p', additions: 1, deletions: 0 }],
+  });
+  assert.equal(calls[0].params.basehead, 'old...new');
+  const many = fakeOctokit({ [route]: () => ({ status: 'ahead', files: Array.from({ length: 300 }, (_, i) => ({ filename: `f${i}` })) }) });
+  assert.equal((await compareCommits(many.octokit, 'a', 'b', 'x', 'y'))?.truncated, true);
+  assert.equal(await compareCommits(fakeOctokit({ [route]: () => { throw httpError(404); } }).octokit, 'a', 'b', 'x', 'y'), null);
+});
 
-const lineMap = new Map([['src/a.js', new Set([3])]]);
-
-test('verdict APPROVE is posted as a COMMENT review', async () => {
-  for (const verdict of ['APPROVE', 'REQUEST_CHANGES', 'COMMENT'] as const) {
-    const octokit = recordingOctokit();
-    await postReviewComments(octokit, 'acme', 'api', 1, 'sha', {
-      verdict,
-      summary: 'ok',
-      issues: [{ file: 'src/a.js', line: 3, severity: 'warning', message: 'm' }],
-    }, lineMap, silentLogger);
-    const review = octokit.requests.find((r) => r.route?.includes('/reviews'));
-    assert.equal(review?.params.event, 'COMMENT', `verdict ${verdict}`);
+test('getFileContent decodes base64 and gives up on missing, forbidden, large or binary files', async () => {
+  const route = 'GET /repos/{owner}/{repo}/contents/{path}';
+  const file = (extra: Record<string, unknown>) => fakeOctokit({ [route]: () => ({ type: 'file', encoding: 'base64', size: 10, content: Buffer.from('const x = 1;\n').toString('base64'), ...extra }) }).octokit;
+  const { octokit, calls } = fakeOctokit({ [route]: () => ({ type: 'file', encoding: 'base64', size: 10, content: Buffer.from('hi').toString('base64') }) });
+  assert.equal(await getFileContent(octokit, 'acme', 'api', 'src/a.ts', 'sha1'), 'hi');
+  assert.deepEqual(calls[0].params, { owner: 'acme', repo: 'api', path: 'src/a.ts', ref: 'sha1' });
+  assert.equal(await getFileContent(file({}), 'a', 'b', 'p', 'r'), 'const x = 1;\n');
+  assert.equal(await getFileContent(file({ size: 5_000_000, encoding: 'none', content: '' }), 'a', 'b', 'p', 'r'), null);
+  assert.equal(await getFileContent(file({ content: Buffer.from([0, 1, 2]).toString('base64') }), 'a', 'b', 'p', 'r'), null);
+  assert.equal(await getFileContent(file({ type: 'dir' }), 'a', 'b', 'p', 'r'), null);
+  for (const status of [403, 404]) {
+    assert.equal(await getFileContent(fakeOctokit({ [route]: () => { throw httpError(status); } }).octokit, 'a', 'b', 'p', 'r'), null);
   }
+  await assert.rejects(getFileContent(fakeOctokit({ [route]: () => { throw httpError(502); } }).octokit, 'a', 'b', 'p', 'r'), /502/);
 });
 
-test('mentions in model output are neutralised in every posted body', async () => {
-  const octokit = recordingOctokit();
-  await postReviewComments(octokit, 'acme', 'api', 1, 'sha', {
-    verdict: 'COMMENT',
-    summary: 'cc @octocat',
-    issues: [
-      { file: 'src/a.js', line: 3, severity: 'warning', message: 'ask @maintainer' },
-      { file: 'src/a.js', line: 99, severity: 'warning', message: 'and @team/x' },
-    ],
-  }, lineMap, silentLogger);
-  const bodies = octokit.requests.flatMap((r) => [r.params.body, ...(r.params.comments ?? []).map((c: { body: string }) => c.body)]).filter(Boolean);
-  const all = bodies.join('\n');
-  assert.ok(!/@(octocat|maintainer|team)/.test(all), all);
-  assert.ok(all.includes('@​octocat'));
-});
-
-test('fallback comment after a failed review post is neutralised too', async () => {
-  const octokit = recordingOctokit({ failReview: true });
-  await postReviewComments(octokit, 'acme', 'api', 1, 'sha', {
-    verdict: 'COMMENT',
-    summary: '',
-    issues: [{ file: 'src/a.js', line: 3, severity: 'warning', message: 'hi @octocat' }],
-  }, lineMap, silentLogger);
-  const fallback = octokit.requests.at(-1)?.params.body;
-  assert.ok(fallback.includes('@​octocat'));
+test('getRepoConfigText reads .codebeacon.yml at the given ref', async () => {
+  const { octokit, calls } = fakeOctokit({ 'GET /repos/{owner}/{repo}/contents/{path}': () => ({ type: 'file', encoding: 'base64', size: 3, content: Buffer.from('x: 1').toString('base64') }) });
+  assert.equal(await getRepoConfigText(octokit, 'acme', 'api', 'base1'), 'x: 1');
+  assert.equal(calls[0].params.path, '.codebeacon.yml');
+  assert.equal(calls[0].params.ref, 'base1');
 });
 
 test('getPullRequest maps the fields the queue needs', async () => {

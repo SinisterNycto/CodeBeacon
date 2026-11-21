@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { commentableLines, formatDiff, normalizeReview, splitIssues, MAX_DIFF_CHARS } from './diffLines.js';
+import { commentableLines, normalizeFileReview, splitIssues } from './diffLines.js';
 
 test('commentable lines follow the new-file side of a hunk', () => {
   const patch = [
@@ -27,26 +27,19 @@ test('splitIssues keeps only lines GitHub can comment on', () => {
   assert.equal(unmet.length, 2);
 });
 
-test('normalizeReview drops malformed issues and unknown verdicts', () => {
-  const review = normalizeReview({
+test('normalizeFileReview pins issues to the file and drops malformed ones', () => {
+  const review = normalizeFileReview({
     summary: '  Adds caching. ',
-    verdict: 'SHIP_IT',
     issues: [
-      { file: 'a.js', line: '3', severity: 'CRITICAL', message: ' race ' },
-      { file: '', line: 1, message: 'no file' },
+      { file: 'elsewhere.js', line: '3', severity: 'CRITICAL', message: ' race ' },
+      { line: 1, message: '' },
+      { line: 'x', severity: 'odd', message: 'no line' },
       null,
     ],
-  });
-
-  assert.equal(review.verdict, 'COMMENT');
+  }, 'a.js');
   assert.equal(review.summary, 'Adds caching.');
   assert.deepEqual(review.issues, [
     { file: 'a.js', line: 3, severity: 'critical', message: 'race' },
+    { file: 'a.js', line: 0, severity: 'suggestion', message: 'no line' },
   ]);
-});
-
-test('formatDiff truncates oversized patches', () => {
-  const text = formatDiff([{ filename: 'big.js', status: 'modified', patch: 'x'.repeat(MAX_DIFF_CHARS + 50) }]);
-  assert.ok(text.length < MAX_DIFF_CHARS + 200);
-  assert.match(text, /Diff truncated/);
 });

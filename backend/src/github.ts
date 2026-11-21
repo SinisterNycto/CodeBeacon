@@ -1,24 +1,60 @@
 import { App } from '@octokit/app';
-import { formatDiff, buildLineMap, splitIssues } from './diffLines.js';
+import { CONFIG_PATH } from './review/repoConfig.js';
 import { neutralizeMentions } from './safety.js';
 import type { Config } from './config.js';
 import type { Logger } from './logger.js';
 import { SUMMARY_MARKER } from './review/summary.js';
 import type {
-  CheckRunResult, Github, InlineComment, InlineOutcome, LineMap, OctokitLike, PullRequestFile, PullRequestInfo,
-  ReactionContent, ReviewIssue, ReviewResult,
+  CheckRunResult, CompareResult, Github, InlineComment, InlineOutcome, OctokitLike, PullRequestFile, PullRequestInfo,
+  ReactionContent,
 } from './types.js';
 
-export async function getPRFiles(octokit: OctokitLike, owner: string, repo: string, pullNumber: number) {
+const COMPARE_FILE_LIMIT = 300;
+const MAX_CONTENT_BYTES = 1024 * 1024;
+
+type RawFile = { filename: string; status?: string; patch?: string; additions?: number; deletions?: number };
+const toFile = (f: RawFile): PullRequestFile => ({
+  filename: f.filename, status: f.status, patch: f.patch, additions: f.additions, deletions: f.deletions,
+});
+
+export async function listPullRequestFiles(octokit: OctokitLike, owner: string, repo: string, pullNumber: number): Promise<PullRequestFile[]> {
   const route = 'GET /repos/{owner}/{repo}/pulls/{pull_number}/files';
   const params = { owner, repo, pull_number: pullNumber, per_page: 100 };
-  const files: PullRequestFile[] = typeof octokit.paginate === 'function'
+  const files: RawFile[] = typeof octokit.paginate === 'function'
     ? await octokit.paginate(route, params)
     : (await octokit.request(route, params)).data;
-  return {
-    text: formatDiff(files),
-    lineMap: buildLineMap(files),
-  };
+  return files.map(toFile);
+}
+
+export async function compareCommits(octokit: OctokitLike, owner: string, repo: string, base: string, head: string): Promise<CompareResult | null> {
+  try {
+    const { data } = await octokit.request('GET /repos/{owner}/{repo}/compare/{basehead}', {
+      owner, repo, basehead: `${base}...${head}`, per_page: COMPARE_FILE_LIMIT,
+    });
+    const files: RawFile[] = data.files ?? [];
+    return { status: data.status, files: files.map(toFile), truncated: files.length >= COMPARE_FILE_LIMIT };
+  } catch (error) {
+    if ((error as { status?: number }).status === 404) return null;
+    throw error;
+  }
+}
+
+export async function getFileContent(octokit: OctokitLike, owner: string, repo: string, path: string, ref: string): Promise<string | null> {
+  try {
+    const { data } = await octokit.request('GET /repos/{owner}/{repo}/contents/{path}', { owner, repo, path, ref });
+    if (Array.isArray(data) || data.type !== 'file' || data.encoding !== 'base64' || data.size > MAX_CONTENT_BYTES) return null;
+    const text = Buffer.from(String(data.content), 'base64').toString('utf8');
+    return text.includes('\u0000') ? null : text;
+  } catch (error) {
+    const status = (error as { status?: number }).status;
+    // 404: not at this ref. 403: the installation lacks contents:read.
+    if (status === 404 || status === 403) return null;
+    throw error;
+  }
+}
+
+export async function getRepoConfigText(octokit: OctokitLike, owner: string, repo: string, ref: string): Promise<string | null> {
+  return getFileContent(octokit, owner, repo, CONFIG_PATH, ref);
 }
 
 export async function getPullRequest(octokit: OctokitLike, owner: string, repo: string, pullNumber: number): Promise<PullRequestInfo> {
@@ -167,86 +203,6 @@ export async function postInlineReview(
   }
 }
 
-function escapeMd(value: unknown): string {
-  return String(value || '').replace(/\|/g, '\\|');
-}
-
-function issueBullet(issue: ReviewIssue): string {
-  const severity = String(issue.severity || 'suggestion').toUpperCase();
-  const where = issue.file ? `\`${issue.file}:${issue.line || '?'}\`` : 'general';
-  return `- **[${severity}]** ${where} ${escapeMd(issue.message)}`;
-}
-
-async function postIssueComment(octokit: OctokitLike, owner: string, repo: string, pullNumber: number, body: string) {
-  await octokit.request('POST /repos/{owner}/{repo}/issues/{issue_number}/comments', {
-    owner,
-    repo,
-    issue_number: pullNumber,
-    body: neutralizeMentions(body),
-  });
-}
-
-/**
- * Post a summary and inline comments. Findings whose line is not in the diff
- * stay in the summary so one bad line number cannot drop the whole review.
- *
- * The review is always a COMMENT: the verdict comes from a model reading
- * author-controlled text, so it must never approve or block a merge.
- */
-export async function postReviewComments(
-  octokit: OctokitLike,
-  owner: string,
-  repo: string,
-  pullNumber: number,
-  commitId: string,
-  reviewData: ReviewResult,
-  lineMap: LineMap,
-  logger: Logger,
-): Promise<void> {
-  const { inline, unmet } = splitIssues(reviewData.issues, lineMap);
-  const unmetNote = unmet.length
-    ? `\n\n**Could not attach these to a changed line:**\n${unmet.map(issueBullet).join('\n')}`
-    : '';
-
-  if (reviewData.summary) {
-    await postIssueComment(
-      octokit,
-      owner,
-      repo,
-      pullNumber,
-      `### AI Code Review Summary\n**Verdict:** ${reviewData.verdict}\n\n${reviewData.summary}${unmetNote}`
-    );
-  }
-
-  if (inline.length === 0) return;
-
-  const comments = inline.map((issue) => ({
-    path: issue.file,
-    line: issue.line,
-    body: neutralizeMentions(`**[${String(issue.severity || 'suggestion').toUpperCase()}]** ${issue.message}`),
-  }));
-
-  try {
-    await octokit.request('POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews', {
-      owner,
-      repo,
-      pull_number: pullNumber,
-      commit_id: commitId,
-      event: 'COMMENT',
-      comments,
-    });
-  } catch (err) {
-    logger.warn({ err }, 'inline review rejected by github; posting findings as a comment');
-    await postIssueComment(
-      octokit,
-      owner,
-      repo,
-      pullNumber,
-      `Inline comments could not be posted on this commit. Findings:\n\n${inline.map(issueBullet).join('\n')}`
-    );
-  }
-}
-
 function splitRepo(repoFullName: string): { owner: string; repo: string } {
   const [owner, repo] = String(repoFullName).split('/');
   return { owner, repo };
@@ -263,7 +219,8 @@ export interface GithubAppLike {
  */
 export function createGithub(
   { githubAppId, githubPrivateKey }: Pick<Config, 'githubAppId' | 'githubPrivateKey'>,
-  { logger, app }: { logger: Logger; app?: GithubAppLike },
+  // logger is accepted for symmetry with the other factories; nothing here logs today.
+  { app }: { logger: Logger; app?: GithubAppLike },
 ): Github {
   const githubApp: GithubAppLike = app
     ?? (new App({ appId: githubAppId, privateKey: githubPrivateKey }) as unknown as GithubAppLike);
@@ -309,10 +266,10 @@ export function createGithub(
     finishCheckRun,
     upsertSummaryComment,
     postInlineReview,
-    getPRFiles,
-    postReviewComments: (octokit, owner, repo, pullNumber, commitId, review, lineMap) => (
-      postReviewComments(octokit, owner, repo, pullNumber, commitId, review, lineMap, logger)
-    ),
+    listPullRequestFiles,
+    compareCommits,
+    getFileContent,
+    getRepoConfigText,
     canRead,
     installationIdFor,
   };
