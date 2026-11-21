@@ -1,14 +1,19 @@
 const express = require('express');
 require('express-async-errors');
+const { rateLimit } = require('express-rate-limit');
+const { requireSession } = require('./auth/session');
 
 /**
  * Build the Express app from its dependencies. index.js passes real ones;
  * tests pass fakes. The browser never calls this server directly (Next.js
  * route handlers do), so it sends no CORS headers.
  *
- * deps: { store, webhookHandler, apiRouter? }
+ * deps: { store, webhookHandler, apiRouter?, verifySession?, rateLimitPerMinute? }
+ * Every /api route except the webhook needs a verified Clerk session and is
+ * rate limited per user (all traffic arrives from the Next.js server, so a
+ * per-IP limit would throttle everyone together).
  */
-function createApp({ webhookHandler, apiRouter }) {
+function createApp({ webhookHandler, apiRouter, verifySession, rateLimitPerMinute = 120 }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
@@ -24,7 +29,18 @@ function createApp({ webhookHandler, apiRouter }) {
 
   app.get('/healthz', (req, res) => res.json({ ok: true }));
   app.post('/api/webhook', webhookHandler);
-  if (apiRouter) app.use('/api', apiRouter);
+  if (apiRouter) {
+    if (!verifySession) throw new Error('createApp: apiRouter needs verifySession');
+    const perUserLimit = rateLimit({
+      windowMs: 60_000,
+      limit: rateLimitPerMinute,
+      standardHeaders: 'draft-7',
+      legacyHeaders: false,
+      keyGenerator: (req) => req.clerkUserId,
+      handler: (req, res) => res.status(429).json({ error: 'rate_limited' }),
+    });
+    app.use('/api', requireSession(verifySession), perUserLimit, apiRouter);
+  }
 
   app.use((req, res) => res.status(404).json({ error: 'not_found' }));
 

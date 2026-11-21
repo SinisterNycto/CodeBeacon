@@ -8,11 +8,16 @@ const { createStore } = require('./store');
 const { createApp } = require('./app');
 const { createLegacyRouter } = require('./routes/legacy');
 const { handleWebhook } = require('./webhook');
+const { createSessionVerifier } = require('./auth/session');
 
 const app = createApp({
   store: createStore(prisma),
   webhookHandler: handleWebhook,
   apiRouter: createLegacyRouter(prisma),
+  verifySession: createSessionVerifier({
+    secretKey: config.clerkSecretKey,
+    authorizedParties: config.clerkAuthorizedParties,
+  }),
 });
 
 app.listen(config.port, () => {

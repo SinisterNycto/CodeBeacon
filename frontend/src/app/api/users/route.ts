@@ -1,24 +1,20 @@
 import { NextResponse } from 'next/server';
-import { backendUrl, requireUserId, unauthorized } from '@/lib/sessionUser';
+import { auth } from '@clerk/nextjs/server';
+import { backendFetch, unauthorized } from '@/lib/backend';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
-    const userId = await requireUserId();
-    if (!userId) return unauthorized();
-
     const body = await request.json();
-    const res = await fetch(`${backendUrl()}/api/users`, {
+    const res = await backendFetch('/api/users', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        clerkId: userId,
         githubUsername: body.githubUsername,
         alertEmail: body.alertEmail,
       }),
     });
-
+    if (!res) return unauthorized();
     if (!res.ok) throw new Error(`Backend responded with status: ${res.status}`);
     return NextResponse.json(await res.json());
   } catch (error: unknown) {
@@ -29,16 +25,15 @@ export async function POST(request: Request) {
 
 export async function GET() {
   try {
-    const userId = await requireUserId();
+    const { userId } = await auth();
     if (!userId) return unauthorized();
 
-    const res = await fetch(`${backendUrl()}/api/users/${userId}`, { cache: 'no-store' });
-
+    const res = await backendFetch(`/api/users/${userId}`);
+    if (!res) return unauthorized();
     if (!res.ok) {
       if (res.status === 404) return NextResponse.json(null, { status: 200 });
       throw new Error(`Backend responded with status: ${res.status}`);
     }
-
     return NextResponse.json(await res.json());
   } catch (error: unknown) {
     console.error("Error fetching user from backend:", error);

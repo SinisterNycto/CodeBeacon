@@ -34,8 +34,9 @@ function createLegacyRouter(prisma) {
   });
 
   router.post('/users', async (req, res) => {
-    const { clerkId, githubUsername, alertEmail } = req.body;
-    if (!clerkId || !githubUsername || !alertEmail) {
+    const clerkId = req.clerkUserId;
+    const { githubUsername, alertEmail } = req.body;
+    if (!githubUsername || !alertEmail) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
     const user = await prisma.user.upsert({
@@ -47,6 +48,7 @@ function createLegacyRouter(prisma) {
   });
 
   router.get('/users/:clerkId', async (req, res) => {
+    if (req.params.clerkId !== req.clerkUserId) return res.status(404).json({ error: 'User not found' });
     const user = await prisma.user.findUnique({ where: { clerkId: req.params.clerkId } });
     if (!user) return res.status(404).json({ error: 'User not found' });
     return res.json({ ...user, githubUsername: user.githubLogin });
