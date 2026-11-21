@@ -103,19 +103,6 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Internal Server Error' });
 });
 
-async function ensureSchema() {
-  try {
-    await prisma.$executeRawUnsafe('ALTER TABLE "Review" ADD COLUMN IF NOT EXISTS "commitSha" TEXT');
-    await prisma.$executeRawUnsafe(
-      'CREATE UNIQUE INDEX IF NOT EXISTS "Review_repoName_prNumber_commitSha_key" ON "Review" ("repoName", "prNumber", "commitSha")'
-    );
-  } catch (error) {
-    console.warn("Could not ensure Review.commitSha. Reviews still save if the column already exists.", error.message);
-  }
-}
-
-ensureSchema().finally(() => {
-  app.listen(PORT, () => {
-    console.log(`Backend server listening on port ${PORT}`);
-  });
+app.listen(PORT, () => {
+  console.log(`Backend server listening on port ${PORT}`);
 });

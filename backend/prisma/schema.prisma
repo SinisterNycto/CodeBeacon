@@ -8,19 +8,22 @@ datasource db {
 }
 
 model Review {
-  id         String   @id @default(cuid())
-  repoName   String
-  prNumber   Int
-  prTitle    String
-  prAuthor   String
-  verdict    String
-  summary    String
-  issueCount Int
-  commitSha  String?
-  createdAt  DateTime @default(now())
-  issues     Issue[]
+  id             String   @id @default(cuid())
+  repoName       String
+  prNumber       Int
+  prTitle        String
+  prAuthor       String
+  prAuthorId     Int?
+  installationId Int?
+  verdict        String
+  summary        String
+  issueCount     Int
+  commitSha      String?
+  createdAt      DateTime @default(now())
+  issues         Issue[]
 
   @@unique([repoName, prNumber, commitSha])
+  @@index([repoName, createdAt])
 }
 
 model Issue {
@@ -34,9 +37,24 @@ model Issue {
 }
 
 model User {
-  id             String   @id @default(cuid())
-  clerkId        String   @unique
-  githubUsername String
-  alertEmail     String
-  createdAt      DateTime @default(now())
+  id          String       @id @default(cuid())
+  clerkId     String       @unique
+  githubId    Int?         @unique
+  githubLogin String?
+  alertEmail  String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @default(now()) @updatedAt
+  repoAccess  RepoAccess[]
+}
+
+// Cached answer to "can this user read this repo?", checked through the GitHub App.
+model RepoAccess {
+  id        String   @id @default(cuid())
+  userId    String
+  repoName  String
+  canRead   Boolean
+  checkedAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, repoName])
 }
