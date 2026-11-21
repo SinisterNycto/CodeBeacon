@@ -1,51 +1,45 @@
 import { NextResponse } from 'next/server';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+import { backendUrl, requireUserId, unauthorized } from '@/lib/sessionUser';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
+    const userId = await requireUserId();
+    if (!userId) return unauthorized();
+
     const body = await request.json();
-    
-    const res = await fetch(`${API_URL}/api/users`, {
+    const res = await fetch(`${backendUrl()}/api/users`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+      body: JSON.stringify({
+        clerkId: userId,
+        githubUsername: body.githubUsername,
+        alertEmail: body.alertEmail,
+      }),
     });
-    
-    if (!res.ok) {
-      throw new Error(`Backend responded with status: ${res.status}`);
-    }
-    
-    const data = await res.json();
-    return NextResponse.json(data);
+
+    if (!res.ok) throw new Error(`Backend responded with status: ${res.status}`);
+    return NextResponse.json(await res.json());
   } catch (error: unknown) {
     console.error("Error saving user to backend:", error);
     return NextResponse.json({ error: "Failed to save user preferences" }, { status: 500 });
   }
 }
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-    const clerkId = searchParams.get('clerkId');
-    
-    if (!clerkId) {
-      return NextResponse.json({ error: "clerkId is required" }, { status: 400 });
-    }
+    const userId = await requireUserId();
+    if (!userId) return unauthorized();
 
-    const res = await fetch(`${API_URL}/api/users/${clerkId}`, { cache: 'no-store' });
-    
+    const res = await fetch(`${backendUrl()}/api/users/${userId}`, { cache: 'no-store' });
+
     if (!res.ok) {
-      if (res.status === 404) {
-        return NextResponse.json(null, { status: 200 });
-      }
+      if (res.status === 404) return NextResponse.json(null, { status: 200 });
       throw new Error(`Backend responded with status: ${res.status}`);
     }
-    
-    const data = await res.json();
-    return NextResponse.json(data);
+
+    return NextResponse.json(await res.json());
   } catch (error: unknown) {
     console.error("Error fetching user from backend:", error);
     return NextResponse.json({ error: "Failed to fetch user preferences" }, { status: 500 });

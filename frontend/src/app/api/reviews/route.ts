@@ -1,23 +1,26 @@
 import { NextResponse } from 'next/server';
+import { backendUrl, requireUserId, unauthorized } from '@/lib/sessionUser';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
-
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-    const author = searchParams.get('author') || '';
+    const userId = await requireUserId();
+    if (!userId) return unauthorized();
 
-    const res = await fetch(`${API_URL}/api/reviews?author=${author}`, {
-      // Don't aggressively cache so the dashboard can auto-refresh
-      cache: 'no-store'
-    });
-    
-    if (!res.ok) {
-      throw new Error(`Backend responded with status: ${res.status}`);
-    }
-    
-    const data = await res.json();
-    return NextResponse.json(data);
+    const API_URL = backendUrl();
+    const userRes = await fetch(`${API_URL}/api/users/${userId}`, { cache: 'no-store' });
+    if (userRes.status === 404) return NextResponse.json([]);
+    if (!userRes.ok) throw new Error(`Backend responded with status: ${userRes.status}`);
+
+    const user = await userRes.json();
+    if (!user?.githubUsername) return NextResponse.json([]);
+
+    const res = await fetch(
+      `${API_URL}/api/reviews?author=${encodeURIComponent(user.githubUsername)}`,
+      { cache: 'no-store' }
+    );
+
+    if (!res.ok) throw new Error(`Backend responded with status: ${res.status}`);
+    return NextResponse.json(await res.json());
   } catch (error: unknown) {
     console.error("Error fetching reviews from backend:", error);
     return NextResponse.json({ error: "Failed to fetch reviews" }, { status: 500 });
