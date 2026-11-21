@@ -156,7 +156,7 @@ async function processReview(installationId, owner, repoName, prNumber, prTitle,
       try {
         const users = await prisma.user.findMany({ 
           where: { 
-            githubUsername: { 
+            githubLogin: { 
               equals: prAuthor, 
               mode: 'insensitive' 
             } 
