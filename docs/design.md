@@ -237,8 +237,10 @@ the patch only and the config is the default.
 for a system prompt, a user prompt and a JSON Schema, and report token usage
 (stored in phase 6). `model/gemini.ts` implements it with `@google/genai`.
 Errors keep the HTTP `status`, which is what `isRetryable` reads. The primary
-model falls back to `GEMINI_FALLBACK_MODEL` only when Gemini says the model
-doesn't exist (404); rate limits and outages go back to the queue.
+model falls back to `GEMINI_FALLBACK_MODEL` when Gemini says the model
+doesn't exist (404) or is overloaded (503, which the first real run hit
+repeatedly on the primary model). A 429 is a quota on our key and goes back
+to the queue, as does a 503 from the fallback too.
 
 ## Known limits
 

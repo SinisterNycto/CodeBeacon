@@ -70,9 +70,15 @@ function parseJson(responseText: string): unknown {
   }
 }
 
-/** The configured model doesn't exist (any more) for this key. */
-function modelUnavailable(error: unknown): boolean {
-  if ((error as { status?: unknown })?.status === 404) return true;
+/**
+ * Worth switching models for: the configured model doesn't exist (any more)
+ * for this key (404), or it is overloaded right now (503, "high demand").
+ * A 429 is a quota on our key and goes back to the queue instead.
+ */
+function tryFallback(error: unknown): boolean {
+  const status = (error as { status?: unknown })?.status;
+  if (status === 404 || status === 503) return true;
+  if (isRetryable(error)) return false;
   const msg = String((error as Error)?.message || error).toLowerCase();
   return msg.includes('not found') || msg.includes('not supported') || msg.includes('is not available');
 }
@@ -99,17 +105,15 @@ export function createReviewer(
 
   /**
    * Primary model, then the fallback if the primary doesn't exist for this
-   * key. Throws on failure: a failed review is an error for the queue to
+   * key or is overloaded. Throws on failure: a failed review is an error for the queue to
    * retry or record, never a placeholder that gets posted and saved.
    */
   async function generate<T>(system: string, prompt: string, schema: object, parse: (text: string) => T): Promise<T> {
     try {
       return await ask(geminiModel, system, prompt, schema, parse);
     } catch (primaryError) {
-      if (geminiModel === geminiFallbackModel || isRetryable(primaryError) || !modelUnavailable(primaryError)) {
-        throw primaryError;
-      }
-      logger.warn({ model: geminiModel, fallback: geminiFallbackModel }, 'model unavailable; using fallback');
+      if (geminiModel === geminiFallbackModel || !tryFallback(primaryError)) throw primaryError;
+      logger.warn({ err: primaryError, model: geminiModel, fallback: geminiFallbackModel }, 'primary model unavailable; using fallback');
       return ask(geminiFallbackModel, system, prompt, schema, parse);
     }
   }

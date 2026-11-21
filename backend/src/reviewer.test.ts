@@ -110,3 +110,19 @@ test('a missing primary model is not retried on itself when it is also the fallb
   await assert.rejects(reviewer.reviewFile(fileInput), /not found/);
   assert.equal(calls.length, 1);
 });
+
+test('an overloaded primary model (503) falls back to the second model', async () => {
+  const { provider, calls } = fakeProvider((request) => {
+    if (request.model === 'primary') throw Object.assign(new Error('This model is currently experiencing high demand.'), { status: 503 });
+    return fileJson;
+  });
+  const review = await createReviewer(config, { provider, logger: silentLogger }).reviewFile(fileInput);
+  assert.equal(review.issues.length, 1);
+  assert.deepEqual(calls.map((c) => c.model), ['primary', 'fallback']);
+});
+
+test('both models overloaded: the 503 propagates for the queue to retry', async () => {
+  const { provider, calls } = fakeProvider(() => { throw Object.assign(new Error('high demand'), { status: 503 }); });
+  await assert.rejects(createReviewer(config, { provider, logger: silentLogger }).reviewFile(fileInput), (error) => isRetryable(error));
+  assert.deepEqual(calls.map((c) => c.model), ['primary', 'fallback']);
+});
