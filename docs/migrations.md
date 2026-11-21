@@ -36,3 +36,16 @@ migration is applied instead of running it.
 `1_security` clears every stored GitHub username, because they were typed in
 and never verified. Users get their real login back the next time they open
 the dashboard with a GitHub account linked in Clerk.
+
+`2_review_runs` adds the `ReviewRun` table and deletes reviews whose summary is
+the old failure placeholder ("AI Review failed due to an internal error or
+parsing issue."). Those were failed model calls saved as reviews; their issues
+are deleted with them.
+
+## The job queue's schema
+
+pg-boss keeps its tables in its own `pgboss` schema, in the same database.
+It creates and upgrades that schema itself on start, so it is not part of the
+Prisma migrations. The database role needs permission to create a schema
+(Neon's owner role has it). `prisma migrate diff` only looks at the `public`
+schema, so the drift check in CI is unaffected.

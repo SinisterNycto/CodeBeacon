@@ -12,7 +12,7 @@
 
 - Commit messages are lower case (`fix: ...`, `feat: ...`), one commit per finished step group, never one commit at the end.
 - Backend source is TypeScript under `src/`, ESM with `.js` extensions in relative imports. `strict: true`; no `any` except at library boundaries (pg-boss `rows`, Prisma raw results), each with a comment.
-- Tests stay `node:test` + `node:assert/strict`, next to the code as `*.test.ts`. Test script: `node --import tsx --test "src/**/*.test.ts"`. `npm run typecheck` (`tsc --noEmit`) must pass; CI runs it.
+- Tests stay `node:test` + `node:assert/strict`, next to the code as `*.test.ts`. Test script: `node --import tsx --test --test-concurrency=1 "src/**/*.test.ts"` (one file at a time, because two files share the test database). `npm run typecheck` (`tsc --noEmit`) must pass; CI runs it.
 - Production runs compiled JavaScript (`node dist/index.js`), not `tsx`.
 - Every dependency is injected, as in phase 1. Every module that logs takes a `logger` (pino `Logger`); tests pass a silent one. No `console.*` left in `src/`.
 - Statuses are exactly `queued | running | done | failed | skipped`. `skipped` covers "over the daily cap" and "empty diff", which are neither a failure nor a review.
@@ -78,12 +78,12 @@ Pure conversion: no behaviour change, no test changes beyond types and imports.
 - Produces (migration): creates `ReviewRun`; deletes legacy reviews whose summary is exactly `AI Review failed due to an internal error or parsing issue.` (their issues cascade).
 - Produces (`Store`):
   - `admitRun(input: RunInput, { dailyLimit, since }, enqueue: (run: ReviewRun, db: QueueDb | null) => Promise<void>) -> Promise<{ outcome: 'queued' | 'duplicate' | 'skipped'; run: ReviewRun }>`. In one transaction: `pg_advisory_xact_lock(1, installationId)`; same `deliveryId` already stored → `duplicate`; a run for the same commit in `queued | running | done` → `duplicate`; runs for the installation with `queuedAt >= since` and status not `skipped` at the limit → insert or update as `skipped` with `error = 'daily_limit'`; otherwise insert, or re-queue an existing `failed | skipped` run for that commit (new `deliveryId`, `queuedAt = now`, `error = null`), then call `enqueue(run, db)` before committing. If `enqueue` throws, the transaction rolls back.
-  - `QueueDb = { executeSql(text, values) -> Promise<{ rows }> }` over the Prisma transaction (`tx.$queryRawUnsafe`); the fake store passes `null`.
+  - `QueueDb = { executeSql(text, values) -> Promise<{ rows }> }` over the Prisma transaction: pg-boss's own `fromPrisma(tx)` adapter. The fake store passes `null`.
   - `getRun(id) -> Promise<ReviewRun | null>`
   - `startRun(id) -> Promise<ReviewRun | null>` (`queued` → `running`, `attempts + 1`, `startedAt = now`; returns `null` if the run is not `queued` or `running`)
   - `requeueRun(id, error: string)`, `failRun(id, error: string)`, `skipRun(id, reason: string)`
   - `completeRun(id, review: NewReview) -> Promise<Review>` (one transaction: create the `Review` with issues, set run `done`, `reviewId`, `finishedAt`)
-  - `countReviewsSince` and `findReview` are removed (the run table replaces both).
+  - `countReviewsSince` and `findReview` are removed in Task 5, together with the old processor that still uses them (the run table replaces both).
 
 - [ ] **Step 1: Write failing contract tests** (both stores): `first delivery is queued and enqueued once`; `same delivery id again -> duplicate, enqueue not called`; `new delivery for a done commit -> duplicate`; `new delivery for a failed commit re-queues the same run`; `at the daily limit -> skipped with daily_limit, enqueue not called`; `skipped runs do not count toward the limit`; `enqueue throwing leaves no run behind`; `startRun counts attempts and refuses a done run`; `completeRun saves the review and links it`.
 - [ ] **Step 2: Write failing Postgres-only tests** (run when `TEST_DATABASE_URL` is set): `ten concurrent admits for one installation with limit 2 -> 2 queued, 8 skipped`; `two concurrent deliveries for one commit -> one queued, one duplicate`.
