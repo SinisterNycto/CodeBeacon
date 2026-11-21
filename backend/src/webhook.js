@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { getOctokit, getPRDiff, postReviewComments } = require('./github');
+const { getOctokit, getPRFiles, postReviewComments } = require('./github');
 const { reviewPRDiff } = require('./reviewer');
 const { prisma } = require('./db');
 const { sendAlertEmail } = require('./mailer');
@@ -70,39 +70,63 @@ async function processReview(installationId, owner, repoName, prNumber, prTitle,
   console.log(`Starting review for ${owner}/${repoName}#${prNumber}...`);
   
   try {
-    const octokit = await getOctokit(installationId);
-    
-    const diff = await getPRDiff(octokit, owner, repoName, prNumber);
-    if (!diff.trim()) {
-      console.log(`No diff found for ${owner}/${repoName}#${prNumber}. Skipping review.`);
+    const repoFullName = `${owner}/${repoName}`;
+    let alreadyReviewed = null;
+    try {
+      alreadyReviewed = await prisma.review.findFirst({
+        where: { repoName: repoFullName, prNumber, commitSha },
+      });
+    } catch (lookupError) {
+      console.warn("Dedupe lookup failed. Continuing with the review.", lookupError.message);
+    }
+    if (alreadyReviewed) {
+      console.log(`Review already stored for ${repoFullName}#${prNumber} @ ${commitSha}. Skipping.`);
       return;
     }
-    
+
+    const octokit = await getOctokit(installationId);
+
+    const { text: diff, lineMap } = await getPRFiles(octokit, owner, repoName, prNumber);
+    if (!diff.trim()) {
+      console.log(`No diff found for ${repoFullName}#${prNumber}. Skipping review.`);
+      return;
+    }
+
     const reviewResult = await reviewPRDiff(diff);
-    
-    await postReviewComments(octokit, owner, repoName, prNumber, commitSha, reviewResult);
+
+    await postReviewComments(octokit, owner, repoName, prNumber, commitSha, reviewResult, lineMap);
     
     const issueCount = Array.isArray(reviewResult.issues) ? reviewResult.issues.length : 0;
     
-    const savedReview = await prisma.review.create({
-      data: {
-        repoName: `${owner}/${repoName}`,
-        prNumber,
-        prTitle,
-        prAuthor,
-        verdict: reviewResult.verdict,
-        summary: reviewResult.summary,
-        issueCount,
-        issues: {
-          create: Array.isArray(reviewResult.issues) ? reviewResult.issues.map(i => ({
-            file: i.file || 'unknown',
-            line: i.line || 0,
-            severity: i.severity || 'suggestion',
-            message: i.message || 'No message provided'
-          })) : []
+    let savedReview;
+    try {
+      savedReview = await prisma.review.create({
+        data: {
+          repoName: `${owner}/${repoName}`,
+          prNumber,
+          prTitle,
+          prAuthor,
+          verdict: reviewResult.verdict,
+          summary: reviewResult.summary,
+          issueCount,
+          commitSha,
+          issues: {
+            create: Array.isArray(reviewResult.issues) ? reviewResult.issues.map(i => ({
+              file: i.file || 'unknown',
+              line: i.line || 0,
+              severity: i.severity || 'suggestion',
+              message: i.message || 'No message provided'
+            })) : []
+          }
         }
+      });
+    } catch (saveError) {
+      if (saveError?.code === 'P2002') {
+        console.log(`Review already saved for ${repoFullName}#${prNumber} @ ${commitSha}.`);
+        return;
       }
-    });
+      throw saveError;
+    }
 
     console.log(`Review saved to DB with ID: ${savedReview.id}`);
 
@@ -114,17 +138,17 @@ async function processReview(installationId, owner, repoName, prNumber, prTitle,
 
     if (reviewResult.verdict === 'REQUEST_CHANGES' || hasCritical) {
       const subject = `🚨 CRITICAL ALERT: PR #${prNumber} in ${owner}/${repoName}`;
-      const text = `A recent Pull Request requires immediate attention.\\n\\nRepository: ${owner}/${repoName}\\nPR Number: ${prNumber}\\nAuthor: ${prAuthor}\\nVerdict: ${reviewResult.verdict}\\nSummary: ${reviewResult.summary}\\nCritical Issues Found: ${hasCritical ? 'Yes' : 'No'}`;
+      const text = `A recent Pull Request requires immediate attention.\n\nRepository: ${owner}/${repoName}\nPR Number: ${prNumber}\nAuthor: ${prAuthor}\nVerdict: ${reviewResult.verdict}\nSummary: ${reviewResult.summary}\nCritical Issues Found: ${hasCritical ? 'Yes' : 'No'}`;
       const html = `
-        <h2>🚨 Pull Request Alert</h2>
+        <h2>Pull Request Alert</h2>
         <p>A recent Pull Request requires immediate attention.</p>
         <ul>
-          <li><b>Repository:</b> ${owner}/${repoName}</li>
+          <li><b>Repository:</b> ${escapeHtml(owner)}/${escapeHtml(repoName)}</li>
           <li><b>PR Number:</b> #${prNumber}</li>
-          <li><b>Author:</b> ${prAuthor}</li>
-          <li><b>Verdict:</b> <span style="color:red">${reviewResult.verdict}</span></li>
+          <li><b>Author:</b> ${escapeHtml(prAuthor)}</li>
+          <li><b>Verdict:</b> ${escapeHtml(reviewResult.verdict)}</li>
         </ul>
-        <p><b>Summary:</b> ${reviewResult.summary}</p>
+        <p><b>Summary:</b> ${escapeHtml(reviewResult.summary)}</p>
         <p><b>Critical Issues Found:</b> ${hasCritical ? 'Yes' : 'No'}</p>
       `;
       
@@ -161,6 +185,14 @@ async function processReview(installationId, owner, repoName, prNumber, prTitle,
   } catch (error) {
     console.error("Critical error in processReview:", error);
   }
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 module.exports = { handleWebhook };

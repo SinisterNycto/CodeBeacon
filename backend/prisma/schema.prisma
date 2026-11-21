@@ -16,8 +16,11 @@ model Review {
   verdict    String
   summary    String
   issueCount Int
+  commitSha  String?
   createdAt  DateTime @default(now())
   issues     Issue[]
+
+  @@unique([repoName, prNumber, commitSha])
 }
 
 model Issue {
