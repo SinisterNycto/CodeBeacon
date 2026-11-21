@@ -31,7 +31,7 @@ test('a 429 is retried after retry-after, then succeeds', async () => {
   let n = 0;
   const provider: ModelProvider = {
     async generate() {
-      if (n++ === 0) throw new ModelHttpError('openrouter 429: Rate limit exceeded: free-models-per-min', 429, 7);
+      if (n++ === 0) throw new ModelHttpError('groq 429: Rate limit reached for model `openai/gpt-oss-120b` on tokens per minute (TPM): Limit 8000', 429, 7);
       return ok;
     },
   };
@@ -51,7 +51,7 @@ test('5xx errors back off and give up after the retry limit', async () => {
 test('a used-up daily quota stops at once', async () => {
   let n = 0;
   const provider: ModelProvider = {
-    async generate() { n++; throw new ModelHttpError('openrouter 429: Rate limit exceeded: free-models-per-day', 429); },
+    async generate() { n++; throw new ModelHttpError('groq 429: Rate limit reached for model `openai/gpt-oss-120b` on tokens per day (TPD): Limit 200000, Used 199500', 429); },
   };
   await assert.rejects(withThrottle(provider, { rpm: 600, sleep: async () => {} }).generate(req), QuotaExhaustedError);
   assert.equal(n, 1);
@@ -65,8 +65,9 @@ test('a 400 is not retried', async () => {
 });
 
 test('isQuotaExhausted recognises daily limits and missing credit', () => {
-  assert.ok(isQuotaExhausted(new ModelHttpError('Rate limit exceeded: free-models-per-day', 429)));
+  assert.ok(isQuotaExhausted(new ModelHttpError('Rate limit reached for model `m` on requests per day (RPD): Limit 1000', 429)));
+  assert.ok(isQuotaExhausted(new ModelHttpError('Rate limit reached for model `m` on tokens per day (TPD): Limit 200000', 429)));
   assert.ok(isQuotaExhausted(Object.assign(new Error('Quota exceeded for metric generate_requests_per_model_per_day'), { status: 429 })));
   assert.ok(isQuotaExhausted(new ModelHttpError('Insufficient credits', 402)));
-  assert.ok(!isQuotaExhausted(new ModelHttpError('Rate limit exceeded: free-models-per-min', 429)));
+  assert.ok(!isQuotaExhausted(new ModelHttpError('Rate limit reached for model `m` on tokens per minute (TPM): Limit 8000', 429)));
 });

@@ -25,7 +25,7 @@ services:
       # The backend checks that the chosen provider's key is set.
       MODEL_PROVIDER: ${MODEL_PROVIDER:-gemini}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
       GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-}
       REVIEW_MODEL: ${REVIEW_MODEL:-}

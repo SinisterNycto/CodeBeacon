@@ -26,7 +26,7 @@ export const FILE_REVIEW_SCHEMA = {
     },
   },
   required: ['summary', 'issues'],
-  // OpenAI-style strict structured output (OpenRouter) needs closed objects.
+  // OpenAI-style strict structured output (Groq) needs closed objects.
   additionalProperties: false,
 };
 

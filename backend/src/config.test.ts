@@ -79,14 +79,16 @@ test('loadConfig defaults to gemini and still reads GEMINI_MODEL', () => {
   assert.equal(explicit.reviewModel, 'g-2');
 });
 
-test('loadConfig for openrouter needs its key and a model, not the gemini key', () => {
+test('loadConfig for groq needs its key, not the gemini key, and defaults to gpt-oss', () => {
   const { GEMINI_API_KEY: _unused, ...withoutGemini } = fullEnv;
-  assert.throws(() => loadConfig({ ...withoutGemini, MODEL_PROVIDER: 'openrouter' }), /OPENROUTER_API_KEY.*REVIEW_MODEL/s);
-  const config = loadConfig({ ...withoutGemini, MODEL_PROVIDER: 'openrouter', OPENROUTER_API_KEY: 'or', REVIEW_MODEL: 'vendor/m:free' });
-  assert.equal(config.modelProvider, 'openrouter');
-  assert.equal(config.openrouterApiKey, 'or');
-  assert.equal(config.reviewModel, 'vendor/m:free');
-  assert.equal(config.reviewFallbackModel, 'vendor/m:free');
+  assert.throws(() => loadConfig({ ...withoutGemini, MODEL_PROVIDER: 'groq' }), /GROQ_API_KEY/);
+  const config = loadConfig({ ...withoutGemini, MODEL_PROVIDER: 'groq', GROQ_API_KEY: 'gsk' });
+  assert.equal(config.modelProvider, 'groq');
+  assert.equal(config.groqApiKey, 'gsk');
+  assert.equal(config.reviewModel, 'openai/gpt-oss-120b');
+  assert.equal(config.reviewFallbackModel, 'openai/gpt-oss-20b');
+  const custom = loadConfig({ ...withoutGemini, MODEL_PROVIDER: 'groq', GROQ_API_KEY: 'gsk', REVIEW_MODEL: 'x', REVIEW_FALLBACK_MODEL: 'y', GEMINI_MODEL: 'ignored' });
+  assert.deepEqual([custom.reviewModel, custom.reviewFallbackModel], ['x', 'y']);
 });
 
 test('loadConfig rejects an unknown model provider', () => {

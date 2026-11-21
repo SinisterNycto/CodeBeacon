@@ -1,11 +1,13 @@
 /**
  * npm run eval -- --model <id>[,<id>] [--prompt default|focused|checklist|all]
- *                 [--provider openrouter|gemini] [--cases <id>,<id>] [--limit n]
+ *                 [--provider groq|gemini] [--cases <id>,<id>] [--limit n]
  *                 [--rpm n] [--replay]
  * npm run eval -- --smoke [--update]   replay the CI smoke set (no key, no network)
  * npm run eval -- --readme             rewrite the README table from eval/results
  *
- * Keys come from backend/.env (OPENROUTER_API_KEY or GEMINI_API_KEY).
+ * Keys come from backend/.env (GROQ_API_KEY or GEMINI_API_KEY). Groq's free
+ * tier allows 8K tokens a minute on gpt-oss, so calls are spaced (--rpm, default
+ * 4) and a rate limit waits for the Retry-After Groq sends.
  */
 import 'dotenv/config';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -38,7 +40,7 @@ const { values } = parseArgs({
     prompt: { type: 'string', default: 'default' },
     cases: { type: 'string' },
     limit: { type: 'string' },
-    rpm: { type: 'string', default: '15' },
+    rpm: { type: 'string', default: '4' },
     replay: { type: 'boolean', default: false },
     smoke: { type: 'boolean', default: false },
     update: { type: 'boolean', default: false },
@@ -65,15 +67,15 @@ function prompts(raw: string): PromptId[] {
 }
 
 function liveProvider(): ModelProvider {
-  const name = (values.provider ?? process.env.MODEL_PROVIDER ?? 'openrouter') as ModelProviderName;
+  const name = (values.provider ?? process.env.MODEL_PROVIDER ?? 'groq') as ModelProviderName;
   if (!MODEL_PROVIDERS.includes(name)) fail(`unknown provider "${name}"`);
   const geminiApiKey = process.env.GEMINI_API_KEY?.trim() ?? '';
-  const openrouterApiKey = process.env.OPENROUTER_API_KEY?.trim() ?? '';
+  const groqApiKey = process.env.GROQ_API_KEY?.trim() ?? '';
   if (name === 'gemini' && !geminiApiKey) fail('set GEMINI_API_KEY in backend/.env');
-  if (name === 'openrouter' && !openrouterApiKey) fail('set OPENROUTER_API_KEY in backend/.env');
+  if (name === 'groq' && !groqApiKey) fail('set GROQ_API_KEY in backend/.env');
   const rpm = Number(values.rpm);
   if (!(rpm > 0)) fail('--rpm must be a positive number');
-  return withThrottle(createModelProvider({ modelProvider: name, geminiApiKey, openrouterApiKey }), { rpm });
+  return withThrottle(createModelProvider({ modelProvider: name, geminiApiKey, groqApiKey }), { rpm, retries: 6 });
 }
 
 const offline: ModelProvider = {

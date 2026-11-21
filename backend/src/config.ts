@@ -1,11 +1,11 @@
 import { isPromptId, PROMPT_IDS, type PromptId } from './review/prompts.js';
 
-export const MODEL_PROVIDERS = ['gemini', 'openrouter'] as const;
+export const MODEL_PROVIDERS = ['gemini', 'groq'] as const;
 export type ModelProviderName = (typeof MODEL_PROVIDERS)[number];
 
-/** Required for every provider; the provider adds its own key (and, for OpenRouter, a model). */
+/** Required for every provider; the provider adds its own key. */
 function requiredFor(provider: ModelProviderName): string[] {
-  const providerVars = provider === 'gemini' ? ['GEMINI_API_KEY'] : ['OPENROUTER_API_KEY', 'REVIEW_MODEL'];
+  const providerVars = provider === 'gemini' ? ['GEMINI_API_KEY'] : ['GROQ_API_KEY'];
   return ['DATABASE_URL', 'GITHUB_APP_ID', 'GITHUB_PRIVATE_KEY', 'GITHUB_WEBHOOK_SECRET', ...providerVars, 'CLERK_SECRET_KEY'];
 }
 
@@ -54,18 +54,18 @@ function modelProvider(env: Env): ModelProviderName {
 }
 
 /**
- * Gemini keeps its old variable names and defaults. OpenRouter has no default
- * model: free models are retired too often for one to be safe to hard-code.
+ * Gemini keeps its old variable names and defaults. On Groq the fallback is
+ * the smaller gpt-oss: it has its own rate limit, so it still answers when
+ * the big model is over its limit or overloaded.
  */
 function models(env: Env, provider: ModelProviderName) {
-  if (provider === 'gemini') {
-    return {
-      reviewModel: value(env, 'REVIEW_MODEL') || value(env, 'GEMINI_MODEL') || 'gemini-3.8-flash',
-      reviewFallbackModel: value(env, 'REVIEW_FALLBACK_MODEL') || value(env, 'GEMINI_FALLBACK_MODEL') || 'gemini-2.5-flash',
-    };
-  }
-  const reviewModel = value(env, 'REVIEW_MODEL');
-  return { reviewModel, reviewFallbackModel: value(env, 'REVIEW_FALLBACK_MODEL') || reviewModel };
+  const defaults = provider === 'gemini'
+    ? { model: value(env, 'GEMINI_MODEL') || 'gemini-3.8-flash', fallback: value(env, 'GEMINI_FALLBACK_MODEL') || 'gemini-2.5-flash' }
+    : { model: 'openai/gpt-oss-120b', fallback: 'openai/gpt-oss-20b' };
+  return {
+    reviewModel: value(env, 'REVIEW_MODEL') || defaults.model,
+    reviewFallbackModel: value(env, 'REVIEW_FALLBACK_MODEL') || defaults.fallback,
+  };
 }
 
 function prompt(env: Env): PromptId {
@@ -100,7 +100,7 @@ export function loadConfig(env: Env = process.env) {
     githubWebhookSecret: value(env, 'GITHUB_WEBHOOK_SECRET'),
     modelProvider: provider,
     geminiApiKey: value(env, 'GEMINI_API_KEY'),
-    openrouterApiKey: value(env, 'OPENROUTER_API_KEY'),
+    groqApiKey: value(env, 'GROQ_API_KEY'),
     ...models(env, provider),
     reviewPrompt: prompt(env),
     clerkSecretKey: value(env, 'CLERK_SECRET_KEY'),
