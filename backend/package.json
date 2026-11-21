@@ -16,13 +16,11 @@
     "@clerk/backend": "^3.31.4",
     "@google/generative-ai": "^0.24.1",
     "@octokit/app": "^13.1.8",
-    "@octokit/rest": "^19.0.13",
     "@prisma/client": "^5.22.0",
     "dotenv": "^17.4.2",
     "express": "^4.22.2",
     "express-async-errors": "^3.1.1",
     "express-rate-limit": "^7.5.1",
-    "nodemailer": "^9.0.1",
     "resend": "^6.17.1"
   },
   "devDependencies": {
