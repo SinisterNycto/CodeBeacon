@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGithub, getPullRequest, postReviewComments, type GithubAppLike } from './github.js';
+import {
+  createGithub, finishCheckRun, getPullRequest, postInlineReview, postReviewComments, startCheckRun, upsertSummaryComment,
+  type GithubAppLike,
+} from './github.js';
+import { SUMMARY_MARKER } from './review/summary.js';
+import { fakeOctokit } from './testing/fakeOctokit.js';
 import type { ReviewResult } from './types.js';
 import { silentLogger } from './testing/logger.js';
 
@@ -132,4 +137,95 @@ test('getPullRequest maps the fields the queue needs', async () => {
   const pr = await getPullRequest(octokit, 'acme', 'api', 7);
   assert.deepEqual(pr, { number: 7, title: 'T', state: 'open', draft: true, headSha: 'h', baseSha: 'b', author: 'octocat', authorId: 1 });
   assert.equal(requests[0].route, 'GET /repos/{owner}/{repo}/pulls/{pull_number}');
+});
+
+// --- publishing ---
+
+const CHECKS = 'POST /repos/{owner}/{repo}/check-runs';
+const CHECK = '/repos/{owner}/{repo}/check-runs/{check_run_id}';
+const COMMENTS = '/repos/{owner}/{repo}/issues/{issue_number}/comments';
+const COMMENT = 'PATCH /repos/{owner}/{repo}/issues/comments/{comment_id}';
+const REVIEWS = '/repos/{owner}/{repo}/pulls/{pull_number}/reviews';
+
+test('startCheckRun creates an in-progress run on the head commit and returns its id', async () => {
+  const { octokit, calls } = fakeOctokit({ [CHECKS]: () => ({ id: 9_000_000_001 }) });
+  assert.equal(await startCheckRun(octokit, 'acme', 'api', 'head'), 9_000_000_001n);
+  assert.equal(calls[0].params.head_sha, 'head');
+  assert.equal(calls[0].params.status, 'in_progress');
+  assert.equal(calls[0].params.name, 'CodeBeacon review');
+});
+
+test('startCheckRun returns null without the checks permission and rethrows other errors', async () => {
+  assert.equal(await startCheckRun(fakeOctokit({ [CHECKS]: () => { throw httpError(403); } }).octokit, 'a', 'b', 'h'), null);
+  await assert.rejects(startCheckRun(fakeOctokit({ [CHECKS]: () => { throw httpError(502); } }).octokit, 'a', 'b', 'h'), /502/);
+});
+
+test('finishCheckRun completes the run and sends annotations 50 at a time', async () => {
+  const { octokit, calls } = fakeOctokit({ [`GET ${CHECK}`]: () => ({ status: 'in_progress' }), [`PATCH ${CHECK}`]: () => ({}) });
+  const annotations = Array.from({ length: 120 }, (_, i) => ({
+    path: 'a.ts', start_line: i + 1, end_line: i + 1, annotation_level: 'warning' as const, title: 'WARNING', message: 'm',
+  }));
+  const outcome = await finishCheckRun(octokit, 'acme', 'api', 5n, { conclusion: 'neutral', output: { title: 't', summary: 's', annotations } });
+  assert.equal(outcome, 'finished');
+  const patches = calls.filter((c) => c.route.startsWith('PATCH'));
+  assert.deepEqual(patches.map((c) => c.params.output.annotations.length), [50, 50, 20]);
+  assert.equal(patches[0].params.status, 'completed');
+  assert.equal(patches[0].params.conclusion, 'neutral');
+  assert.equal(patches[0].params.check_run_id, '5');
+});
+
+test('finishCheckRun leaves an already completed run alone, so a retry adds no duplicate annotations', async () => {
+  const { octokit, routes } = fakeOctokit({ [`GET ${CHECK}`]: () => ({ status: 'completed' }) });
+  assert.equal(await finishCheckRun(octokit, 'a', 'b', 5n, { conclusion: 'success', output: { title: 't', summary: 's', annotations: [] } }), 'already_finished');
+  assert.deepEqual(routes(), [`GET ${CHECK}`]);
+});
+
+test('upsertSummaryComment edits the known comment', async () => {
+  const { octokit, calls } = fakeOctokit({ [COMMENT]: () => ({}) });
+  assert.equal(await upsertSummaryComment(octokit, 'acme', 'api', 7, 'body @octocat', 11n), 11n);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].params.comment_id, '11');
+  assert.ok(!calls[0].params.body.includes('@octocat'));
+});
+
+test('upsertSummaryComment finds a lost or deleted comment by its marker before creating one', async () => {
+  let patched = 0;
+  const found = fakeOctokit({
+    [COMMENT]: (p) => { patched += 1; if (p.comment_id === '11') throw httpError(404); return {}; },
+    [`GET ${COMMENTS}`]: () => [
+      { id: 20, body: `${SUMMARY_MARKER}\nold`, user: { type: 'User' } },
+      { id: 21, body: `${SUMMARY_MARKER}\nold`, user: { type: 'Bot' } },
+    ],
+  });
+  assert.equal(await upsertSummaryComment(found.octokit, 'acme', 'api', 7, 'new', 11n), 21n);
+  assert.equal(patched, 2);
+
+  const none = fakeOctokit({ [`GET ${COMMENTS}`]: () => [], [`POST ${COMMENTS}`]: () => ({ id: 30 }) });
+  assert.equal(await upsertSummaryComment(none.octokit, 'acme', 'api', 7, 'new', null), 30n);
+  assert.deepEqual(none.routes(), [`GET ${COMMENTS}`, `POST ${COMMENTS}`]);
+});
+
+test('postInlineReview posts one COMMENT review carrying the run marker', async () => {
+  const { octokit, calls } = fakeOctokit({ [`GET ${REVIEWS}`]: () => [], [`POST ${REVIEWS}`]: () => ({}) });
+  const comments = [{ path: 'a.ts', line: 3, body: 'hi @octocat' }];
+  assert.equal(await postInlineReview(octokit, 'acme', 'api', 7, { commitId: 'head', runId: 'run_1', comments }), 'posted');
+  const post = calls.find((c) => c.route === `POST ${REVIEWS}`);
+  assert.equal(post?.params.event, 'COMMENT');
+  assert.equal(post?.params.commit_id, 'head');
+  assert.match(post?.params.body, /<!-- codebeacon:run:run_1 -->/);
+  assert.ok(!post?.params.comments[0].body.includes('@octocat'));
+});
+
+test('postInlineReview does not post twice for the same run', async () => {
+  const { octokit, routes } = fakeOctokit({ [`GET ${REVIEWS}`]: () => [{ body: 'x <!-- codebeacon:run:run_1 -->' }] });
+  assert.equal(await postInlineReview(octokit, 'a', 'b', 7, { commitId: 'h', runId: 'run_1', comments: [{ path: 'a.ts', line: 1, body: 'x' }] }), 'already_posted');
+  assert.deepEqual(routes(), [`GET ${REVIEWS}`]);
+});
+
+test('postInlineReview: nothing to post -> none; github rejecting the lines (422) -> rejected', async () => {
+  assert.equal(await postInlineReview(fakeOctokit().octokit, 'a', 'b', 7, { commitId: 'h', runId: 'r', comments: [] }), 'none');
+  const rejecting = fakeOctokit({ [`GET ${REVIEWS}`]: () => [], [`POST ${REVIEWS}`]: () => { throw httpError(422); } });
+  assert.equal(await postInlineReview(rejecting.octokit, 'a', 'b', 7, { commitId: 'h', runId: 'r', comments: [{ path: 'a.ts', line: 1, body: 'x' }] }), 'rejected');
+  const failing = fakeOctokit({ [`GET ${REVIEWS}`]: () => [], [`POST ${REVIEWS}`]: () => { throw httpError(502); } });
+  await assert.rejects(postInlineReview(failing.octokit, 'a', 'b', 7, { commitId: 'h', runId: 'r', comments: [{ path: 'a.ts', line: 1, body: 'x' }] }), /502/);
 });

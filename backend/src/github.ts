@@ -3,7 +3,11 @@ import { formatDiff, buildLineMap, splitIssues } from './diffLines.js';
 import { neutralizeMentions } from './safety.js';
 import type { Config } from './config.js';
 import type { Logger } from './logger.js';
-import type { Github, LineMap, OctokitLike, PullRequestFile, PullRequestInfo, ReactionContent, ReviewIssue, ReviewResult } from './types.js';
+import { SUMMARY_MARKER } from './review/summary.js';
+import type {
+  CheckRunResult, Github, InlineComment, InlineOutcome, LineMap, OctokitLike, PullRequestFile, PullRequestInfo,
+  ReactionContent, ReviewIssue, ReviewResult,
+} from './types.js';
 
 export async function getPRFiles(octokit: OctokitLike, owner: string, repo: string, pullNumber: number) {
   const route = 'GET /repos/{owner}/{repo}/pulls/{pull_number}/files';
@@ -35,6 +39,132 @@ export async function addReaction(octokit: OctokitLike, owner: string, repo: str
   await octokit.request('POST /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions', {
     owner, repo, comment_id: commentId, content,
   });
+}
+
+const CHECK_RUN_NAME = 'CodeBeacon review';
+const ANNOTATIONS_PER_REQUEST = 50; // GitHub's limit per check run update
+
+const statusOf = (error: unknown) => (error as { status?: number })?.status;
+
+export const runMarker = (runId: string) => `<!-- codebeacon:run:${runId} -->`;
+
+export async function startCheckRun(octokit: OctokitLike, owner: string, repo: string, headSha: string): Promise<bigint | null> {
+  try {
+    const { data } = await octokit.request('POST /repos/{owner}/{repo}/check-runs', {
+      owner, repo, name: CHECK_RUN_NAME, head_sha: headSha, status: 'in_progress', started_at: new Date().toISOString(),
+    });
+    return BigInt(data.id);
+  } catch (error) {
+    // Installed before the app asked for checks:write; publish without one.
+    if (statusOf(error) === 403) return null;
+    throw error;
+  }
+}
+
+/**
+ * Complete the check run. GitHub appends annotations on every update, so a
+ * run that is already completed (a retry after this step succeeded) is left
+ * alone instead of getting its annotations twice.
+ */
+export async function finishCheckRun(
+  octokit: OctokitLike, owner: string, repo: string, id: bigint, { conclusion, output }: CheckRunResult,
+): Promise<'finished' | 'already_finished'> {
+  const checkRunId = String(id);
+  const { data: current } = await octokit.request('GET /repos/{owner}/{repo}/check-runs/{check_run_id}', { owner, repo, check_run_id: checkRunId });
+  if (current.status === 'completed') return 'already_finished';
+
+  const batches: CheckRunResult['output']['annotations'][] = [];
+  for (let i = 0; i < output.annotations.length; i += ANNOTATIONS_PER_REQUEST) {
+    batches.push(output.annotations.slice(i, i + ANNOTATIONS_PER_REQUEST));
+  }
+  if (batches.length === 0) batches.push([]);
+
+  for (const [index, annotations] of batches.entries()) {
+    await octokit.request('PATCH /repos/{owner}/{repo}/check-runs/{check_run_id}', {
+      owner,
+      repo,
+      check_run_id: checkRunId,
+      ...(index === 0 ? { status: 'completed', conclusion, completed_at: new Date().toISOString() } : {}),
+      output: { title: output.title, summary: output.summary, annotations },
+    });
+  }
+  return 'finished';
+}
+
+/**
+ * Edit the PR's one summary comment, or create it. The stored id is tried
+ * first; if it's unknown or the comment was deleted, an existing bot comment
+ * with the marker is reused, so a lost id never leads to a second comment.
+ */
+export async function upsertSummaryComment(
+  octokit: OctokitLike, owner: string, repo: string, pullNumber: number, rawBody: string, knownId: bigint | null,
+): Promise<bigint> {
+  const body = neutralizeMentions(rawBody);
+  const edit = (id: bigint | number) => octokit.request('PATCH /repos/{owner}/{repo}/issues/comments/{comment_id}', {
+    owner, repo, comment_id: String(id), body,
+  });
+
+  if (knownId !== null) {
+    try {
+      await edit(knownId);
+      return knownId;
+    } catch (error) {
+      if (statusOf(error) !== 404) throw error;
+    }
+  }
+
+  const route = 'GET /repos/{owner}/{repo}/issues/{issue_number}/comments';
+  const params = { owner, repo, issue_number: pullNumber, per_page: 100 };
+  const comments: Array<{ id: number; body?: string; user?: { type?: string } }> = typeof octokit.paginate === 'function'
+    ? await octokit.paginate(route, params)
+    : (await octokit.request(route, params)).data;
+  const mine = comments.find((c) => c.user?.type === 'Bot' && c.body?.startsWith(SUMMARY_MARKER));
+  if (mine) {
+    await edit(mine.id);
+    return BigInt(mine.id);
+  }
+
+  const { data } = await octokit.request('POST /repos/{owner}/{repo}/issues/{issue_number}/comments', {
+    owner, repo, issue_number: pullNumber, body,
+  });
+  return BigInt(data.id);
+}
+
+/**
+ * Post this run's inline findings as one COMMENT review. The body carries a
+ * marker with the run id, and existing reviews are checked for it first, so
+ * a retry after GitHub accepted the review never posts it again. A 422 means
+ * GitHub refused a line; the caller moves those findings to the summary.
+ */
+export async function postInlineReview(
+  octokit: OctokitLike, owner: string, repo: string, pullNumber: number,
+  { commitId, runId, comments }: { commitId: string; runId: string; comments: InlineComment[] },
+): Promise<InlineOutcome> {
+  if (comments.length === 0) return 'none';
+  const marker = runMarker(runId);
+
+  const route = 'GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews';
+  const params = { owner, repo, pull_number: pullNumber, per_page: 100 };
+  const reviews: Array<{ body?: string }> = typeof octokit.paginate === 'function'
+    ? await octokit.paginate(route, params)
+    : (await octokit.request(route, params)).data;
+  if (reviews.some((r) => r.body?.includes(marker))) return 'already_posted';
+
+  try {
+    await octokit.request('POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews', {
+      owner,
+      repo,
+      pull_number: pullNumber,
+      commit_id: commitId,
+      event: 'COMMENT',
+      body: `${marker}\nCodeBeacon left ${comments.length === 1 ? '1 comment' : `${comments.length} comments`} on this push. See the summary comment for the overview.`,
+      comments: comments.map((c) => ({ path: c.path, line: c.line, body: neutralizeMentions(c.body) })),
+    });
+    return 'posted';
+  } catch (error) {
+    if (statusOf(error) === 422) return 'rejected';
+    throw error;
+  }
 }
 
 function escapeMd(value: unknown): string {
@@ -175,6 +305,10 @@ export function createGithub(
     getOctokit,
     getPullRequest,
     addReaction,
+    startCheckRun,
+    finishCheckRun,
+    upsertSummaryComment,
+    postInlineReview,
     getPRFiles,
     postReviewComments: (octokit, owner, repo, pullNumber, commitId, review, lineMap) => (
       postReviewComments(octokit, owner, repo, pullNumber, commitId, review, lineMap, logger)

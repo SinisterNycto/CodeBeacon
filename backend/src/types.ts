@@ -180,10 +180,38 @@ export interface PullRequestInfo {
 
 export type ReactionContent = 'eyes' | '+1' | 'rocket';
 
+export interface InlineComment {
+  path: string;
+  line: number;
+  body: string;
+}
+
+export type InlineOutcome = 'posted' | 'already_posted' | 'none' | 'rejected';
+
+export interface CheckRunResult {
+  conclusion: 'success' | 'neutral';
+  output: {
+    title: string;
+    summary: string;
+    annotations: Array<{
+      path: string; start_line: number; end_line: number;
+      annotation_level: 'notice' | 'warning' | 'failure'; title: string; message: string;
+    }>;
+  };
+}
+
 export interface Github {
   getOctokit(installationId: number): Promise<OctokitLike>;
   getPullRequest(octokit: OctokitLike, owner: string, repo: string, pullNumber: number): Promise<PullRequestInfo>;
   addReaction(octokit: OctokitLike, owner: string, repo: string, commentId: number, content: ReactionContent): Promise<void>;
+  /** Null when the app lacks the checks permission. */
+  startCheckRun(octokit: OctokitLike, owner: string, repo: string, headSha: string): Promise<bigint | null>;
+  finishCheckRun(octokit: OctokitLike, owner: string, repo: string, id: bigint, result: CheckRunResult): Promise<'finished' | 'already_finished'>;
+  upsertSummaryComment(octokit: OctokitLike, owner: string, repo: string, pullNumber: number, body: string, knownId: bigint | null): Promise<bigint>;
+  postInlineReview(
+    octokit: OctokitLike, owner: string, repo: string, pullNumber: number,
+    review: { commitId: string; runId: string; comments: InlineComment[] },
+  ): Promise<InlineOutcome>;
   getPRFiles(octokit: OctokitLike, owner: string, repo: string, pullNumber: number): Promise<{ text: string; lineMap: LineMap }>;
   postReviewComments(
     octokit: OctokitLike,
