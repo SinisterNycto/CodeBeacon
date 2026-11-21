@@ -92,3 +92,9 @@ test('loadConfig for openrouter needs its key and a model, not the gemini key', 
 test('loadConfig rejects an unknown model provider', () => {
   assert.throws(() => loadConfig({ ...fullEnv, MODEL_PROVIDER: 'openai' }), /MODEL_PROVIDER/);
 });
+
+test('loadConfig reads REVIEW_PROMPT and rejects an unknown one', () => {
+  assert.equal(loadConfig(fullEnv).reviewPrompt, 'default');
+  assert.equal(loadConfig({ ...fullEnv, REVIEW_PROMPT: 'focused' }).reviewPrompt, 'focused');
+  assert.throws(() => loadConfig({ ...fullEnv, REVIEW_PROMPT: 'clever' }), /REVIEW_PROMPT/);
+});

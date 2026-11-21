@@ -1,3 +1,5 @@
+import { isPromptId, PROMPT_IDS, type PromptId } from './review/prompts.js';
+
 export const MODEL_PROVIDERS = ['gemini', 'openrouter'] as const;
 export type ModelProviderName = (typeof MODEL_PROVIDERS)[number];
 
@@ -66,6 +68,12 @@ function models(env: Env, provider: ModelProviderName) {
   return { reviewModel, reviewFallbackModel: value(env, 'REVIEW_FALLBACK_MODEL') || reviewModel };
 }
 
+function prompt(env: Env): PromptId {
+  const raw = value(env, 'REVIEW_PROMPT') || 'default';
+  if (!isPromptId(raw)) throw new Error(`REVIEW_PROMPT must be one of ${PROMPT_IDS.join(', ')}, got "${raw}"`);
+  return raw;
+}
+
 function list(env: Env, name: string): string[] {
   return value(env, name)
     .split(',')
@@ -94,6 +102,7 @@ export function loadConfig(env: Env = process.env) {
     geminiApiKey: value(env, 'GEMINI_API_KEY'),
     openrouterApiKey: value(env, 'OPENROUTER_API_KEY'),
     ...models(env, provider),
+    reviewPrompt: prompt(env),
     clerkSecretKey: value(env, 'CLERK_SECRET_KEY'),
     clerkAuthorizedParties: list(env, 'FRONTEND_ORIGIN'),
     resendApiKey: value(env, 'RESEND_API_KEY') || null,

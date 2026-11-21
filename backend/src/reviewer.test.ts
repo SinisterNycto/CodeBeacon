@@ -137,3 +137,11 @@ test('the file schema is strict enough for openai-style structured output', () =
   assert.equal((FILE_REVIEW_SCHEMA as any).additionalProperties, false);
   assert.equal((FILE_REVIEW_SCHEMA as any).properties.issues.items.additionalProperties, false);
 });
+
+test('the reviewer uses the configured prompt', async () => {
+  const { provider, calls } = fakeProvider(() => fileJson);
+  await createReviewer({ ...config, reviewPrompt: 'checklist' }, { provider, logger: silentLogger }).reviewFile(fileInput);
+  assert.match(calls[0].system, /Before answering, check the change for each of these/);
+  await createReviewer(config, { provider, logger: silentLogger }).reviewFile(fileInput);
+  assert.doesNotMatch(calls[1].system, /Before answering/);
+});
