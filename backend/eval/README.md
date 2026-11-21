@@ -34,9 +34,10 @@ when its fix:
   new feature, leaves nothing in the buggy version to point at),
 - applies cleanly to the buggy file, which is at most 3 000 lines long.
 
-589 of 954 bugs pass. Two per project are picked, spread evenly by bug number,
-and `npm run eval:build` fetches them into `cases/`. Ansible and PencilBlue are
-GPL-3.0, so their code is left out of this repository.
+Ansible and PencilBlue are GPL-3.0, so their code is left out of this
+repository. Of the 954 bugs checked, 571 from the other 25 projects pass. Two
+per project are picked, spread evenly by bug number, and `npm run eval:build`
+fetches them into `cases/`.
 
 The PR title the model sees is `Update <file names>`: the fix's commit message
 would give the answer away.
