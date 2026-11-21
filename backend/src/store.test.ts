@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { PrismaClient } from '@prisma/client';
 import { createFakeStore } from './testing/fakeStore.js';
 import { createStore } from './store.js';
-import type { NewReview, ReviewRun, RunInput, Store } from './types.js';
+import type { NewReview, ReviewRun, RunInput, RunResult, Store } from './types.js';
 
 /**
  * Behaviour both stores must share. Always runs against the fake; runs against
@@ -78,10 +78,11 @@ function storeContract(label: string, makeStore: () => Store | Promise<Store>) {
     });
   });
 
-  test(`${label}: createReview rejects a duplicate commit with P2002`, async () => {
+  test(`${label}: a commit can be reviewed twice (a requested re-review)`, async () => {
     const store = await makeStore();
     await store.createReview(review());
-    await assert.rejects(store.createReview(review()), (error: { code?: string }) => error.code === 'P2002');
+    await store.createReview(review());
+    assert.equal((await store.listReviews({ repoNames: ['acme/api'] })).length, 2);
   });
 
   test(`${label}: reviewedRepos reports the installation, and setInstallationForRepo backfills it`, async () => {
@@ -287,6 +288,114 @@ function storeContract(label: string, makeStore: () => Store | Promise<Store>) {
     assert.equal(done?.error, null);
     assert.deepEqual((await store.listReviews({ repoNames: ['acme/api'] })).map((r) => r.id), [saved.id]);
   });
+
+  // --- phase 3: triggers, incremental state, publishing ids ---
+
+  const finish = async (store: Store, runId: string, issues: RunResult['issues'] = [], baseSha: string | null = null) => {
+    await store.startRun(runId);
+    return store.completeRun(runId, { verdict: 'COMMENT', summary: 'ok', baseSha, issues });
+  };
+
+  test(`${label}: runs default to the push trigger`, async () => {
+    const store = await makeStore();
+    const { run } = await store.admitRun(runInput(), window(), recorder().enqueue);
+    assert.equal(run.trigger, 'push');
+  });
+
+  test(`${label}: a comment run on an already reviewed commit is queued as a new run`, async () => {
+    const store = await makeStore();
+    const { calls, enqueue } = recorder();
+    const { run: first } = await store.admitRun(runInput(), window(), enqueue);
+    await finish(store, first.id);
+    const again = await store.admitRun(runInput({ deliveryId: 'c1', trigger: 'comment' }), window(), enqueue);
+    assert.equal(again.outcome, 'queued');
+    assert.notEqual(again.run.id, first.id);
+    assert.equal(again.run.trigger, 'comment');
+    assert.equal(calls.length, 2);
+  });
+
+  test(`${label}: a comment run while the PR has a queued or running run is a duplicate`, async () => {
+    const store = await makeStore();
+    const { calls, enqueue } = recorder();
+    const { run } = await store.admitRun(runInput({ commitSha: 'old' }), window(), enqueue);
+    assert.equal((await store.admitRun(runInput({ deliveryId: 'c1', trigger: 'comment' }), window(), enqueue)).outcome, 'duplicate');
+    await store.startRun(run.id);
+    assert.equal((await store.admitRun(runInput({ deliveryId: 'c2', trigger: 'comment' }), window(), enqueue)).outcome, 'duplicate');
+    assert.equal(calls.length, 1);
+  });
+
+  test(`${label}: a push delivery for a commit with a done comment run is a duplicate`, async () => {
+    const store = await makeStore();
+    const { calls, enqueue } = recorder();
+    const { run } = await store.admitRun(runInput({ deliveryId: 'c1', trigger: 'comment' }), window(), enqueue);
+    await finish(store, run.id);
+    assert.equal((await store.admitRun(runInput({ deliveryId: 'p1' }), window(), enqueue)).outcome, 'duplicate');
+    assert.equal(calls.length, 1);
+  });
+
+  test(`${label}: comment runs count toward the daily limit`, async () => {
+    const store = await makeStore();
+    const { enqueue } = recorder();
+    const limit = { dailyLimit: 1, since: new Date(0) };
+    const { run } = await store.admitRun(runInput(), limit, enqueue);
+    await finish(store, run.id);
+    const comment = await store.admitRun(runInput({ deliveryId: 'c1', trigger: 'comment' }), limit, enqueue);
+    assert.equal(comment.outcome, 'skipped');
+    assert.equal(comment.run.error, 'daily_limit');
+  });
+
+  test(`${label}: lastReviewedSha is the newest done run, ignoring the current one`, async () => {
+    const store = await makeStore();
+    const { enqueue } = recorder();
+    assert.equal(await store.lastReviewedSha('acme/api', 1, 'none'), null);
+    const a = await store.admitRun(runInput({ deliveryId: 'a', commitSha: 'a' }), { dailyLimit: 9, since: new Date(0) }, enqueue);
+    await finish(store, a.run.id);
+    const b = await store.admitRun(runInput({ deliveryId: 'b', commitSha: 'b' }), { dailyLimit: 9, since: new Date(0) }, enqueue);
+    await finish(store, b.run.id);
+    const c = await store.admitRun(runInput({ deliveryId: 'c', commitSha: 'c' }), { dailyLimit: 9, since: new Date(0) }, enqueue);
+    await store.startRun(c.run.id);
+    await store.failRun(c.run.id, 'x');
+    assert.equal(await store.lastReviewedSha('acme/api', 1, 'none'), 'b');
+    assert.equal(await store.lastReviewedSha('acme/api', 1, b.run.id), 'a');
+    assert.equal(await store.lastReviewedSha('acme/api', 2, 'none'), null);
+  });
+
+  test(`${label}: completeRun stores the base commit and finding fingerprints`, async () => {
+    const store = await makeStore();
+    const { run } = await store.admitRun(runInput(), window(), recorder().enqueue);
+    const saved = await finish(store, run.id, [{ file: 'a.ts', line: 3, severity: 'warning', message: 'm', fingerprint: 'fp1' }], 'base1');
+    assert.equal(saved.baseSha, 'base1');
+    assert.equal(saved.issues[0].fingerprint, 'fp1');
+    assert.deepEqual(await store.earlierFindings('acme/api', 1), [{ file: 'a.ts', line: 3, message: 'm', fingerprint: 'fp1' }]);
+    assert.deepEqual(await store.earlierFindings('acme/api', 2), []);
+  });
+
+  test(`${label}: completeRun refuses a run that is not running`, async () => {
+    const store = await makeStore();
+    const { run } = await store.admitRun(runInput(), window(), recorder().enqueue);
+    await assert.rejects(store.completeRun(run.id, { verdict: 'COMMENT', summary: 'ok', issues: [] }));
+    await finish(store, run.id);
+    await assert.rejects(store.completeRun(run.id, { verdict: 'COMMENT', summary: 'ok', issues: [] }));
+    assert.equal((await store.listReviews({ repoNames: ['acme/api'] })).length, 1);
+  });
+
+  test(`${label}: the check run id is stored on the run`, async () => {
+    const store = await makeStore();
+    const { run } = await store.admitRun(runInput(), window(), recorder().enqueue);
+    assert.equal(run.checkRunId, null);
+    await store.setCheckRunId(run.id, 9_876_543_210n);
+    assert.equal((await store.getRun(run.id))?.checkRunId, 9_876_543_210n);
+  });
+
+  test(`${label}: the summary comment id round-trips per pull request`, async () => {
+    const store = await makeStore();
+    assert.equal(await store.getSummaryCommentId('acme/api', 1), null);
+    await store.setSummaryCommentId('acme/api', 1, 3_000_000_001n);
+    await store.setSummaryCommentId('acme/api', 2, 5n);
+    await store.setSummaryCommentId('acme/api', 1, 3_000_000_002n);
+    assert.equal(await store.getSummaryCommentId('acme/api', 1), 3_000_000_002n);
+    assert.equal(await store.getSummaryCommentId('acme/api', 2), 5n);
+  });
 }
 
 storeContract('fake store', () => createFakeStore());
@@ -295,7 +404,7 @@ if (process.env.TEST_DATABASE_URL) {
   const prisma = new PrismaClient({ datasources: { db: { url: process.env.TEST_DATABASE_URL } } });
 
   storeContract('postgres store', async () => {
-    await prisma.$executeRawUnsafe('TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User" CASCADE');
+    await prisma.$executeRawUnsafe('TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User", "PullRequest" CASCADE');
     return createStore(prisma);
   });
 
@@ -306,7 +415,7 @@ if (process.env.TEST_DATABASE_URL) {
   });
 
   test('postgres store: ten concurrent admits for one installation with limit 2 -> 2 queued, 8 skipped', async () => {
-    await prisma.$executeRawUnsafe('TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User" CASCADE');
+    await prisma.$executeRawUnsafe('TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User", "PullRequest" CASCADE');
     const store = createStore(prisma);
     const limit = { dailyLimit: 2, since: new Date(Date.now() - 86_400_000) };
     const results = await Promise.all(
@@ -317,7 +426,7 @@ if (process.env.TEST_DATABASE_URL) {
   });
 
   test('postgres store: two concurrent deliveries for one commit -> one queued, one duplicate', async () => {
-    await prisma.$executeRawUnsafe('TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User" CASCADE');
+    await prisma.$executeRawUnsafe('TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User", "PullRequest" CASCADE');
     const store = createStore(prisma);
     const limit = { dailyLimit: 50, since: new Date(Date.now() - 86_400_000) };
     let enqueued = 0;
@@ -326,6 +435,16 @@ if (process.env.TEST_DATABASE_URL) {
     )));
     assert.deepEqual(results.map((r) => r.outcome).sort(), ['duplicate', 'queued']);
     assert.equal(enqueued, 1);
+  });
+
+  test('postgres store: two concurrent review comments on one PR -> one queued, one duplicate', async () => {
+    await prisma.$executeRawUnsafe('TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User", "PullRequest" CASCADE');
+    const store = createStore(prisma);
+    const limit = { dailyLimit: 50, since: new Date(Date.now() - 86_400_000) };
+    const results = await Promise.all([1, 2].map((i) => (
+      store.admitRun(concurrentInput(i, { prNumber: 7, commitSha: 'head', trigger: 'comment' }), limit, async () => {})
+    )));
+    assert.deepEqual(results.map((r) => r.outcome).sort(), ['duplicate', 'queued']);
   });
 
   test.after(() => prisma.$disconnect());

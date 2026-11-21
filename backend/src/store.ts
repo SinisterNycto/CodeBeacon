@@ -1,11 +1,12 @@
 import type { PrismaClient } from '@prisma/client';
 import { fromPrisma } from 'pg-boss';
-import type { ReviewStats, RunStatus, Store } from './types.js';
+import type { ReviewRun, ReviewStats, RunStatus, Store } from './types.js';
 
 // Admission locks live in their own advisory-lock namespace (the first key),
 // so they can't collide with anyone else's locks on the same database.
 const ADMISSION_LOCK_NAMESPACE = 1;
 const ACTIVE: RunStatus[] = ['queued', 'running', 'done'];
+const PENDING: RunStatus[] = ['queued', 'running'];
 
 export const EMPTY_STATS: Readonly<ReviewStats> = Object.freeze({
   totalReviews: 0, totalIssues: 0, critical: 0, warning: 0, suggestion: 0,
@@ -127,17 +128,32 @@ export function createStore(prisma: PrismaClient): Store {
         const sameDelivery = await tx.reviewRun.findUnique({ where: { deliveryId: input.deliveryId } });
         if (sameDelivery) return { outcome: 'duplicate' as const, run: sameDelivery };
 
+        const trigger = input.trigger ?? 'push';
         const commit = { repoName: input.repoName, prNumber: input.prNumber, commitSha: input.commitSha };
-        const existing = await tx.reviewRun.findUnique({ where: { repoName_prNumber_commitSha: commit } });
-        if (existing && ACTIVE.includes(existing.status)) return { outcome: 'duplicate' as const, run: existing };
-        if (!existing) {
-          // Commits reviewed before runs existed have a review but no run.
-          const legacy = await tx.review.findFirst({ where: commit, select: { id: true } });
-          if (legacy) {
-            const run = await tx.reviewRun.create({
-              data: { ...input, deliveryId: input.deliveryId, status: 'done', reviewId: legacy.id, finishedAt: new Date() },
-            });
-            return { outcome: 'duplicate' as const, run };
+        let reusable: ReviewRun | null = null;
+        if (trigger === 'comment') {
+          // Asked for by a person: review again even if this commit was
+          // reviewed, unless a run for the PR is already on its way.
+          const pending = await tx.reviewRun.findFirst({
+            where: { repoName: input.repoName, prNumber: input.prNumber, status: { in: PENDING } },
+          });
+          if (pending) return { outcome: 'duplicate' as const, run: pending };
+        } else {
+          const active = await tx.reviewRun.findFirst({ where: { ...commit, status: { in: ACTIVE } } });
+          if (active) return { outcome: 'duplicate' as const, run: active };
+          reusable = await tx.reviewRun.findFirst({
+            where: { ...commit, trigger: 'push', status: { in: ['failed', 'skipped'] } },
+            orderBy: { queuedAt: 'desc' },
+          });
+          if (!reusable && !(await tx.reviewRun.findFirst({ where: commit, select: { id: true } }))) {
+            // Commits reviewed before runs existed have a review but no run.
+            const legacy = await tx.review.findFirst({ where: commit, select: { id: true } });
+            if (legacy) {
+              const run = await tx.reviewRun.create({
+                data: { ...input, trigger, status: 'done', reviewId: legacy.id, finishedAt: new Date() },
+              });
+              return { outcome: 'duplicate' as const, run };
+            }
           }
         }
 
@@ -147,14 +163,15 @@ export function createStore(prisma: PrismaClient): Store {
         const status: RunStatus = used >= dailyLimit ? 'skipped' : 'queued';
         const fields = {
           ...input,
+          trigger,
           status,
           error: status === 'skipped' ? 'daily_limit' : null,
           queuedAt: new Date(),
           startedAt: null,
           finishedAt: status === 'skipped' ? new Date() : null,
         };
-        const run = existing
-          ? await tx.reviewRun.update({ where: { id: existing.id }, data: fields })
+        const run = reusable
+          ? await tx.reviewRun.update({ where: { id: reusable.id }, data: fields })
           : await tx.reviewRun.create({ data: fields });
 
         if (status === 'skipped') return { outcome: 'skipped' as const, run };
@@ -188,9 +205,10 @@ export function createStore(prisma: PrismaClient): Store {
       await prisma.reviewRun.update({ where: { id }, data: { status: 'skipped', error: reason, finishedAt: new Date() } });
     },
 
-    async completeRun(id, { verdict, summary, issues }) {
+    async completeRun(id, { verdict, summary, baseSha = null, issues }) {
       return prisma.$transaction(async (tx) => {
         const run = await tx.reviewRun.findUniqueOrThrow({ where: { id } });
+        if (run.status !== 'running') throw new Error(`run ${id} is ${run.status}, not running`);
         const review = await tx.review.create({
           data: {
             repoName: run.repoName,
@@ -200,6 +218,7 @@ export function createStore(prisma: PrismaClient): Store {
             prAuthorId: run.prAuthorId,
             installationId: run.installationId,
             commitSha: run.commitSha,
+            baseSha,
             verdict,
             summary,
             issueCount: issues.length,
@@ -207,11 +226,47 @@ export function createStore(prisma: PrismaClient): Store {
           },
           include: { issues: true },
         });
-        await tx.reviewRun.update({
-          where: { id },
-          data: { status: 'done', reviewId: review.id, error: null, finishedAt: new Date() },
+        // Guarded on status, so two workers finishing the same run can't both
+        // save: the loser's transaction rolls back with its review.
+        const { count } = await tx.reviewRun.updateMany({
+          where: { id, status: 'running' },
+          data: { status: 'done', reviewId: review.id, baseSha, error: null, finishedAt: new Date() },
         });
+        if (count !== 1) throw new Error(`run ${id} was finished by someone else`);
         return review;
+      });
+    },
+
+    async setCheckRunId(runId, checkRunId) {
+      await prisma.reviewRun.update({ where: { id: runId }, data: { checkRunId } });
+    },
+
+    async lastReviewedSha(repoName, prNumber, excludeRunId) {
+      const run = await prisma.reviewRun.findFirst({
+        where: { repoName, prNumber, status: 'done', NOT: { id: excludeRunId } },
+        orderBy: [{ finishedAt: 'desc' }, { queuedAt: 'desc' }],
+        select: { commitSha: true },
+      });
+      return run?.commitSha ?? null;
+    },
+
+    async earlierFindings(repoName, prNumber) {
+      return prisma.issue.findMany({
+        where: { review: { repoName, prNumber } },
+        select: { file: true, line: true, message: true, fingerprint: true },
+      });
+    },
+
+    async getSummaryCommentId(repoName, prNumber) {
+      const pr = await prisma.pullRequest.findUnique({ where: { repoName_prNumber: { repoName, prNumber } } });
+      return pr?.summaryCommentId ?? null;
+    },
+
+    async setSummaryCommentId(repoName, prNumber, summaryCommentId) {
+      await prisma.pullRequest.upsert({
+        where: { repoName_prNumber: { repoName, prNumber } },
+        update: { summaryCommentId },
+        create: { repoName, prNumber, summaryCommentId },
       });
     },
   };

@@ -14,6 +14,7 @@ export interface FakeStore extends Store {
     reviews: ReviewWithIssues[];
     repoAccess: SeedAccess[];
     runs: ReviewRun[];
+    summaryComments: Map<string, bigint>;
   };
 }
 
@@ -22,6 +23,7 @@ export interface FakeStore extends Store {
  * store.test.ts run against both, so the two can't drift apart.
  */
 const ACTIVE: RunStatus[] = ['queued', 'running', 'done'];
+const PENDING: RunStatus[] = ['queued', 'running'];
 
 export function createFakeStore(
   { users = [], reviews = [], repoAccess = [] }: { users?: SeedUser[]; reviews?: SeedReview[]; repoAccess?: SeedAccess[] } = {},
@@ -50,16 +52,18 @@ export function createFakeStore(
         installationId: null,
         prAuthorId: null,
         commitSha: null,
+        baseSha: null,
         createdAt: new Date(),
         ...review,
         id: reviewId,
         issues: (review.issues ?? []).map((issue) => ({
-          id: id('issue'), reviewId, file: '', line: 0, severity: 'suggestion', message: '', ...issue,
+          id: id('issue'), reviewId, file: '', line: 0, severity: 'suggestion', message: '', fingerprint: null, ...issue,
         })),
       };
     }),
     repoAccess: repoAccess.map((row) => ({ ...row })),
     runs: [],
+    summaryComments: new Map(),
   };
 
   const copyReview = (review: ReviewWithIssues): ReviewWithIssues => ({
@@ -147,12 +151,6 @@ export function createFakeStore(
     },
 
     async createReview({ issues = [], ...review }) {
-      const duplicate = review.commitSha !== null && review.commitSha !== undefined && state.reviews.some(
-        (r) => r.repoName === review.repoName && r.prNumber === review.prNumber && r.commitSha === review.commitSha
-      );
-      if (duplicate) {
-        throw Object.assign(new Error('Unique constraint failed'), { code: 'P2002' });
-      }
       const reviewId = id('review');
       const saved: ReviewWithIssues = {
         installationId: null,
@@ -160,9 +158,10 @@ export function createFakeStore(
         commitSha: null,
         createdAt: new Date(),
         ...review,
+        baseSha: review.baseSha ?? null,
         id: reviewId,
         issueCount: issues.length,
-        issues: issues.map((issue) => ({ ...issue, id: id('issue'), reviewId })),
+        issues: issues.map((issue) => ({ ...issue, fingerprint: issue.fingerprint ?? null, id: id('issue'), reviewId })),
       };
       state.reviews.push(saved);
       return copyReview(saved);
@@ -181,19 +180,31 @@ export function createFakeStore(
       const sameDelivery = state.runs.find((r) => r.deliveryId === input.deliveryId);
       if (sameDelivery) return { outcome: 'duplicate', run: { ...sameDelivery } };
 
+      const trigger = input.trigger ?? 'push';
+      const samePr = (r: { repoName: string; prNumber: number }) => r.repoName === input.repoName && r.prNumber === input.prNumber;
       const sameCommit = (r: { repoName: string; prNumber: number; commitSha: string | null }) => (
-        r.repoName === input.repoName && r.prNumber === input.prNumber && r.commitSha === input.commitSha
+        samePr(r) && r.commitSha === input.commitSha
       );
-      const existing = state.runs.find(sameCommit);
-      if (existing && ACTIVE.includes(existing.status)) return { outcome: 'duplicate', run: { ...existing } };
-      if (!existing) {
-        const legacy = state.reviews.find(sameCommit);
-        if (legacy) {
-          const run = newRun({ ...input, status: 'done', reviewId: legacy.id, finishedAt: new Date() });
-          state.runs.push(run);
-          return { outcome: 'duplicate', run: { ...run } };
+      let reusable: ReviewRun | undefined;
+      if (trigger === 'comment') {
+        const pending = state.runs.find((r) => samePr(r) && PENDING.includes(r.status));
+        if (pending) return { outcome: 'duplicate', run: { ...pending } };
+      } else {
+        const active = state.runs.find((r) => sameCommit(r) && ACTIVE.includes(r.status));
+        if (active) return { outcome: 'duplicate', run: { ...active } };
+        reusable = state.runs
+          .filter((r) => sameCommit(r) && r.trigger === 'push' && (r.status === 'failed' || r.status === 'skipped'))
+          .sort((a, b) => b.queuedAt.getTime() - a.queuedAt.getTime())[0];
+        if (!reusable && !state.runs.some(sameCommit)) {
+          const legacy = state.reviews.find(sameCommit);
+          if (legacy) {
+            const run = newRun({ ...input, trigger, status: 'done', reviewId: legacy.id, finishedAt: new Date() });
+            state.runs.push(run);
+            return { outcome: 'duplicate', run: { ...run } };
+          }
         }
       }
+      const existing = reusable;
 
       const used = state.runs.filter((r) => (
         r.installationId === input.installationId && r.queuedAt >= since && r.status !== 'skipped'
@@ -201,6 +212,7 @@ export function createFakeStore(
       const status: RunStatus = used >= dailyLimit ? 'skipped' : 'queued';
       const fields = {
         ...input,
+        trigger,
         status,
         error: status === 'skipped' ? 'daily_limit' : null,
         queuedAt: new Date(),
@@ -247,8 +259,10 @@ export function createFakeStore(
       Object.assign(findRun(id), { status: 'skipped', error: reason, finishedAt: new Date() });
     },
 
-    async completeRun(id, { verdict, summary, issues }) {
+    async completeRun(id, { verdict, summary, baseSha = null, issues }) {
       const run = findRun(id);
+      if (run.status !== 'running') throw new Error(`run ${id} is ${run.status}, not running`);
+      run.status = 'done';
       const review = await this.createReview({
         repoName: run.repoName,
         prNumber: run.prNumber,
@@ -257,12 +271,40 @@ export function createFakeStore(
         prAuthorId: run.prAuthorId,
         installationId: run.installationId,
         commitSha: run.commitSha,
+        baseSha,
         verdict,
         summary,
         issues,
       });
-      Object.assign(run, { status: 'done', reviewId: review.id, error: null, finishedAt: new Date() });
+      Object.assign(run, { reviewId: review.id, baseSha, error: null, finishedAt: new Date() });
       return review;
+    },
+
+    async setCheckRunId(runId, checkRunId) {
+      findRun(runId).checkRunId = checkRunId;
+    },
+
+    async lastReviewedSha(repoName, prNumber, excludeRunId) {
+      // Ties on finishedAt go to the run admitted later, like queuedAt in store.ts.
+      const done = state.runs
+        .map((r, index) => ({ r, index }))
+        .filter(({ r }) => r.repoName === repoName && r.prNumber === prNumber && r.status === 'done' && r.id !== excludeRunId)
+        .sort((a, b) => ((b.r.finishedAt?.getTime() ?? 0) - (a.r.finishedAt?.getTime() ?? 0)) || b.index - a.index);
+      return done[0]?.r.commitSha ?? null;
+    },
+
+    async earlierFindings(repoName, prNumber) {
+      return state.reviews
+        .filter((r) => r.repoName === repoName && r.prNumber === prNumber)
+        .flatMap((r) => r.issues.map(({ file, line, message, fingerprint }) => ({ file, line, message, fingerprint })));
+    },
+
+    async getSummaryCommentId(repoName, prNumber) {
+      return state.summaryComments.get(`${repoName}#${prNumber}`) ?? null;
+    },
+
+    async setSummaryCommentId(repoName, prNumber, commentId) {
+      state.summaryComments.set(`${repoName}#${prNumber}`, commentId);
     },
   };
 
@@ -277,6 +319,9 @@ export function createFakeStore(
       id: id('run'),
       deliveryId: null,
       prAuthorId: null,
+      trigger: 'push',
+      baseSha: null,
+      checkRunId: null,
       status: 'queued',
       attempts: 0,
       error: null,

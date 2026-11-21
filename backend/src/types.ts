@@ -1,8 +1,8 @@
-import type { Issue, Review, ReviewRun, RunStatus, User } from '@prisma/client';
+import type { Issue, Review, ReviewRun, RunStatus, RunTrigger, User } from '@prisma/client';
 import type { Config } from './config.js';
 
 export type { Config };
-export type { Issue, Review, ReviewRun, RunStatus, User };
+export type { Issue, Review, ReviewRun, RunStatus, RunTrigger, User };
 
 export type Verdict = 'APPROVE' | 'REQUEST_CHANGES' | 'COMMENT';
 export type Severity = 'critical' | 'warning' | 'suggestion';
@@ -36,6 +36,7 @@ export interface NewIssue {
   line: number;
   severity: string;
   message: string;
+  fingerprint?: string | null;
 }
 
 export interface NewReview {
@@ -48,6 +49,7 @@ export interface NewReview {
   verdict: string;
   summary: string;
   commitSha?: string | null;
+  baseSha?: string | null;
   createdAt?: Date;
   issues?: NewIssue[];
 }
@@ -68,6 +70,8 @@ export interface RunInput {
   prAuthor: string;
   prAuthorId: number | null;
   commitSha: string;
+  /** Defaults to push. */
+  trigger?: RunTrigger;
 }
 
 export type AdmitOutcome = 'queued' | 'duplicate' | 'skipped';
@@ -86,7 +90,17 @@ export type Enqueue = (run: ReviewRun, db: QueueDb | null) => Promise<void>;
 export interface RunResult {
   verdict: string;
   summary: string;
+  /** The commit an incremental review compared against; null or absent for a full review. */
+  baseSha?: string | null;
   issues: NewIssue[];
+}
+
+/** A finding saved on an earlier review of the same PR. */
+export interface EarlierFinding {
+  file: string;
+  line: number;
+  message: string;
+  fingerprint: string | null;
 }
 
 /**
@@ -107,9 +121,11 @@ export interface Store {
 
   /**
    * Decide whether a delivery becomes a queued run, atomically per
-   * installation: duplicate delivery or already handled commit -> duplicate;
-   * daily limit reached -> skipped; otherwise the run is queued and
-   * `enqueue` runs inside the same transaction (if it throws, nothing is kept).
+   * installation. Duplicate delivery -> duplicate. A push run for a commit
+   * that is queued, running or done -> duplicate; a comment run while the PR
+   * has a queued or running run -> duplicate. Daily limit reached -> skipped.
+   * Otherwise the run is queued and `enqueue` runs inside the same
+   * transaction (if it throws, nothing is kept).
    */
   admitRun(input: RunInput, limit: { dailyLimit: number; since: Date }, enqueue: Enqueue): Promise<{ outcome: AdmitOutcome; run: ReviewRun }>;
   getRun(id: string): Promise<ReviewRun | null>;
@@ -118,8 +134,16 @@ export interface Store {
   requeueRun(id: string, error: string): Promise<void>;
   failRun(id: string, error: string): Promise<void>;
   skipRun(id: string, reason: string): Promise<void>;
-  /** Save the review and mark the run done, in one transaction. */
+  /** Save the review and mark the run done, in one transaction. Throws unless the run is running. */
   completeRun(id: string, result: RunResult): Promise<ReviewWithIssues>;
+  setCheckRunId(runId: string, checkRunId: bigint): Promise<void>;
+
+  /** Head commit of the newest done run on the PR, other than `excludeRunId`. */
+  lastReviewedSha(repoName: string, prNumber: number, excludeRunId: string): Promise<string | null>;
+  /** Every finding saved on the PR so far. */
+  earlierFindings(repoName: string, prNumber: number): Promise<EarlierFinding[]>;
+  getSummaryCommentId(repoName: string, prNumber: number): Promise<bigint | null>;
+  setSummaryCommentId(repoName: string, prNumber: number, commentId: bigint): Promise<void>;
 }
 
 /** Line numbers GitHub accepts for review comments, per file. */

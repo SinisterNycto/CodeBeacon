@@ -34,7 +34,7 @@ if (url) {
     await boss.start();
     await ensureQueue(boss, config);
     await boss.deleteAllJobs(QUEUE_NAME);
-    await prisma.$executeRawUnsafe('TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User" CASCADE');
+    await prisma.$executeRawUnsafe('TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User", "PullRequest" CASCADE');
     store = createStore(prisma);
   });
 
