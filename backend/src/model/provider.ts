@@ -11,6 +11,8 @@ export interface GenerateRequest {
   prompt: string;
   /** JSON Schema the answer must follow. */
   schema?: object;
+  /** Left to the vendor's default when unset. */
+  temperature?: number;
 }
 
 export interface GenerateResponse {
@@ -26,4 +28,19 @@ export interface GenerateResponse {
  */
 export interface ModelProvider {
   generate(request: GenerateRequest): Promise<GenerateResponse>;
+}
+
+/**
+ * An HTTP error from a model vendor we call with fetch. `status` makes
+ * `isRetryable` work; `retryAfterSeconds` comes from a Retry-After header.
+ */
+export class ModelHttpError extends Error {
+  override name = 'ModelHttpError';
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly retryAfterSeconds: number | null = null,
+  ) {
+    super(message);
+  }
 }

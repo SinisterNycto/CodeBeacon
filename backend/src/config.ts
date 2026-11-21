@@ -1,11 +1,11 @@
-const REQUIRED = [
-  'DATABASE_URL',
-  'GITHUB_APP_ID',
-  'GITHUB_PRIVATE_KEY',
-  'GITHUB_WEBHOOK_SECRET',
-  'GEMINI_API_KEY',
-  'CLERK_SECRET_KEY',
-] as const;
+export const MODEL_PROVIDERS = ['gemini', 'openrouter'] as const;
+export type ModelProviderName = (typeof MODEL_PROVIDERS)[number];
+
+/** Required for every provider; the provider adds its own key (and, for OpenRouter, a model). */
+function requiredFor(provider: ModelProviderName): string[] {
+  const providerVars = provider === 'gemini' ? ['GEMINI_API_KEY'] : ['OPENROUTER_API_KEY', 'REVIEW_MODEL'];
+  return ['DATABASE_URL', 'GITHUB_APP_ID', 'GITHUB_PRIVATE_KEY', 'GITHUB_WEBHOOK_SECRET', ...providerVars, 'CLERK_SECRET_KEY'];
+}
 
 type Env = Record<string, string | undefined>;
 
@@ -43,6 +43,29 @@ function mention(env: Env, name: string, fallback: string): string {
   return raw;
 }
 
+function modelProvider(env: Env): ModelProviderName {
+  const raw = value(env, 'MODEL_PROVIDER') || 'gemini';
+  if (!(MODEL_PROVIDERS as readonly string[]).includes(raw)) {
+    throw new Error(`MODEL_PROVIDER must be one of ${MODEL_PROVIDERS.join(', ')}, got "${raw}"`);
+  }
+  return raw as ModelProviderName;
+}
+
+/**
+ * Gemini keeps its old variable names and defaults. OpenRouter has no default
+ * model: free models are retired too often for one to be safe to hard-code.
+ */
+function models(env: Env, provider: ModelProviderName) {
+  if (provider === 'gemini') {
+    return {
+      reviewModel: value(env, 'REVIEW_MODEL') || value(env, 'GEMINI_MODEL') || 'gemini-3.8-flash',
+      reviewFallbackModel: value(env, 'REVIEW_FALLBACK_MODEL') || value(env, 'GEMINI_FALLBACK_MODEL') || 'gemini-2.5-flash',
+    };
+  }
+  const reviewModel = value(env, 'REVIEW_MODEL');
+  return { reviewModel, reviewFallbackModel: value(env, 'REVIEW_FALLBACK_MODEL') || reviewModel };
+}
+
 function list(env: Env, name: string): string[] {
   return value(env, name)
     .split(',')
@@ -55,7 +78,8 @@ function list(env: Env, name: string): string[] {
  * the process with a clear message instead of failing on the first request.
  */
 export function loadConfig(env: Env = process.env) {
-  const missing = REQUIRED.filter((name) => !value(env, name));
+  const provider = modelProvider(env);
+  const missing = requiredFor(provider).filter((name) => !value(env, name));
   if (missing.length) {
     throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
   }
@@ -66,9 +90,10 @@ export function loadConfig(env: Env = process.env) {
     githubAppId: value(env, 'GITHUB_APP_ID'),
     githubPrivateKey: value(env, 'GITHUB_PRIVATE_KEY').replace(/\\n/g, '\n'),
     githubWebhookSecret: value(env, 'GITHUB_WEBHOOK_SECRET'),
+    modelProvider: provider,
     geminiApiKey: value(env, 'GEMINI_API_KEY'),
-    geminiModel: value(env, 'GEMINI_MODEL') || 'gemini-3.8-flash',
-    geminiFallbackModel: value(env, 'GEMINI_FALLBACK_MODEL') || 'gemini-2.5-flash',
+    openrouterApiKey: value(env, 'OPENROUTER_API_KEY'),
+    ...models(env, provider),
     clerkSecretKey: value(env, 'CLERK_SECRET_KEY'),
     clerkAuthorizedParties: list(env, 'FRONTEND_ORIGIN'),
     resendApiKey: value(env, 'RESEND_API_KEY') || null,

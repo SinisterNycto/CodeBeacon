@@ -10,7 +10,7 @@ import { createApiRouter } from './routes/api.js';
 import { createGithub } from './github.js';
 import { createWebhookHandler } from './webhook.js';
 import { createReviewer } from './reviewer.js';
-import { createGeminiProvider } from './model/gemini.js';
+import { createModelProvider } from './model/index.js';
 import { createMailer } from './mailer.js';
 import { createSessionVerifier } from './auth/session.js';
 import { createIdentityResolver } from './auth/identity.js';
@@ -38,7 +38,7 @@ async function start(): Promise<Server> {
   const worker = createReviewWorker({
     store,
     github,
-    reviewer: createReviewer(config, { logger, provider: createGeminiProvider({ apiKey: config.geminiApiKey }) }),
+    reviewer: createReviewer(config, { logger, provider: createModelProvider(config) }),
     mailer: createMailer(config, { logger }),
     queue,
     config,

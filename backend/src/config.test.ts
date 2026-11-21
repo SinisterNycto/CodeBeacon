@@ -66,3 +66,29 @@ test('loadConfig reads review engine overrides and rejects a mention without @',
   assert.equal(config.botMention, '@beacon-bot');
   assert.throws(() => loadConfig({ ...fullEnv, BOT_MENTION: 'beacon' }), /BOT_MENTION/);
 });
+
+test('loadConfig defaults to gemini and still reads GEMINI_MODEL', () => {
+  const config = loadConfig(fullEnv);
+  assert.equal(config.modelProvider, 'gemini');
+  assert.equal(config.reviewModel, 'gemini-3.8-flash');
+  assert.equal(config.reviewFallbackModel, 'gemini-2.5-flash');
+  const legacy = loadConfig({ ...fullEnv, GEMINI_MODEL: 'g-1', GEMINI_FALLBACK_MODEL: 'g-0' });
+  assert.equal(legacy.reviewModel, 'g-1');
+  assert.equal(legacy.reviewFallbackModel, 'g-0');
+  const explicit = loadConfig({ ...fullEnv, GEMINI_MODEL: 'g-1', REVIEW_MODEL: 'g-2' });
+  assert.equal(explicit.reviewModel, 'g-2');
+});
+
+test('loadConfig for openrouter needs its key and a model, not the gemini key', () => {
+  const { GEMINI_API_KEY: _unused, ...withoutGemini } = fullEnv;
+  assert.throws(() => loadConfig({ ...withoutGemini, MODEL_PROVIDER: 'openrouter' }), /OPENROUTER_API_KEY.*REVIEW_MODEL/s);
+  const config = loadConfig({ ...withoutGemini, MODEL_PROVIDER: 'openrouter', OPENROUTER_API_KEY: 'or', REVIEW_MODEL: 'vendor/m:free' });
+  assert.equal(config.modelProvider, 'openrouter');
+  assert.equal(config.openrouterApiKey, 'or');
+  assert.equal(config.reviewModel, 'vendor/m:free');
+  assert.equal(config.reviewFallbackModel, 'vendor/m:free');
+});
+
+test('loadConfig rejects an unknown model provider', () => {
+  assert.throws(() => loadConfig({ ...fullEnv, MODEL_PROVIDER: 'openai' }), /MODEL_PROVIDER/);
+});

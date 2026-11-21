@@ -26,6 +26,13 @@ test('sends the system prompt, json mime type and schema', async () => {
   assert.equal(calls[0].config?.systemInstruction, 'sys');
   assert.equal(calls[0].config?.responseMimeType, 'application/json');
   assert.equal(calls[0].config?.responseJsonSchema, schema);
+  assert.equal('temperature' in (calls[0].config ?? {}), false);
+});
+
+test('passes the temperature when one is given', async () => {
+  const { client, calls } = fakeClient(() => ({ text: '{}' }));
+  await createGeminiProvider({ apiKey: 'k' }, { client }).generate({ model: 'm', system: 's', prompt: 'p', temperature: 0 });
+  assert.equal(calls[0].config?.temperature, 0);
 });
 
 test('returns the text, the model and token usage', async () => {

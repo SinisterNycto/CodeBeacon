@@ -18,7 +18,7 @@ export function createGeminiProvider(
   const genai: GenAIClientLike = client ?? new GoogleGenAI({ apiKey });
 
   return {
-    async generate({ model, system, prompt, schema }) {
+    async generate({ model, system, prompt, schema, temperature }) {
       const response = await genai.models.generateContent({
         model,
         contents: prompt,
@@ -26,6 +26,7 @@ export function createGeminiProvider(
           systemInstruction: system,
           responseMimeType: 'application/json',
           ...(schema ? { responseJsonSchema: schema } : {}),
+          ...(temperature === undefined ? {} : { temperature }),
         },
       });
       const usage = response.usageMetadata;

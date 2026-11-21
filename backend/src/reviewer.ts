@@ -37,10 +37,13 @@ export const FILE_REVIEW_SCHEMA = {
           message: { type: 'string' },
         },
         required: ['line', 'severity', 'message'],
+        additionalProperties: false,
       },
     },
   },
   required: ['summary', 'issues'],
+  // OpenAI-style strict structured output (OpenRouter) needs closed objects.
+  additionalProperties: false,
 };
 
 function filePrompt(input: FileReviewInput): string {
@@ -87,11 +90,13 @@ function tryFallback(error: unknown): boolean {
  * createReviewer(config, { provider }) -> { reviewFile(input) }: one model call per changed file.
  */
 export function createReviewer(
-  { geminiModel, geminiFallbackModel }: Pick<Config, 'geminiModel' | 'geminiFallbackModel'>,
+  { reviewModel, reviewFallbackModel }: Pick<Config, 'reviewModel' | 'reviewFallbackModel'>,
   { logger, provider }: { logger: Logger; provider: ModelProvider },
 ): Reviewer {
   async function ask<T>(model: string, system: string, prompt: string, schema: object, parse: (text: string) => T): Promise<T> {
-    const once = async () => parse((await provider.generate({ model, system, prompt, schema })).text);
+    // Temperature 0: the same change should get the same review, and the eval
+    // needs repeatable answers to compare models and prompts.
+    const once = async () => parse((await provider.generate({ model, system, prompt, schema, temperature: 0 })).text);
     try {
       return await once();
     } catch (error) {
@@ -110,11 +115,11 @@ export function createReviewer(
    */
   async function generate<T>(system: string, prompt: string, schema: object, parse: (text: string) => T): Promise<T> {
     try {
-      return await ask(geminiModel, system, prompt, schema, parse);
+      return await ask(reviewModel, system, prompt, schema, parse);
     } catch (primaryError) {
-      if (geminiModel === geminiFallbackModel || !tryFallback(primaryError)) throw primaryError;
-      logger.warn({ err: primaryError, model: geminiModel, fallback: geminiFallbackModel }, 'primary model unavailable; using fallback');
-      return ask(geminiFallbackModel, system, prompt, schema, parse);
+      if (reviewModel === reviewFallbackModel || !tryFallback(primaryError)) throw primaryError;
+      logger.warn({ err: primaryError, model: reviewModel, fallback: reviewFallbackModel }, 'primary model unavailable; using fallback');
+      return ask(reviewFallbackModel, system, prompt, schema, parse);
     }
   }
 

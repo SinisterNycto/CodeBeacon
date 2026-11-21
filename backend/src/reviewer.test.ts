@@ -6,7 +6,7 @@ import { isRetryable, ReviewParseError } from './errors.js';
 import { silentLogger } from './testing/logger.js';
 import type { GenerateRequest, ModelProvider } from './model/provider.js';
 
-const config = { geminiModel: 'primary', geminiFallbackModel: 'fallback' };
+const config = { reviewModel: 'primary', reviewFallbackModel: 'fallback' };
 
 function fakeProvider(respond: (request: GenerateRequest) => string | Promise<string>) {
   const calls: GenerateRequest[] = [];
@@ -106,7 +106,7 @@ test('a 429 from the model propagates without a second call and is retryable', a
 
 test('a missing primary model is not retried on itself when it is also the fallback', async () => {
   const { provider, calls } = fakeProvider(() => { throw Object.assign(new Error('not found'), { status: 404 }); });
-  const reviewer = createReviewer({ geminiModel: 'same', geminiFallbackModel: 'same' }, { provider, logger: silentLogger });
+  const reviewer = createReviewer({ reviewModel: 'same', reviewFallbackModel: 'same' }, { provider, logger: silentLogger });
   await assert.rejects(reviewer.reviewFile(fileInput), /not found/);
   assert.equal(calls.length, 1);
 });
@@ -125,4 +125,15 @@ test('both models overloaded: the 503 propagates for the queue to retry', async 
   const { provider, calls } = fakeProvider(() => { throw Object.assign(new Error('high demand'), { status: 503 }); });
   await assert.rejects(createReviewer(config, { provider, logger: silentLogger }).reviewFile(fileInput), (error) => isRetryable(error));
   assert.deepEqual(calls.map((c) => c.model), ['primary', 'fallback']);
+});
+
+test('requests use temperature 0 so the same change gets the same review', async () => {
+  const { provider, calls } = fakeProvider(() => fileJson);
+  await createReviewer(config, { provider, logger: silentLogger }).reviewFile(fileInput);
+  assert.equal(calls[0].temperature, 0);
+});
+
+test('the file schema is strict enough for openai-style structured output', () => {
+  assert.equal((FILE_REVIEW_SCHEMA as any).additionalProperties, false);
+  assert.equal((FILE_REVIEW_SCHEMA as any).properties.issues.items.additionalProperties, false);
 });
