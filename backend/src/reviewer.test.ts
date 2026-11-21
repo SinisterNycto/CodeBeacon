@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createReviewer, SYSTEM_PROMPT, type GenAILike } from './reviewer.js';
+import { isRetryable, ReviewParseError } from './errors.js';
 import { silentLogger } from './testing/logger.js';
 
 type ModelOptions = Parameters<GenAILike['getGenerativeModel']>[0];
@@ -50,9 +52,21 @@ test('falls back to the second model when the first is unavailable', async () =>
   assert.equal(genAI.calls.at(-1)?.options.model, 'fallback');
 });
 
-test('unparseable output returns the failed-review placeholder', async () => {
+test('unparseable output in both modes throws ReviewParseError and is not retryable', async () => {
   const genAI = fakeGenAI(() => 'not json');
-  const review = await createReviewer(config, { genAI, logger: silentLogger }).reviewPRDiff('x');
-  assert.equal(review.verdict, 'COMMENT');
-  assert.match(review.summary, /AI Review failed/);
+  const reviewer = createReviewer(config, { genAI, logger: silentLogger });
+  await assert.rejects(reviewer.reviewPRDiff('x'), (error) => error instanceof ReviewParseError && !isRetryable(error));
+  assert.deepEqual(genAI.calls.map((c) => c.options.generationConfig?.responseMimeType ?? 'text'), ['application/json', 'text']);
+});
+
+test('a 429 from the model propagates without a second call and is retryable', async () => {
+  const genAI = fakeGenAI(() => { throw Object.assign(new Error('[429 Too Many Requests] quota'), { status: 429 }); });
+  const reviewer = createReviewer(config, { genAI, logger: silentLogger });
+  await assert.rejects(reviewer.reviewPRDiff('x'), (error) => isRetryable(error));
+  assert.equal(genAI.calls.length, 1);
+});
+
+test('the reviewer no longer has a failed-review placeholder', () => {
+  const source = readFileSync(new URL('./reviewer.ts', import.meta.url), 'utf8');
+  assert.ok(!source.includes('AI Review failed'));
 });
