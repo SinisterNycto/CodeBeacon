@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change modifies the handling of save, saveDev, and saveExact options during install, removing saveExact from the condition and simplifying version handling.\",\"issues\":[{\"line\":89,\"severity\":\"warning\",\"message\":\"The condition no longer checks that saveExact is set, so when only saveExact is true dependencies may not be added to package.json.\"},{\"line\":96,\"severity\":\"warning\",\"message\":\"Simplified saveExact handling drops source information for git or non‑registry dependencies, potentially causing incorrect dependency entries.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1569,
+    "outputTokens": 637
+  }
+}

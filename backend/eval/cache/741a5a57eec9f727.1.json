@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updated slug generation to avoid explicit string conversion.\",\"issues\":[{\"line\":50,\"message\":\"Removing .toString() may cause slugize to receive non-string values (e.g., numbers or objects), potentially leading to incorrect slug generation or runtime errors.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 3771,
+    "outputTokens": 2048
+  }
+}

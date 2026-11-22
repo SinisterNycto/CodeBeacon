@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates regex patterns in pip_unknown_command to match only lowercase letters and incorrectly escapes quotes, breaking command matching.\",\"issues\":[{\"line\":15,\"severity\":\"critical\",\"message\":\"Regex pattern uses escaped quotes in a raw string, matching a backslash followed by a quote instead of a literal quote; this will prevent matching the expected output and cause an IndexError.\"},{\"line\":17,\"severity\":\"critical\",\"message\":\"Regex pattern restricts matches to lowercase letters only, excluding valid pip commands that contain hyphens, digits, or uppercase letters, further breaking functionality.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 870,
+    "outputTokens": 608
+  }
+}

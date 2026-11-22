@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces deduplication of OPTIONS methods with a direct push, potentially introducing duplicate entries in the Allow header.\",\"issues\":[{\"line\":210,\"severity\":\"warning\",\"message\":\"Using options.push.apply without checking for duplicates can cause duplicate HTTP methods in the automatic OPTIONS response, violating the expected unique method list.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1618,
+    "outputTokens": 465
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removes cached class field definitions and now derives field order from Object.keys each time, which can break required field ordering for repeated class definitions\",\"issues\":[{\"line\":546,\"severity\":\"critical\",\"message\":\"Field order is taken from Object.keys(realObj) instead of the original class definition order, causing incorrect serialization when the same class is written multiple times\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2755,
+    "outputTokens": 914
+  }
+}

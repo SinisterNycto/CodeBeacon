@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes placeholder replacement to use a string instead of a global RegExp, causing only the first '%' in script commands to be replaced.\",\"issues\":[{\"line\":86,\"severity\":\"warning\",\"message\":\"Using a plain string '%' with mout.string.replace replaces only the first occurrence, breaking scripts that rely on multiple placeholders; the original RegExp with global flag should be retained.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1655,
+    "outputTokens": 557
+  }
+}

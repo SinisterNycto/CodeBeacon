@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the automatic addition of the version key field to schemas during model compilation.\",\"issues\":[{\"line\":1953,\"severity\":\"critical\",\"message\":\"Removing the code that adds the version key (e.g., __v) can cause missing version fields, breaking optimistic concurrency control and causing runtime errors when documents are saved or updated with versioning enabled.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1213,
+    "outputTokens": 833
+  }
+}

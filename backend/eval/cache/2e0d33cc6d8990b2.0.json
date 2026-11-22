@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates MetricsHandler to call generate_latest directly and incorrectly attempts to configure HTTP handler on the metrics string.\",\"issues\":[{\"line\":284,\"severity\":\"critical\",\"message\":\"Calling configure_http_handler on metrics, which is a string returned by generate_latest(), will raise AttributeError. The original code correctly called this method on the collector object.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 4447,
+    "outputTokens": 584
+  }
+}

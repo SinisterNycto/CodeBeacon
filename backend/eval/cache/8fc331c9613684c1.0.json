@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a WebSocket route without passing dependency_overrides_provider, breaking dependency injection for websockets.\",\"issues\":[{\"line\":501,\"severity\":\"critical\",\"message\":\"WebSocket routes no longer receive dependency_overrides_provider, breaking dependency overrides for websockets.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1192,
+    "outputTokens": 552
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removed PY2 variable from pycompat.py, potentially breaking imports that rely on it.\",\"issues\":[{\"line\":12,\"severity\":\"critical\",\"message\":\"The removal of PY2 may cause ImportError in modules that import PY2 from pycompat.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1041,
+    "outputTokens": 1235
+  }
+}

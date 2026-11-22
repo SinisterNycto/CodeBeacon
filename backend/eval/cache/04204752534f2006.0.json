@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change narrows the regexes used to extract the unknown pip command and its suggestion, which can cause a crash if the output doesn't match the stricter pattern.\",\"issues\":[{\"line\":15,\"severity\":\"critical\",\"message\":\"The new regex only matches lowercase letters; if the command name contains other characters the findall list will be empty and indexing [0] will raise IndexError, breaking the rule.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 870,
+    "outputTokens": 509
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"MetricsHandler now calls configure_http_handler on the metrics data instead of the collector, causing runtime errors\",\"issues\":[{\"line\":282,\"severity\":\"critical\",\"message\":\"generate_latest() returns metric data, not a collector; calling configure_http_handler on it will raise AttributeError and break the /metrics endpoint\"},{\"line\":284,\"severity\":\"critical\",\"message\":\"Missing proper call to metrics collector's configure_http_handler; response headers (e.g., Content-Type) will not be set, leading to malformed metric responses\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 4447,
+    "outputTokens": 478
+  }
+}

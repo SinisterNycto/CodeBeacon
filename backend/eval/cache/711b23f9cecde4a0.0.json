@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the axis argument from calls to internal validation methods, likely causing TypeError at runtime.\",\"issues\":[{\"line\":609,\"severity\":\"critical\",\"message\":\"obj._check_label_or_level_ambiguity now called without required axis parameter, which will raise a TypeError.\"},{\"line\":612,\"severity\":\"critical\",\"message\":\"obj._is_level_reference now called without required axis parameter, leading to a TypeError.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1249,
+    "outputTokens": 413
+  }
+}

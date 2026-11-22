@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removed two FIXME comment lines from the padded-blocks rule's fix function.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 2827,
+    "outputTokens": 477
+  }
+}

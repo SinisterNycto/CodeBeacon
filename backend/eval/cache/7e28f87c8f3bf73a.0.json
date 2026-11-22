@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the explicit UTF-8 encoding when creating a temporary file for dumping logs, potentially causing Unicode errors.\",\"issues\":[{\"line\":2328,\"message\":\"NamedTemporaryFile is opened without specifying encoding, which defaults to platform encoding; this can cause UnicodeEncodeError when writing non-ASCII characters. Specify encoding=\\\"utf-8\\\" to ensure consistent behavior.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1308,
+    "outputTokens": 589
+  }
+}

@@ -1,0 +1,1120 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "prompt": "default",
+  "complete": true,
+  "cases": [
+    {
+      "id": "bugsinpy-black-10",
+      "findings": [
+        {
+          "file": "blib2to3/pgen2/driver.py",
+          "line": 136,
+          "severity": "warning",
+          "message": "Tab handling uses a fixed width of 4 spaces, which may not match the actual tab size used by the tokenizer, leading to incorrect column calculations and parsing errors.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2897,
+        "outputTokens": 1031
+      },
+      "ms": 2822
+    },
+    {
+      "id": "bugsinpy-black-21",
+      "findings": [
+        {
+          "file": "black.py",
+          "line": 2328,
+          "severity": "critical",
+          "message": "Removing the explicit UTF-8 encoding can cause UnicodeEncodeError when dumping non-ASCII strings, leading to crashes or data loss on systems with non‑UTF‑8 default encodings.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1308,
+        "outputTokens": 397
+      },
+      "ms": 13535
+    },
+    {
+      "id": "bugsinpy-cookiecutter-1",
+      "findings": [
+        {
+          "file": "cookiecutter/generate.py",
+          "line": 85,
+          "severity": "warning",
+          "message": "Opening the JSON context file without specifying encoding defaults to platform encoding, which may cause UnicodeDecodeError for non‑UTF‑8 files and bypass the intended error handling.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 4537,
+        "outputTokens": 386
+      },
+      "ms": 14857
+    },
+    {
+      "id": "bugsinpy-cookiecutter-3",
+      "findings": [
+        {
+          "file": "cookiecutter/prompt.py",
+          "line": 91,
+          "severity": "warning",
+          "message": "Duplicating the list of choices in the prompt may confuse users, as the custom prompt already includes a \"Choose from ...\" line and click will now also display the choices.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2937,
+        "outputTokens": 480
+      },
+      "ms": 30173
+    },
+    {
+      "id": "bugsinpy-fastapi-16",
+      "findings": [
+        {
+          "file": "fastapi/encoders.py",
+          "line": 18,
+          "severity": "critical",
+          "message": "Direct attribute access obj.Config.json_encoders may raise AttributeError if the Config class does not define json_encoders, unlike the original use of getattr with a fallback.",
+          "hit": true
+        },
+        {
+          "file": "fastapi/encoders.py",
+          "line": 20,
+          "severity": "warning",
+          "message": "Calling jsonable_encoder without forwarding include, exclude, and by_alias arguments loses filtering and alias behavior for BaseModel objects.",
+          "hit": true
+        },
+        {
+          "file": "fastapi/encoders.py",
+          "line": 21,
+          "severity": "warning",
+          "message": "Calling jsonable_encoder without forwarding the custom_encoder argument discards user‑provided encoders when the model has no json_encoders defined.",
+          "hit": true
+        },
+        {
+          "file": "fastapi/encoders.py",
+          "line": 24,
+          "severity": "warning",
+          "message": "In the else branch, jsonable_encoder is called without include, exclude, and by_alias arguments, breaking expected encoding semantics for BaseModel objects.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1460,
+        "outputTokens": 814
+      },
+      "ms": 15775
+    },
+    {
+      "id": "bugsinpy-fastapi-2",
+      "findings": [
+        {
+          "file": "fastapi/routing.py",
+          "line": 501,
+          "severity": "warning",
+          "message": "APIWebSocketRoute is instantiated without passing dependency_overrides_provider, which may prevent dependency overrides from being applied to websocket endpoints and could cause functional regressions.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1192,
+        "outputTokens": 581
+      },
+      "ms": 14644
+    },
+    {
+      "id": "bugsinpy-httpie-2",
+      "findings": [
+        {
+          "file": "httpie/client.py",
+          "line": 44,
+          "severity": "warning",
+          "message": "Removing requests_session.max_redirects = args.max_redirects means args.max_redirects is no longer applied, which can allow excessive redirects and potential resource exhaustion or unexpected behavior.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 4529,
+        "outputTokens": 1203
+      },
+      "ms": 29574
+    },
+    {
+      "id": "bugsinpy-httpie-5",
+      "findings": [
+        {
+          "file": "httpie/cli.py",
+          "line": 43,
+          "severity": "critical",
+          "message": "The new regex '[^\\\\]' + sep cannot match a separator at position 0, so items like ':value' or ':' are no longer parsed, leading to unexpected ArgumentTypeError.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 3673,
+        "outputTokens": 973
+      },
+      "ms": 31035
+    },
+    {
+      "id": "bugsinpy-keras-3",
+      "findings": [
+        {
+          "file": "keras/models.py",
+          "line": 140,
+          "severity": "critical",
+          "message": "Calling layer.compute_mask for layers that don't support masking may return None, resulting in a mask list of length 1 (via to_list) that doesn't match the number of output tensors, leading to mismatched tensor_map entries and potential runtime failures.",
+          "hit": true
+        },
+        {
+          "file": "keras/models.py",
+          "line": 153,
+          "severity": "critical",
+          "message": "Same issue for multi-input case: compute_mask may return None, producing a mask list of length 1 that doesn't align with multiple output tensors, causing incorrect mask propagation.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 3548,
+        "outputTokens": 1102
+      },
+      "ms": 48566
+    },
+    {
+      "id": "bugsinpy-keras-45",
+      "findings": [
+        {
+          "file": "keras/layers/recurrent.py",
+          "line": 1806,
+          "severity": "critical",
+          "message": "Bias is added unconditionally, ignoring self.use_bias; if use_bias is False, bias tensors may be None causing runtime errors.",
+          "hit": true
+        },
+        {
+          "file": "keras/layers/recurrent.py",
+          "line": 1807,
+          "severity": "critical",
+          "message": "Direct addition of bias may break compatibility with backends that require K.bias_add for proper broadcasting (e.g., Theano).",
+          "hit": true
+        },
+        {
+          "file": "keras/layers/recurrent.py",
+          "line": 1808,
+          "severity": "critical",
+          "message": "Same unconditional bias addition issue for the cell state bias.",
+          "hit": true
+        },
+        {
+          "file": "keras/layers/recurrent.py",
+          "line": 1809,
+          "severity": "critical",
+          "message": "Same unconditional bias addition issue for the output gate bias.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1602,
+        "outputTokens": 475
+      },
+      "ms": 14061
+    },
+    {
+      "id": "bugsinpy-luigi-1",
+      "findings": [
+        {
+          "file": "luigi/server.py",
+          "line": 282,
+          "severity": "critical",
+          "message": "generate_latest() returns metric data, not a collector; calling configure_http_handler on it will raise AttributeError and break the /metrics endpoint",
+          "hit": true
+        },
+        {
+          "file": "luigi/server.py",
+          "line": 284,
+          "severity": "critical",
+          "message": "Missing proper call to metrics collector's configure_http_handler; response headers (e.g., Content-Type) will not be set, leading to malformed metric responses",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 4447,
+        "outputTokens": 478
+      },
+      "ms": 30021
+    },
+    {
+      "id": "bugsinpy-luigi-33",
+      "findings": [
+        {
+          "file": "luigi/task.py",
+          "line": 334,
+          "severity": "warning",
+          "message": "Switching the filter from \"not p.is_global\" to \"p.significant\" changes which parameters are treated as positional; this can cause global parameters to be incorrectly consumed as positional arguments or omit non‑global, non‑significant parameters, leading to UnexpectedParameterException or incorrect task invocation.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1333,
+        "outputTokens": 469
+      },
+      "ms": 14578
+    },
+    {
+      "id": "bugsinpy-matplotlib-29",
+      "findings": [
+        {
+          "file": "lib/matplotlib/axis.py",
+          "line": 1007,
+          "severity": "critical",
+          "message": "Using generic set_view_interval here bypasses subclass logic that updates shared axes via set_xlim/set_ylim, so axis inversion will not propagate to linked/shared axes as before",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 3189,
+        "outputTokens": 603
+      },
+      "ms": 30342
+    },
+    {
+      "id": "bugsinpy-matplotlib-3",
+      "findings": [
+        {
+          "file": "lib/matplotlib/markers.py",
+          "line": 235,
+          "severity": "critical",
+          "message": "Setting _filled to True unconditionally disregards fillstyle='none', causing markers that should be unfilled to be reported as filled and potentially breaking rendering and logic that depends on is_filled",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1124,
+        "outputTokens": 347
+      },
+      "ms": 14337
+    },
+    {
+      "id": "bugsinpy-pandas-1",
+      "findings": [
+        {
+          "file": "pandas/core/dtypes/common.py",
+          "line": 602,
+          "severity": "critical",
+          "message": "Removing is_categorical_dtype from is_excluded_checks makes categorical dtypes be classified as string dtypes, breaking type checks and potentially causing downstream errors.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1162,
+        "outputTokens": 356
+      },
+      "ms": 15414
+    },
+    {
+      "id": "bugsinpy-pandas-168",
+      "findings": [
+        {
+          "file": "pandas/core/groupby/grouper.py",
+          "line": 609,
+          "severity": "critical",
+          "message": "obj._check_label_or_level_ambiguity now called without required axis parameter, which will raise a TypeError.",
+          "hit": true
+        },
+        {
+          "file": "pandas/core/groupby/grouper.py",
+          "line": 612,
+          "severity": "critical",
+          "message": "obj._is_level_reference now called without required axis parameter, leading to a TypeError.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1249,
+        "outputTokens": 413
+      },
+      "ms": 14745
+    },
+    {
+      "id": "bugsinpy-pysnooper-1",
+      "findings": [
+        {
+          "file": "pysnooper/pycompat.py",
+          "line": 10,
+          "severity": "warning",
+          "message": "The variable PY2 is no longer defined; external modules or code that import pysnooper.pycompat and reference PY2 will raise a NameError.",
+          "hit": true
+        },
+        {
+          "file": "pysnooper/tracer.py",
+          "line": 87,
+          "severity": "critical",
+          "message": "Defaulting to ASCII for source files may corrupt non‑ASCII characters and hide encoding errors, leading to incorrect source lines being displayed.",
+          "hit": true
+        },
+        {
+          "file": "pysnooper/tracer.py",
+          "line": 133,
+          "severity": "critical",
+          "message": "Opening output files without specifying encoding relies on platform default, which can cause UnicodeEncodeError or data loss when writing non‑ASCII characters.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 5756,
+        "outputTokens": 1173
+      },
+      "ms": 30851
+    },
+    {
+      "id": "bugsinpy-pysnooper-3",
+      "findings": [
+        {
+          "file": "pysnooper/pysnooper.py",
+          "line": 26,
+          "severity": "critical",
+          "message": "Uses undefined variable 'output_path' causing a NameError; should use the provided 'output' argument.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1245,
+        "outputTokens": 409
+      },
+      "ms": 14500
+    },
+    {
+      "id": "bugsinpy-sanic-1",
+      "findings": [
+        {
+          "file": "sanic/app.py",
+          "line": 656,
+          "severity": "critical",
+          "message": "Using append instead of appendleft reverses the intended LIFO order for response middleware, potentially breaking middleware semantics and causing incorrect response handling",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1245,
+        "outputTokens": 293
+      },
+      "ms": 14350
+    },
+    {
+      "id": "bugsinpy-sanic-5",
+      "findings": [
+        {
+          "file": "sanic/log.py",
+          "line": 9,
+          "severity": "warning",
+          "message": "Logger name mismatch: config defines \"root\" while code uses logging.getLogger(\"sanic.root\"), leading to missing handlers and unexpected logging behavior.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1160,
+        "outputTokens": 355
+      },
+      "ms": 15110
+    },
+    {
+      "id": "bugsinpy-scrapy-1",
+      "findings": [
+        {
+          "file": "scrapy/spidermiddlewares/offsite.py",
+          "line": 62,
+          "severity": "critical",
+          "message": "URL entries are not excluded from the domains list; they are only warned about but still included in the regex, potentially allowing offsite requests that should be filtered.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1431,
+        "outputTokens": 1206
+      },
+      "ms": 16926
+    },
+    {
+      "id": "bugsinpy-scrapy-40",
+      "findings": [
+        {
+          "file": "scrapy/exporters.py",
+          "line": 276,
+          "severity": "critical",
+          "message": "Unconditional call to to_bytes on any value when binary=True will raise TypeError for non‑string types (e.g., int, float, dict) breaking serialization",
+          "hit": true
+        },
+        {
+          "file": "scrapy/exporters.py",
+          "line": 278,
+          "severity": "critical",
+          "message": "Unconditional call to to_unicode on any value when binary=False will raise TypeError for non‑string types, causing exporter failures",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 3651,
+        "outputTokens": 614
+      },
+      "ms": 28985
+    },
+    {
+      "id": "bugsinpy-spacy-1",
+      "findings": [
+        {
+          "file": "spacy/errors.py",
+          "line": 10,
+          "severity": "critical",
+          "message": "Overriding __getattribute__ without handling dunder attributes breaks Python's internal attribute access (e.g., __class__, __dict__), leading to AttributeError or recursion errors throughout the library.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1226,
+        "outputTokens": 458
+      },
+      "ms": 14435
+    },
+    {
+      "id": "bugsinpy-spacy-7",
+      "findings": [
+        {
+          "file": "spacy/util.py",
+          "line": 669,
+          "severity": "warning",
+          "message": "Using span.start instead of -span.start reverses the tie‑break order for equal‑length spans, potentially causing incorrect or nondeterministic filtering of overlapping spans.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1195,
+        "outputTokens": 654
+      },
+      "ms": 15349
+    },
+    {
+      "id": "bugsinpy-thefuck-1",
+      "findings": [
+        {
+          "file": "thefuck/rules/pip_unknown_command.py",
+          "line": 15,
+          "severity": "critical",
+          "message": "The new regex only matches lowercase letters; if the command name contains other characters the findall list will be empty and indexing [0] will raise IndexError, breaking the rule.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 870,
+        "outputTokens": 509
+      },
+      "ms": 15089
+    },
+    {
+      "id": "bugsinpy-thefuck-32",
+      "findings": [
+        {
+          "file": "thefuck/rules/ls_lah.py",
+          "line": 2,
+          "severity": "warning",
+          "message": "Using \"ls\" in command.script without anchoring to command start matches unrelated commands (e.g., \"false\", \"git ls-remote\"), leading to incorrect rule triggering.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 688,
+        "outputTokens": 782
+      },
+      "ms": 1
+    },
+    {
+      "id": "bugsinpy-tornado-1",
+      "findings": [
+        {
+          "file": "tornado/websocket.py",
+          "line": 561,
+          "severity": "critical",
+          "message": "Using an assert to validate self.stream is not None can be stripped in optimized runs, causing a silent AttributeError when set_nodelay is called on a None stream",
+          "hit": true
+        },
+        {
+          "file": "tornado/websocket.py",
+          "line": 562,
+          "severity": "warning",
+          "message": "self.stream may be None in some connection states, leading to a runtime AttributeError instead of a clear error message",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2722,
+        "outputTokens": 1082
+      },
+      "ms": 15922
+    },
+    {
+      "id": "bugsinpy-tornado-14",
+      "findings": [
+        {
+          "file": "tornado/ioloop.py",
+          "line": 252,
+          "severity": "critical",
+          "message": "Condition inverted: raises RuntimeError when IOLoop.current() is None, breaking make_current functionality and causing unintended crashes.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1305,
+        "outputTokens": 423
+      },
+      "ms": 13393
+    },
+    {
+      "id": "bugsinpy-tqdm-1",
+      "findings": [
+        {
+          "file": "tqdm/contrib/__init__.py",
+          "line": 41,
+          "severity": "critical",
+          "message": "start is now passed as a positional argument to tqdm_class, which treats it as the description parameter; enumerate no longer receives the intended start offset, causing incorrect enumeration indices.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1396,
+        "outputTokens": 611
+      },
+      "ms": 15389
+    },
+    {
+      "id": "bugsinpy-tqdm-9",
+      "findings": [
+        {
+          "file": "tqdm/_tqdm.py",
+          "line": 41,
+          "severity": "critical",
+          "message": "Using 1000.0 as the upper bound causes numbers like 999.96 to be rounded to 1000 and displayed without the appropriate SI unit, breaking size formatting.",
+          "hit": true
+        },
+        {
+          "file": "tqdm/_tqdm.py",
+          "line": 363,
+          "severity": "critical",
+          "message": "__len__ now unconditionally calls len(self.iterable); if iterable is None this raises TypeError, breaking cases where tqdm is used without an iterable and relied on total fallback.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 3699,
+        "outputTokens": 745
+      },
+      "ms": 15756
+    },
+    {
+      "id": "bugsinpy-youtube-dl-2",
+      "findings": [
+        {
+          "file": "youtube_dl/extractor/common.py",
+          "line": 2011,
+          "severity": "warning",
+          "message": "The generator expression accesses fo['format_id'] directly; if any format dict lacks this key a KeyError will be raised and not caught, causing the extractor to crash.",
+          "hit": true
+        },
+        {
+          "file": "youtube_dl/extractor/common.py",
+          "line": 2010,
+          "severity": "warning",
+          "message": "Using a linear search (next over formats) for each representation results in O(N^2) time complexity, which can significantly slow processing of manifests with many formats.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1681,
+        "outputTokens": 1169
+      },
+      "ms": 30569
+    },
+    {
+      "id": "bugsinpy-youtube-dl-43",
+      "findings": [],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 984,
+        "outputTokens": 443
+      },
+      "ms": 13416
+    },
+    {
+      "id": "bugsjs-bower-2",
+      "findings": [
+        {
+          "file": "lib/core/Project.js",
+          "line": 89,
+          "severity": "warning",
+          "message": "The condition no longer checks that saveExact is set, so when only saveExact is true dependencies may not be added to package.json.",
+          "hit": true
+        },
+        {
+          "file": "lib/core/Project.js",
+          "line": 96,
+          "severity": "warning",
+          "message": "Simplified saveExact handling drops source information for git or non‑registry dependencies, potentially causing incorrect dependency entries.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1569,
+        "outputTokens": 637
+      },
+      "ms": 15662
+    },
+    {
+      "id": "bugsjs-bower-3",
+      "findings": [
+        {
+          "file": "lib/core/scripts.js",
+          "line": 86,
+          "severity": "warning",
+          "message": "Using a plain string '%' with mout.string.replace replaces only the first occurrence, breaking scripts that rely on multiple placeholders; the original RegExp with global flag should be retained.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1655,
+        "outputTokens": 557
+      },
+      "ms": 14519
+    },
+    {
+      "id": "bugsjs-eslint-1",
+      "findings": [
+        {
+          "file": "lib/rules/no-obj-calls.js",
+          "line": 31,
+          "severity": "warning",
+          "message": "Removing \"Reflect\" from the check means calls like Reflect() will no longer be reported, causing a regression in the rule's intended behavior.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 905,
+        "outputTokens": 410
+      },
+      "ms": 15166
+    },
+    {
+      "id": "bugsjs-eslint-333",
+      "findings": [
+        {
+          "file": "lib/rules/padded-blocks.js",
+          "line": 191,
+          "severity": "critical",
+          "message": "replaceTextRange uses an incorrect end position (nextToken.start - nextToken.loc.start.column), which can make the start index larger than the end, leading to runtime errors in the fixer.",
+          "hit": true
+        },
+        {
+          "file": "lib/rules/padded-blocks.js",
+          "line": 205,
+          "severity": "critical",
+          "message": "replaceTextRange for bottom padding also uses an incorrect end position (closeBrace.start - closeBrace.loc.start.column), risking invalid ranges and fixer failures.",
+          "hit": false
+        },
+        {
+          "file": "lib/util/source-code-fixer.js",
+          "line": 111,
+          "severity": "warning",
+          "message": "Setting lastPos to end without handling cases where start > end can lead to duplicated text or incorrect fixes, reintroducing the bug referenced in issue #8116.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 4723,
+        "outputTokens": 1290
+      },
+      "ms": 30034
+    },
+    {
+      "id": "bugsjs-express-1",
+      "findings": [
+        {
+          "file": "lib/router/index.js",
+          "line": 210,
+          "severity": "warning",
+          "message": "Using options.push.apply without checking for duplicates can cause duplicate HTTP methods in the automatic OPTIONS response, violating the expected unique method list.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1618,
+        "outputTokens": 465
+      },
+      "ms": 14847
+    },
+    {
+      "id": "bugsjs-express-27",
+      "findings": [
+        {
+          "file": "lib/router/index.js",
+          "line": 316,
+          "severity": "warning",
+          "message": "The new condition only checks called[name] === paramVal, dropping the previous error‑caching logic; errors from earlier param callbacks are no longer remembered, potentially causing repeated execution of callbacks on subsequent requests and loss of error short‑circuiting.",
+          "hit": true
+        },
+        {
+          "file": "lib/router/index.js",
+          "line": 320,
+          "severity": "warning",
+          "message": "Assigning called[name] = paramVal overwrites any previous error information and makes the called map hold a primitive instead of an object, which may affect other parts of the router that expect an object with err/val fields.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1652,
+        "outputTokens": 1507
+      },
+      "ms": 18397
+    },
+    {
+      "id": "bugsjs-hessian.js-1",
+      "findings": [
+        {
+          "file": "lib/v2/encoder.js",
+          "line": 546,
+          "severity": "critical",
+          "message": "Field order is taken from Object.keys(realObj) instead of the original class definition order, causing incorrect serialization when the same class is written multiple times",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2755,
+        "outputTokens": 914
+      },
+      "ms": 27431
+    },
+    {
+      "id": "bugsjs-hessian.js-9",
+      "findings": [
+        {
+          "file": "lib/v1/decoder.js",
+          "line": 415,
+          "severity": "critical",
+          "message": "Calling toString() on a null or undefined key will raise a TypeError, causing the decoder to crash for such keys.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1163,
+        "outputTokens": 314
+      },
+      "ms": 14297
+    },
+    {
+      "id": "bugsjs-hexo-12",
+      "findings": [
+        {
+          "file": "lib/hexo/post.js",
+          "line": 50,
+          "severity": "warning",
+          "message": "Slug generation now passes raw values to slugize; if data.slug or data.title is not a string (e.g., number or null), slugize may throw or behave unexpectedly",
+          "hit": true
+        },
+        {
+          "file": "lib/hexo/post.js",
+          "line": 207,
+          "severity": "warning",
+          "message": "Slug generation in publish now passes raw data.slug to slugize; non‑string values can cause runtime errors",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 3771,
+        "outputTokens": 481
+      },
+      "ms": 30654
+    },
+    {
+      "id": "bugsjs-hexo-3",
+      "findings": [
+        {
+          "file": "lib/plugins/helper/is.js",
+          "line": 26,
+          "severity": "warning",
+          "message": "The new check only returns true for an empty string, dropping the original handling of 'index.html' which may cause home page detection to fail for that common path.",
+          "hit": true
+        },
+        {
+          "file": "lib/plugins/helper/is.js",
+          "line": 32,
+          "severity": "warning",
+          "message": "The updated regular expression no longer allows an optional 'index.html' suffix, so pagination URLs ending with 'index.html' will not be recognized as home pages.",
+          "hit": true
+        },
+        {
+          "file": "lib/plugins/helper/is.js",
+          "line": 35,
+          "severity": "warning",
+          "message": "Using this.path directly without a falsy check could lead to unexpected behavior if this.path is undefined, as RegExp.test will receive undefined instead of a string.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1720,
+        "outputTokens": 839
+      },
+      "ms": 15279
+    },
+    {
+      "id": "bugsjs-karma-1",
+      "findings": [
+        {
+          "file": "lib/reporter.js",
+          "line": 24,
+          "severity": "critical",
+          "message": "The new URL_REGEXP no longer matches relative paths (e.g., \"/base/...\"), causing the error formatter to miss and not replace such URLs, breaking error reporting in typical Karma usage.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1949,
+        "outputTokens": 544
+      },
+      "ms": 29090
+    },
+    {
+      "id": "bugsjs-karma-22",
+      "findings": [
+        {
+          "file": "lib/reporter.js",
+          "line": 30,
+          "severity": "warning",
+          "message": "The character class [A-z] includes non‑alphabetic characters (e.g., [, \\\\, ], ^, _, `) which can cause the path part of the URL to match unintended characters and break path parsing.",
+          "hit": true
+        },
+        {
+          "file": "lib/reporter.js",
+          "line": 28,
+          "severity": "critical",
+          "message": "By removing the hostname/port restriction, the new RegExp will accept arbitrary external URLs, potentially allowing untrusted input to be processed and leading to information leakage or misuse of source‑map lookup.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2590,
+        "outputTokens": 970
+      },
+      "ms": 16289
+    },
+    {
+      "id": "bugsjs-mongoose-1",
+      "findings": [
+        {
+          "file": "lib/model.js",
+          "line": 1953,
+          "severity": "critical",
+          "message": "Removing the code that adds the version key (e.g., __v) can cause missing version fields, breaking optimistic concurrency control and causing runtime errors when documents are saved or updated with versioning enabled.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2371,
+        "outputTokens": 1545
+      },
+      "ms": 30594
+    },
+    {
+      "id": "bugsjs-mongoose-29",
+      "findings": [
+        {
+          "file": "lib/schema/documentarray.js",
+          "line": 95,
+          "severity": "critical",
+          "message": "Calling fn() without propagating any earlier error when encountering a sparse array entry may hide validation errors",
+          "hit": true
+        },
+        {
+          "file": "lib/schema/documentarray.js",
+          "line": 102,
+          "severity": "critical",
+          "message": "Returning early on first validation error can lead to the callback fn being invoked again later when other async validations complete, resulting in multiple callback calls",
+          "hit": true
+        },
+        {
+          "file": "lib/schema/documentarray.js",
+          "line": 104,
+          "severity": "warning",
+          "message": "After early return on error, subsequent validations still decrement count and may call fn() without error, causing duplicate callback invocation",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2910,
+        "outputTokens": 1285
+      },
+      "ms": 30121
+    },
+    {
+      "id": "bugsjs-node-redis-3",
+      "findings": [
+        {
+          "file": "index.js",
+          "line": 39,
+          "severity": "critical",
+          "message": "Removing the \"|| {}\" means JSON.parse(JSON.stringify(undefined)) will be executed when options is undefined, resulting in a runtime exception and breaking client initialization.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1224,
+        "outputTokens": 358
+      },
+      "ms": 12654
+    },
+    {
+      "id": "bugsjs-node-redis-7",
+      "findings": [
+        {
+          "file": "index.js",
+          "line": 210,
+          "severity": "warning",
+          "message": "Wrapping the original authentication error in a new Error discards the original error's stack trace and custom properties, reducing diagnostic information for callers.",
+          "hit": true
+        },
+        {
+          "file": "index.js",
+          "line": 215,
+          "severity": "warning",
+          "message": "Emitting an error for any auth response that is not exactly \"OK\" may treat legitimate non‑OK replies (e.g., localized messages) as failures, causing unnecessary error events.",
+          "hit": true
+        },
+        {
+          "file": "index.js",
+          "line": 222,
+          "severity": "warning",
+          "message": "Passing the possibly undefined 'err' to the auth callback instead of explicitly null could lead some callbacks to misinterpret the presence of an error.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2274,
+        "outputTokens": 1901
+      },
+      "ms": 18468
+    },
+    {
+      "id": "bugsjs-shields-1",
+      "findings": [
+        {
+          "file": "lib/request-handler.js",
+          "line": 100,
+          "severity": "critical",
+          "message": "Using a literal \"match[0]\" in the template literal prevents proper cache segregation per route, causing cache collisions, incorrect badge data, and potential memory bloat.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2974,
+        "outputTokens": 608
+      },
+      "ms": 46412
+    },
+    {
+      "id": "bugsjs-shields-4",
+      "findings": [
+        {
+          "file": "lib/make-badge.js",
+          "line": 98,
+          "severity": "critical",
+          "message": "Calling .toUpperCase() on data.text[0] without ensuring it is a string can throw if the value is null, undefined, or not a string; previous code coerced to string safely.",
+          "hit": true
+        },
+        {
+          "file": "lib/make-badge.js",
+          "line": 99,
+          "severity": "critical",
+          "message": "Calling .toUpperCase() on data.text[1] without ensuring it is a string can throw if the value is null, undefined, or not a string; previous code coerced to string safely.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2361,
+        "outputTokens": 467
+      },
+      "ms": 14369
+    }
+  ],
+  "summary": {
+    "cases": 50,
+    "errors": 0,
+    "failedFiles": 0,
+    "all": {
+      "caught": 49,
+      "recall": 0.98,
+      "findings": 77,
+      "hits": 76,
+      "precision": 0.987012987012987,
+      "falsePositivesPerCase": 0.02
+    },
+    "strict": {
+      "caught": 49,
+      "recall": 0.98,
+      "findings": 77,
+      "hits": 76,
+      "precision": 0.987012987012987,
+      "falsePositivesPerCase": 0.02
+    },
+    "usage": {
+      "inputTokens": 110625,
+      "outputTokens": 36126
+    }
+  }
+}

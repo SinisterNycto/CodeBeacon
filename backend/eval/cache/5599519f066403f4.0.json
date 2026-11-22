@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the explicit UTF-8 encoding from the temporary file used in dump_to_file, relying on the platform default encoding.\",\"issues\":[{\"line\":2328,\"severity\":\"critical\",\"message\":\"Removing the explicit UTF-8 encoding can cause UnicodeEncodeError when dumping non-ASCII strings, leading to crashes or data loss on systems with non‑UTF‑8 default encodings.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1308,
+    "outputTokens": 397
+  }
+}

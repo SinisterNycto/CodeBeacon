@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change modifies isHomeHelper to only treat an empty path as home, alters the home pagination regex, and removes the previous handling of undefined or 'index.html' paths.\",\"issues\":[{\"line\":26,\"severity\":\"warning\",\"message\":\"The new check only returns true for an empty string, dropping the original handling of 'index.html' which may cause home page detection to fail for that common path.\"},{\"line\":32,\"severity\":\"warning\",\"message\":\"The updated regular expression no longer allows an optional 'index.html' suffix, so pagination URLs ending with 'index.html' will not be recognized as home pages.\"},{\"line\":35,\"severity\":\"warning\",\"message\":\"Using this.path directly without a falsy check could lead to unexpected behavior if this.path is undefined, as RegExp.test will receive undefined instead of a string.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1720,
+    "outputTokens": 839
+  }
+}

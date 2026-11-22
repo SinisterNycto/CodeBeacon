@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces custom method-append logic with direct array push, potentially allowing duplicate methods in the OPTIONS response.\",\"issues\":[{\"line\":210,\"message\":\"Using push.apply to add methods may introduce duplicate entries in the options array, leading to duplicate methods in the Allow header and violating HTTP spec.\",\"severity\":\"warning\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1618,
+    "outputTokens": 1947
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change replaces the variable 'output' with 'output_path' when opening the output file in get_write_function.\",\"issues\":[{\"line\":26,\"severity\":\"critical\",\"message\":\"Uses undefined variable 'output_path' causing a NameError; should use the provided 'output' argument.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1245,
+    "outputTokens": 409
+  }
+}

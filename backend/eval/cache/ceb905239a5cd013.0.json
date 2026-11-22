@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removes .toString() calls when generating slugs in post creation and publishing\",\"issues\":[{\"line\":50,\"severity\":\"warning\",\"message\":\"Slug generation now passes raw values to slugize; if data.slug or data.title is not a string (e.g., number or null), slugize may throw or behave unexpectedly\"},{\"line\":207,\"severity\":\"warning\",\"message\":\"Slug generation in publish now passes raw data.slug to slugize; non‑string values can cause runtime errors\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3771,
+    "outputTokens": 481
+  }
+}

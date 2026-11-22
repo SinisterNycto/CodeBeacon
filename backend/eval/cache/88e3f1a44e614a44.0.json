@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Simplifies KeyValueType parsing but breaks handling of separators at the start of the string, causing empty‑key items to be rejected.\",\"issues\":[{\"line\":43,\"severity\":\"critical\",\"message\":\"The new regex '[^\\\\\\\\]' + sep cannot match a separator at position 0, so items like ':value' or ':' are no longer parsed, leading to unexpected ArgumentTypeError.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3673,
+    "outputTokens": 973
+  }
+}

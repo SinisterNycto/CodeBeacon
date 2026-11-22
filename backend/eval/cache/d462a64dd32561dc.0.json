@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"PythonItemExporter._serialize_value now encodes all values to bytes or unicode, removing the guard that left non-string types unchanged, causing TypeError for numeric and other non-string values.\",\"issues\":[{\"line\":276,\"message\":\"serialize_value now attempts to encode all values to bytes or unicode, causing TypeError for non-string types such as int, float, bool, None, etc.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 3651,
+    "outputTokens": 1614
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Simplifies ls command detection but introduces false positives by matching any occurrence of 'ls' in the script.\",\"issues\":[{\"line\":2,\"severity\":\"critical\",\"message\":\"match() uses 'ls' in command.script, causing false positives for commands containing 'ls' as a substring (e.g., 'echo ls', 'foo ls', 'lsfoo'). This can lead to incorrect command suggestions.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 688,
+    "outputTokens": 1050
+  }
+}

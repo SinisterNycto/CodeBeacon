@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change updates whitespace handling in _partially_consume_prefix to treat tabs as width 4 instead of 1, potentially breaking token column alignment.\",\"issues\":[{\"line\":136,\"severity\":\"critical\",\"message\":\"Tabs are counted as width 4 in _partially_consume_prefix, but token column numbers count tabs as 1, causing misalignment and incorrect prefix consumption.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 2897,
+    "outputTokens": 1537
+  }
+}
