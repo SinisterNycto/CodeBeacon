@@ -15,6 +15,8 @@ export interface EngineInput {
   earlier: KnownFinding[];
   reviewer: Pick<Reviewer, 'reviewFile'>;
   concurrency: number;
+  /** Cap on the file context per call; small-TPM providers need a smaller one. Default 60 000. */
+  contextMaxChars?: number;
 }
 
 export interface EngineResult {
@@ -58,7 +60,7 @@ type FileOutcome =
  * file, not the whole review.
  */
 export async function reviewFiles(input: EngineInput): Promise<EngineResult> {
-  const { files, contentFor, prTitle, repoConfig, earlier, reviewer, concurrency } = input;
+  const { files, contentFor, prTitle, repoConfig, earlier, reviewer, concurrency, contextMaxChars } = input;
 
   const outcomes = await mapLimit(files, concurrency, async (file): Promise<FileOutcome> => {
     const patch = file.patch ?? '';
@@ -70,7 +72,7 @@ export async function reviewFiles(input: EngineInput): Promise<EngineResult> {
         filename: file.filename,
         status: file.status ?? 'modified',
         numberedPatch: numberPatch(patch),
-        context: content === null ? null : contextExcerpt(content, hunkRanges(patch)),
+        context: content === null ? null : contextExcerpt(content, hunkRanges(patch), contextMaxChars ? { maxChars: contextMaxChars } : {}),
         prTitle,
         rules: repoConfig.rules,
         earlier: earlier.filter((f) => f.file === file.filename).map(({ line, message }) => ({ line, message })),

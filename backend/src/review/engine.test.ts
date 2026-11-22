@@ -115,3 +115,11 @@ test('a rate limit propagates so the whole run is retried', async () => {
   const { reviewer } = fakeReviewer(() => Object.assign(new Error('quota'), { status: 429 }));
   await assert.rejects(reviewFiles({ ...base, files: [file('a.ts')], reviewer }), /quota/);
 });
+
+test('contextMaxChars caps the file context sent to the model', async () => {
+  const content = Array.from({ length: 300 }, (_, i) => `line ${i + 1} ${'x'.repeat(100)}`).join('\n');
+  const { reviewer, inputs } = fakeReviewer(() => ({ summary: 's', issues: [] }));
+  await reviewFiles({ ...base, files: [file('a.ts')], reviewer, contentFor: async () => content, contextMaxChars: 4_000 });
+  assert.ok((inputs[0].context ?? '').length <= 4_100);
+  assert.ok(inputs[0].context?.includes('line 1 '));
+});

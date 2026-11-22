@@ -74,6 +74,15 @@ function prompt(env: Env): PromptId {
   return raw;
 }
 
+/**
+ * Characters of file context per model call. Groq's free tier allows 8K
+ * tokens a minute and rejects a bigger single request outright (413), so its
+ * cap keeps one call near 4K context tokens; Gemini takes far more.
+ */
+export function contextMaxCharsFor(provider: ModelProviderName): number {
+  return provider === 'groq' ? 16_000 : 60_000;
+}
+
 function list(env: Env, name: string): string[] {
   return value(env, name)
     .split(',')
@@ -103,6 +112,7 @@ export function loadConfig(env: Env = process.env) {
     groqApiKey: value(env, 'GROQ_API_KEY'),
     ...models(env, provider),
     reviewPrompt: prompt(env),
+    reviewContextChars: positiveInt(env, 'REVIEW_CONTEXT_CHARS', contextMaxCharsFor(provider)),
     clerkSecretKey: value(env, 'CLERK_SECRET_KEY'),
     clerkAuthorizedParties: list(env, 'FRONTEND_ORIGIN'),
     resendApiKey: value(env, 'RESEND_API_KEY') || null,

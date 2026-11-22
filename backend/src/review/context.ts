@@ -83,11 +83,12 @@ export function contextExcerpt(
   const width = String(lines.length).length;
   const fmt = (n: number) => `${String(n).padStart(width)} | ${lines[n - 1]}`;
 
-  let windows: Array<[number, number]>;
-  if (lines.length < wholeFileUnder) {
+  let windows: Array<[number, number]> = [];
+  // A short file goes whole, unless that would blow the size cap: then the
+  // windows below, so truncation never cuts off the change itself.
+  if (lines.length < wholeFileUnder && content.length + lines.length * (width + 3) <= maxChars) {
     windows = [[1, lines.length]];
   } else {
-    windows = [];
     const sorted = [...ranges].sort((a, b) => a[0] - b[0]);
     for (const [start, end] of sorted) {
       const from = Math.max(1, start - radius);

@@ -63,3 +63,11 @@ test('context is capped in size', () => {
   assert.ok(text.length < 10_200);
   assert.match(text, /context truncated/);
 });
+
+test('a short file that is too big to send whole falls back to windows around the change', () => {
+  const content = Array.from({ length: 300 }, (_, i) => `line ${i + 1} ${'x'.repeat(100)}`).join('\n');
+  const text = contextExcerpt(content, [[280, 280]], { radius: 5, maxChars: 10_000 });
+  assert.ok(text.includes('line 280 '));
+  assert.ok(!text.includes('line 1 '));
+  assert.doesNotMatch(text, /context truncated/);
+});

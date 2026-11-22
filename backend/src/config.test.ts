@@ -100,3 +100,10 @@ test('loadConfig reads REVIEW_PROMPT and rejects an unknown one', () => {
   assert.equal(loadConfig({ ...fullEnv, REVIEW_PROMPT: 'focused' }).reviewPrompt, 'focused');
   assert.throws(() => loadConfig({ ...fullEnv, REVIEW_PROMPT: 'clever' }), /REVIEW_PROMPT/);
 });
+
+test('the context cap per call is small on groq, large on gemini, and can be set', () => {
+  const withoutGemini = { ...fullEnv, GEMINI_API_KEY: '' };
+  assert.equal(loadConfig(fullEnv).reviewContextChars, 60_000);
+  assert.equal(loadConfig({ ...withoutGemini, MODEL_PROVIDER: 'groq', GROQ_API_KEY: 'gsk' }).reviewContextChars, 16_000);
+  assert.equal(loadConfig({ ...fullEnv, REVIEW_CONTEXT_CHARS: '9000' }).reviewContextChars, 9000);
+});

@@ -25,7 +25,8 @@ export interface WorkerDeps {
   reviewer: Pick<Reviewer, 'reviewFile'>;
   mailer: Mailer;
   queue: Pick<ReviewQueue, 'wakeAfter'>;
-  config: Pick<Config, 'queueRetryLimit' | 'queueRetryDelaySeconds' | 'maxFilesPerReview' | 'reviewFileConcurrency'>;
+  config: Pick<Config, 'queueRetryLimit' | 'queueRetryDelaySeconds' | 'maxFilesPerReview' | 'reviewFileConcurrency'> &
+    Partial<Pick<Config, 'reviewContextChars'>>;
   logger: Logger;
 }
 
@@ -186,6 +187,7 @@ export function createReviewWorker({ store, github, reviewer, mailer, queue, con
         earlier: await store.earlierFindings(run.repoName, run.prNumber),
         reviewer,
         concurrency: config.reviewFileConcurrency,
+        contextMaxChars: config.reviewContextChars,
       });
 
       const published = await publishReview({ github, store, logger: log }, {
