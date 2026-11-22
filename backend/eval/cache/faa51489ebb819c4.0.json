@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change removes the explicit UTF-8 encoding when opening the context file for reading.\", \"issues\": [{\"line\": 85, \"severity\": \"critical\", \"message\": \"Removing the explicit 'encoding=\\\"utf-8\\\"' can lead to 'UnicodeDecodeError' on systems where the default encoding is not UTF-8, causing the application to fail when parsing JSON context files containing non-ASCII characters. JSON files are typically UTF-8, and other file operations in this module correctly specify UTF-8.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 5735,
+    "outputTokens": 110
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change refactors the handling of BaseModel instances within the jsonable_encoder function to simplify the logic for applying custom encoders.\",\n  \"issues\": [\n    {\n      \"line\": 18,\n      \"severity\": \"critical\",\n      \"message\": \"The new logic changes the behavior when `obj.Config.json_encoders` is `None` or an empty dictionary. If `obj.Config.json_encoders` is `None`, the `getattr` call will assign `None` to `encoder`, which is then passed as `custom_encoder` to the recursive call. This will lead to a `TypeError` later in the `jsonable_encoder` function when `custom_encoder` is expected to be a dictionary (e.g., on line 58: `if custom_encoder and type(obj) in custom_encoder:`). The original code correctly handled `None` and empty dictionaries by falling back to the `custom_encoder` provided to the function.\"\n    }\n  ]\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1467,
+    "outputTokens": 223
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change refactors the `KeyValueType` class to correctly identify and ignore escaped separators in input strings.\",\n  \"issues\": []\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 4671,
+    "outputTokens": 36
+  }
+}

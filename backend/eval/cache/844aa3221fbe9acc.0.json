@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change updates the `_partially_consume_prefix` method to correctly calculate column positions for tab characters by treating them as a single character length, which aligns with how indentation levels are stored and compared.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 3412,
+    "outputTokens": 51
+  }
+}

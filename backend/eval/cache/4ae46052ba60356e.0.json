@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change modifies the model cloning logic to conditionally compute output masks only for layers that explicitly support masking, otherwise assigning `None` masks.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 4440,
+    "outputTokens": 36
+  }
+}

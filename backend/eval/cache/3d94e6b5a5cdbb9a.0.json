@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change updates the `add_api_websocket_route` method to pass the `dependency_overrides_provider` from the `APIRouter` instance to the `APIWebSocketRoute` constructor.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1312,
+    "outputTokens": 51
+  }
+}

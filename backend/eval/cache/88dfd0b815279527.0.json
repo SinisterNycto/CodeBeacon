@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change explicitly sets the encoding to UTF-8 when writing to temporary log files.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1348,
+    "outputTokens": 26
+  }
+}

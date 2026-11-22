@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change modifies the mask computation logic in `_clone_functional_model` by removing the `supports_masking` check and unconditionally calling `layer.compute_mask`.\",\n  \"issues\": [\n    {\n      \"line\": 140,\n      \"severity\": \"critical\",\n      \"message\": \"This change introduces a bug where, for layers that do not support masking and produce multiple outputs, the `output_masks` list will be `[None]` instead of a list of `None`s matching the number of outputs. This causes `zip` to truncate the mask list, leading to incorrect mask propagation for subsequent outputs.\"\n    },\n    {\n      \"line\": 153,\n      \"severity\": \"critical\",\n      \"message\": \"Similar to line 140, this change introduces a bug where, for layers that do not support masking and produce multiple outputs, the `output_masks` list will be `[None]` instead of a list of `None`s matching the number of outputs. This causes `zip` to truncate the mask list, leading to incorrect mask propagation for subsequent outputs.\"\n    }\n  ]\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 4336,
+    "outputTokens": 257
+  }
+}
