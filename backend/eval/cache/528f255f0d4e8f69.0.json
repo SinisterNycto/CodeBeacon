@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates url_basename regex to allow '/' characters in the captured segment, which can cause incorrect basename extraction.\",\"issues\":[{\"line\":1090,\"severity\":\"warning\",\"message\":\"The modified regex now permits '/' inside the path segment, breaking the intended extraction of the final URL component and potentially returning incorrect results.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 983,
+    "outputTokens": 305
+  }
+}

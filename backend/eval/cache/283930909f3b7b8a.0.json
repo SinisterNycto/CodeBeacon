@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Simplifies BaseModel handling by always using Config.json_encoders if present, potentially ignoring the caller‑provided custom_encoder when the model defines an empty json_encoders dict.\",\"issues\":[{\"line\":18,\"severity\":\"warning\",\"message\":\"If a BaseModel defines an empty json_encoders attribute, the passed custom_encoder is discarded, changing previous behavior where custom_encoder was used as fallback.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1408,
+    "outputTokens": 542
+  }
+}

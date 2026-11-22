@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a PY2 flag indicating Python 2 runtime.\",\"issues\":[{\"line\":11,\"severity\":\"critical\",\"message\":\"Unexpected indent on added line causes a SyntaxError at import time.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1052,
+    "outputTokens": 543
+  }
+}

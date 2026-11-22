@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change widens the regex patterns to capture any quoted command name in pip error messages\",\"issues\":[{\"line\":15,\"severity\":\"warning\",\"message\":\"re.findall(...)[0] assumes a match exists; if the output format changes or the pattern fails, this will raise IndexError and crash the rule\"},{\"line\":17,\"severity\":\"warning\",\"message\":\"re.findall(...)[0] also assumes a match for the suggested command; a missing match will cause IndexError\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 866,
+    "outputTokens": 799
+  }
+}

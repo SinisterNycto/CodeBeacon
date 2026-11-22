@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a fallback to default options to an empty object before deep‑copying them with JSON serialization.\",\"issues\":[{\"line\":39,\"severity\":\"warning\",\"message\":\"Copying options via JSON.parse(JSON.stringify(...)) is inefficient and strips functions, undefined values, symbols, and prototype information, potentially breaking callers that rely on such option properties.\"},{\"line\":39,\"severity\":\"warning\",\"message\":\"The JSON‑based deep copy will throw if the provided options object contains circular references, causing the client constructor to crash.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1226,
+    "outputTokens": 608
+  }
+}

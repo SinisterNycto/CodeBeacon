@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a FIXME comment and changes the fix range calculation for removing padding, but the new range computation is incorrect and can produce invalid fix ranges.\",\"issues\":[{\"line\":194,\"severity\":\"critical\",\"message\":\"The fix replaces text using a range where the end offset is calculated as nextToken.start - nextToken.loc.start.column, which is not a valid character offset and can make the start greater than the end, causing runtime errors or incorrect fixes.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2871,
+    "outputTokens": 495
+  }
+}

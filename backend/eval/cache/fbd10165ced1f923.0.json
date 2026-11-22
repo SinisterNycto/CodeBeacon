@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The update changes source decoding to ascii, removes explicit UTF-8 handling when writing files, and drops the Python‑2 specific io.open import.\",\"issues\":[{\"line\":16,\"severity\":\"warning\",\"message\":\"Removing the conditional io.open import breaks Python 2 compatibility; built‑in open may not handle encoding correctly on Python 2.\"},{\"line\":87,\"severity\":\"warning\",\"message\":\"Defaulting to 'ascii' for decoding source bytes can corrupt non‑ASCII source files and cause data loss; previously 'utf-8' was used.\"},{\"line\":133,\"severity\":\"warning\",\"message\":\"Opening files without specifying encoding may raise UnicodeEncodeError on systems with non‑UTF‑8 locales and can lead to incorrect output encoding.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2290,
+    "outputTokens": 1156
+  }
+}

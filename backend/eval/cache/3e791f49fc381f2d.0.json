@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Treats spaces and tabs the same in _partially_consume_prefix, counting each as a single column.\",\"issues\":[{\"line\":134,\"severity\":\"critical\",\"message\":\"Tabs are no longer counted as multiple columns (previously 4); this underestimates column positions, breaking indentation handling and potentially causing parsing errors.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2876,
+    "outputTokens": 595
+  }
+}

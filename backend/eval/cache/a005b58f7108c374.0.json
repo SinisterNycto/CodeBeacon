@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The get_host_regex method now skips None values and warns on URL entries, but if no valid domains remain it builds a regex that matches any host, unintentionally disabling offsite filtering.\",\"issues\":[{\"line\":57,\"severity\":\"critical\",\"message\":\"If allowed_domains contains only URLs or None, domains list stays empty, producing a regex r'^(.*\\\\.)?()$' that matches any hostname, effectively turning off offsite protection.\"},{\"line\":65,\"severity\":\"critical\",\"message\":\"When domains list is empty, the constructed regex matches all hosts, which is likely unintended and can lead to security issues by allowing offsite requests.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1451,
+    "outputTokens": 1250
+  }
+}

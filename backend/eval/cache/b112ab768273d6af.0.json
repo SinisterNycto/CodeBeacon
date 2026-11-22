@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds per‑class field tracking but fails to clear it on reset, overwrites stored fields with undefined, and allows unvalidated class names to be used as object keys, leading to prototype‑pollution and possible runtime errors.\",\"issues\":[{\"line\":44,\"severity\":\"warning\",\"message\":\"reset() does not clear this._classRefFields, so stale field mappings persist across encoder reuse.\"},{\"line\":558,\"severity\":\"warning\",\"message\":\"Calling _writeObjectBegin(className) without fields overwrites previously stored field list with undefined, causing later lookup to fail.\"},{\"line\":517,\"severity\":\"critical\",\"message\":\"Class name is used directly as a key in this._classRefFields without validation, enabling prototype pollution if an attacker supplies a malicious class name like \\\"__proto__\\\".\"},{\"line\":562,\"severity\":\"warning\",\"message\":\"Assumes keys is an array; if this._classRefFields[className] is undefined (e.g., due to previous bug), accessing keys.length throws a TypeError.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2795,
+    "outputTokens": 1035
+  }
+}

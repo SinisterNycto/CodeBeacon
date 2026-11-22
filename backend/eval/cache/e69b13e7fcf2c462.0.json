@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds abstract NotImplementedError for Axis.set_inverted and implements subclass set_inverted using sorted and set_xlim/set_ylim, but passes limits as a list causing incorrect argument handling.\",\"issues\":[{\"line\":2161,\"severity\":\"critical\",\"message\":\"self.axes.set_xlim receives a list from sorted() as a single positional argument; should unpack to two arguments (left, right)\"} ,{\"line\":2468,\"severity\":\"critical\",\"message\":\"self.axes.set_ylim receives a list from sorted() as a single positional argument; should unpack to two arguments (bottom, top)\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3317,
+    "outputTokens": 947
+  }
+}

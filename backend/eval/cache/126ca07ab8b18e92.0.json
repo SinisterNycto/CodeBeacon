@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removed explicit UTF-8 encoding when opening the context JSON file, causing platform-dependent decoding.\",\"issues\":[{\"line\":85,\"severity\":\"warning\",\"message\":\"Opening the JSON file without specifying encoding relies on the system default, which may not be UTF-8 and can raise UnicodeDecodeError or corrupt data on non‑UTF‑8 locales.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1242,
+    "outputTokens": 339
+  }
+}

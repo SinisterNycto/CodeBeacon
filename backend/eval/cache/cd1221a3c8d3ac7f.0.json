@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates WebSocketHandler to use ws_connection for set_nodelay, adds abstract set_nodelay to WebSocketProtocol, and implements it in WebSocketProtocol13.\",\"issues\":[{\"line\":561,\"severity\":\"warning\",\"message\":\"The new assert checks self.ws_connection instead of self.stream; if set_nodelay is called before ws_connection is assigned, this will raise an AssertionError even though the underlying stream may be available.\"},{\"line\":717,\"severity\":\"critical\",\"message\":\"Added abstract method set_nodelay to WebSocketProtocol but not all concrete protocol subclasses (e.g., WebSocketProtocol08) implement it, making those classes abstract and causing instantiation failures.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2812,
+    "outputTokens": 772
+  }
+}

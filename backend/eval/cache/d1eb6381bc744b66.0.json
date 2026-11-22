@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds is_categorical_dtype to the exclusion list for string dtype detection in is_string_dtype\",\"issues\":[{\"line\":602,\"severity\":\"critical\",\"message\":\"is_categorical_dtype may not be imported or defined in this module, leading to a NameError at runtime when is_string_dtype is called\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1167,
+    "outputTokens": 394
+  }
+}

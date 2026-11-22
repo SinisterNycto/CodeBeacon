@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds explicit UTF-8 encoding when opening the context JSON file.\",\"issues\":[{\"line\":85,\"severity\":\"warning\",\"message\":\"Specifying encoding='utf-8' may raise UnicodeDecodeError for non‑UTF‑8 files, which is not caught by the existing ValueError handler, potentially causing an uncaught exception.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1248,
+    "outputTokens": 385
+  }
+}

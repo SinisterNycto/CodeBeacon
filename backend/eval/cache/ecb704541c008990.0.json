@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds explicit axis argument to label/level ambiguity and level reference checks in the grouper logic.\",\"issues\":[{\"line\":609,\"severity\":\"warning\",\"message\":\"Passing axis to _check_label_or_level_ambiguity changes its default behavior; this may cause false ambiguities or missed errors for certain inputs.\"},{\"line\":612,\"severity\":\"warning\",\"message\":\"Calling _is_level_reference with an explicit axis may alter its detection logic and could raise KeyError incorrectly for level references on axes where it was not intended.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1257,
+    "outputTokens": 789
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The match logic is rewritten to more strictly detect plain ls commands and get_new_command builds a new ls -lah command by splitting the original script on spaces.\",\"issues\":[{\"line\":2,\"severity\":\"warning\",\"message\":\"The boolean expression relies on operator precedence without explicit parentheses, which can be error‑prone and may change behavior if the expression is modified later.\"},{\"line\":8,\"severity\":\"warning\",\"message\":\"Splitting command.script on a plain space discards original quoting and extra whitespace, potentially corrupting commands that contain quoted arguments or multiple spaces.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 715,
+    "outputTokens": 1547
+  }
+}

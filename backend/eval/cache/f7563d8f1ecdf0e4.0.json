@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates URL regular expression to make protocol and leading slash optional.\",\"issues\":[{\"line\":26,\"severity\":\"warning\",\"message\":\"Character class [A-z] includes non‑alphabetic characters (e.g., [, \\\\\\\\, ], ^, _, `) and can match invalid path characters; should use [A-Za-z] or a more precise pattern.\"},{\"line\":24,\"severity\":\"warning\",\"message\":\"The new URL_REGEXP is overly permissive, matching strings without a protocol or leading slash, which may unintentionally replace non‑URL text in error messages and corrupt output.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1953,
+    "outputTokens": 614
+  }
+}
