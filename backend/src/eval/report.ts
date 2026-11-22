@@ -1,6 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Metrics } from './score.js';
+import type { ControlMetrics, Metrics } from './score.js';
 import type { RunResult } from './run.js';
 
 const START = '<!-- eval:start -->';
@@ -18,23 +18,30 @@ function k(tokens: number): string {
   return `${(tokens / 1000).toFixed(1)}k`;
 }
 
-/** One row per model and prompt, best recall first, then best precision. */
+/**
+ * One row per model and prompt. Runs with the clean-fix control rank by net
+ * recall (bug caught, fix left alone), then recall, then precision.
+ */
 export function markdownTable(results: RunResult[]): string {
-  const sorted = [...results].sort(
-    (a, b) =>
-      (b.summary.all.recall ?? -1) - (a.summary.all.recall ?? -1) ||
-      (b.summary.all.precision ?? -1) - (a.summary.all.precision ?? -1),
-  );
+  const rank = (r: RunResult) => [r.summary.control?.all.netRecall ?? -1, r.summary.all.recall ?? -1, r.summary.all.precision ?? -1];
+  const sorted = [...results].sort((a, b) => {
+    const [x, y] = [rank(a), rank(b)];
+    return y[0] - x[0] || y[1] - x[1] || y[2] - x[2];
+  });
   const rows = [
-    '| Model | Prompt | Cases | Recall | Precision | FP / case | Recall (warning+) | Precision (warning+) | Unreadable files | Tokens in / out |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Model | Prompt | Cases | Recall | Clean fix flagged | Net recall | Precision | FP / case | Recall (warning+) | Clean fix flagged (warning+) | Net recall (warning+) | Unreadable files | Tokens in / out |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   ];
   for (const r of sorted) {
-    const { all, strict, cases, failedFiles, usage } = r.summary;
+    const { all, strict, cases, failedFiles, usage, control } = r.summary;
+    const n = control?.cases ?? 0;
+    const flagged = (m: ControlMetrics | undefined) => (m ? pct(m.flagged, n, m.flaggedRate) : 'n/a');
+    const net = (m: ControlMetrics | undefined) => (m ? pct(m.netCaught, n, m.netRecall) : 'n/a');
     rows.push(
       `| \`${r.model}\` | ${r.prompt} | ${cases}${r.complete ? '' : ' (incomplete)'} | ` +
-        `${pct(all.caught, cases, all.recall)} | ${pct(all.hits, all.findings, all.precision)} | ${fp(all)} | ` +
-        `${pct(strict.caught, cases, strict.recall)} | ${pct(strict.hits, strict.findings, strict.precision)} | ` +
+        `${pct(all.caught, cases, all.recall)} | ${flagged(control?.all)} | ${net(control?.all)} | ` +
+        `${pct(all.hits, all.findings, all.precision)} | ${fp(all)} | ` +
+        `${pct(strict.caught, cases, strict.recall)} | ${flagged(control?.strict)} | ${net(control?.strict)} | ` +
         `${failedFiles} | ${k(usage.inputTokens)} / ${k(usage.outputTokens)} |`,
     );
   }
@@ -75,11 +82,13 @@ export function replaceBetweenMarkers(doc: string, content: string): string {
  */
 export function compareRuns(expected: RunResult, actual: RunResult): string[] {
   const problems: string[] = [];
+  const mark = (f: RunResult['cases'][number]['findings'][number]) => `${f.file}:${f.line}:${f.severity}:${f.hit ? 'hit' : 'miss'}`;
   const shape = (r: RunResult) => r.cases.map((c) => ({
     id: c.id,
     error: c.error ?? null,
     failedFiles: c.failedFiles,
-    findings: c.findings.map((f) => `${f.file}:${f.line}:${f.severity}:${f.hit ? 'hit' : 'miss'}`),
+    findings: c.findings.map(mark),
+    control: c.control ? { error: c.control.error ?? null, failedFiles: c.control.failedFiles, findings: c.control.findings.map(mark) } : null,
   }));
   const e = shape(expected);
   const a = shape(actual);

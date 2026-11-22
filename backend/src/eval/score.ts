@@ -26,6 +26,14 @@ export function scoreCase(c: Pick<EvalCase, 'files'>, findings: Array<Pick<Findi
   return { caught: hits > 0, findings: findings.length, hits, falsePositives: findings.length - hits };
 }
 
+/** What the original fix, reviewed as a PR, produced. A hit here is a false alarm on correct code. */
+export interface ControlResult {
+  findings: Array<Finding & { hit: boolean }>;
+  failedFiles: string[];
+  /** The clean fix could not be reviewed; the case is left out of the control metrics. */
+  error?: string;
+}
+
 /** What one case produced in a run. */
 export interface CaseResult {
   id: string;
@@ -36,6 +44,8 @@ export interface CaseResult {
   ms: number;
   /** The case could not be run (network, provider error); it is left out of the metrics. */
   error?: string;
+  /** Present when the run included the clean-fix control. */
+  control?: ControlResult;
 }
 
 export interface Metrics {
@@ -50,6 +60,17 @@ export interface Metrics {
   falsePositivesPerCase: number | null;
 }
 
+export interface ControlMetrics {
+  /** Clean fixes with a finding on the lines the fix wrote. */
+  flagged: number;
+  flaggedRate: number | null;
+  /** Every finding on the clean fix, per case. */
+  findingsPerCase: number | null;
+  /** Bug caught and its clean fix not flagged: the reviewer told the two apart. */
+  netCaught: number;
+  netRecall: number | null;
+}
+
 export interface Summary {
   cases: number;
   errors: number;
@@ -58,8 +79,12 @@ export interface Summary {
   all: Metrics;
   /** Critical and warning only: what a repo with `severity_threshold: warning` would see. */
   strict: Metrics;
+  /** Null when the run had no control. Counts only cases where both versions were reviewed. */
+  control: { cases: number; errors: number; all: ControlMetrics; strict: ControlMetrics } | null;
   usage: TokenUsage;
 }
+
+const strict = (f: Finding) => f.severity !== 'suggestion';
 
 function metrics(results: CaseResult[], keep: (f: Finding) => boolean): Metrics {
   const findings = results.flatMap((r) => r.findings.filter(keep));
@@ -76,14 +101,39 @@ function metrics(results: CaseResult[], keep: (f: Finding) => boolean): Metrics 
   };
 }
 
+function controlMetrics(results: CaseResult[], keep: (f: Finding) => boolean): ControlMetrics {
+  const n = results.length;
+  const flaggedCase = (r: CaseResult) => r.control!.findings.some((f) => keep(f) && f.hit);
+  const flagged = results.filter(flaggedCase).length;
+  const netCaught = results.filter((r) => r.findings.some((f) => keep(f) && f.hit) && !flaggedCase(r)).length;
+  const findings = results.reduce((sum, r) => sum + r.control!.findings.filter(keep).length, 0);
+  return {
+    flagged,
+    flaggedRate: n ? flagged / n : null,
+    findingsPerCase: n ? findings / n : null,
+    netCaught,
+    netRecall: n ? netCaught / n : null,
+  };
+}
+
 export function summarize(results: CaseResult[]): Summary {
   const scored = results.filter((r) => !r.error);
+  const withControl = scored.filter((r) => r.control);
+  const paired = withControl.filter((r) => !r.control!.error);
   return {
     cases: scored.length,
     errors: results.length - scored.length,
     failedFiles: scored.reduce((n, r) => n + r.failedFiles.length, 0),
     all: metrics(scored, () => true),
-    strict: metrics(scored, (f) => f.severity !== 'suggestion'),
+    strict: metrics(scored, strict),
+    control: withControl.length
+      ? {
+          cases: paired.length,
+          errors: withControl.length - paired.length,
+          all: controlMetrics(paired, () => true),
+          strict: controlMetrics(paired, strict),
+        }
+      : null,
     usage: scored.reduce(
       (u, r) => ({ inputTokens: u.inputTokens + r.usage.inputTokens, outputTokens: u.outputTokens + r.usage.outputTokens }),
       { inputTokens: 0, outputTokens: 0 },

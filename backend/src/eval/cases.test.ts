@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadCases, patchMatchesContent, prTitleFor, validateCase, type EvalCase } from './cases.js';
+import { fileURLToPath } from 'node:url';
+import { controlCase, loadCases, patchMatchesContent, prTitleFor, validateCase, type EvalCase } from './cases.js';
 
 const buggyContent = 'def f(x):\n    if x > 0:\n        return 1\n    return 0\n';
 const patch = '@@ -1,3 +1,3 @@\n def f(x):\n-    if x >= 0:\n+    if x > 0:\n         return 1';
@@ -67,4 +68,26 @@ test('prTitleFor names the files and never the fix', () => {
     ],
   });
   assert.equal(prTitleFor(c), 'Update core.py, util.py');
+});
+
+test('controlCase is the original fix as the PR: fixed content, the fix patch, the fixed lines', () => {
+  const clean = controlCase(makeCase());
+  assert.equal(clean.id, 'bugsinpy-demo-1');
+  assert.equal(clean.files[0].buggyContent, 'def f(x):\n    if x >= 0:\n        return 1\n    return 0\n');
+  assert.match(clean.files[0].patch, /^-    if x > 0:$/m);
+  assert.match(clean.files[0].patch, /^\+    if x >= 0:$/m);
+  assert.deepEqual(clean.files[0].groundTruth, [2]);
+  assert.deepEqual(validateCase(clean), []);
+});
+
+test('every benchmark case has a valid control', () => {
+  const cases = loadCases(fileURLToPath(new URL('../../eval/cases/', import.meta.url)));
+  assert.ok(cases.length > 0);
+  for (const c of cases) {
+    const clean = controlCase(c);
+    assert.deepEqual(validateCase(clean), [], c.id);
+    for (const [i, f] of clean.files.entries()) {
+      assert.equal(f.buggyContent === c.files[i].buggyContent, false, `${c.id}: control content is unchanged`);
+    }
+  }
 });

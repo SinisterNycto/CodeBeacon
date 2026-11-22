@@ -97,3 +97,45 @@ test('a replay cache miss stops the run instead of counting as a case error', as
     CacheMissError,
   );
 });
+
+test('with control, each case is also reviewed as the original fix', async () => {
+  // Flags line 2 on both versions: catches the bug and raises a false alarm on the fix.
+  const { provider: p, calls } = provider(() => JSON.stringify({ summary: 's', issues: [{ line: 2, severity: 'warning', message: 'm' }] }));
+  const result = await runEval({ cases: [makeCase('a')], provider: p, model: 'm', prompt: 'default', logger: silentLogger, control: true });
+
+  assert.equal(calls.length, 2);
+  assert.match(calls[1].prompt, /    2 \+     if x >= 0:/);
+  assert.match(calls[1].prompt, / 2 \|     if x >= 0:/);
+  assert.deepEqual(result.cases[0].control?.findings.map((f) => [f.line, f.hit]), [[2, true]]);
+  assert.deepEqual(result.cases[0].usage, { inputTokens: 200, outputTokens: 20 });
+  assert.equal(result.summary.control?.all.flagged, 1);
+  assert.equal(result.summary.control?.all.netRecall, 0);
+});
+
+test('without control, no clean-fix call is made', async () => {
+  const { provider: p, calls } = provider(() => hit);
+  const result = await runEval({ cases: [makeCase('a')], provider: p, model: 'm', prompt: 'default', logger: silentLogger });
+  assert.equal(calls.length, 1);
+  assert.equal(result.cases[0].control, undefined);
+  assert.equal(result.summary.control, null);
+});
+
+test('an unreadable clean-fix answer leaves the fix unflagged with its files failed', async () => {
+  let n = 0;
+  const { provider: p } = provider(() => (n++ === 0 ? hit : 'not json'));
+  const result = await runEval({ cases: [makeCase('a')], provider: p, model: 'm', prompt: 'default', logger: silentLogger, control: true });
+  assert.deepEqual(result.cases[0].control, { findings: [], failedFiles: ['demo/core.py'] });
+});
+
+test('a quota used up during the control drops that case so pairs stay whole', async () => {
+  let n = 0;
+  const p: ModelProvider = {
+    async generate(request) {
+      if (n++ === 3) throw new QuotaExhaustedError('tokens per day');
+      return { text: hit, model: request.model, usage: null };
+    },
+  };
+  const result = await runEval({ cases: [makeCase('a'), makeCase('b')], provider: p, model: 'm', prompt: 'default', logger: silentLogger, control: true });
+  assert.equal(result.complete, false);
+  assert.deepEqual(result.cases.map((c) => c.id), ['a']);
+});

@@ -1,13 +1,17 @@
 /**
  * npm run eval -- --model <id>[,<id>] [--prompt default|focused|checklist|all]
  *                 [--provider groq|gemini] [--cases <id>,<id>] [--limit n]
- *                 [--rpm n] [--replay]
+ *                 [--rpm n] [--replay] [--control]
  * npm run eval -- --smoke [--update]   replay the CI smoke set (no key, no network)
  * npm run eval -- --readme             rewrite the README table from eval/results
  *
  * Keys come from backend/.env (GROQ_API_KEY or GEMINI_API_KEY). Groq's free
  * tier allows 8K tokens a minute on gpt-oss, so calls are spaced (--rpm, default
  * 4) and a rate limit waits for the Retry-After Groq sends.
+ *
+ * --control also reviews each case's original fix as a PR. A finding on the
+ * lines the fix wrote is a false alarm, and "net recall" counts cases where
+ * the bug was caught and the fix left alone. It doubles the calls.
  */
 import 'dotenv/config';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -16,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { createLogger } from '../logger.js';
 import { createModelProvider } from '../model/index.js';
-import { MODEL_PROVIDERS, type ModelProviderName } from '../config.js';
+import { MODEL_PROVIDERS, contextMaxCharsFor, type ModelProviderName } from '../config.js';
 import { isPromptId, PROMPT_IDS, type PromptId } from '../review/prompts.js';
 import type { ModelProvider } from '../model/provider.js';
 import { loadCases } from './cases.js';
@@ -42,6 +46,7 @@ const { values } = parseArgs({
     limit: { type: 'string' },
     rpm: { type: 'string', default: '4' },
     replay: { type: 'boolean', default: false },
+    control: { type: 'boolean', default: false },
     smoke: { type: 'boolean', default: false },
     update: { type: 'boolean', default: false },
     readme: { type: 'boolean', default: false },
@@ -66,9 +71,14 @@ function prompts(raw: string): PromptId[] {
   return ids as PromptId[];
 }
 
-function liveProvider(): ModelProvider {
+function providerName(): ModelProviderName {
   const name = (values.provider ?? process.env.MODEL_PROVIDER ?? 'groq') as ModelProviderName;
   if (!MODEL_PROVIDERS.includes(name)) fail(`unknown provider "${name}"`);
+  return name;
+}
+
+function liveProvider(): ModelProvider {
+  const name = providerName();
   const geminiApiKey = process.env.GEMINI_API_KEY?.trim() ?? '';
   const groqApiKey = process.env.GROQ_API_KEY?.trim() ?? '';
   if (name === 'gemini' && !geminiApiKey) fail('set GEMINI_API_KEY in backend/.env');
@@ -89,16 +99,26 @@ function printCase(result: RunResult['cases'][number], index: number, total: num
   const mark = result.error ? '!' : hits ? '✓' : '✗';
   const detail = result.error ? result.error : `${hits}/${result.findings.length} findings on the bug`;
   const unreadable = result.failedFiles.length ? `, ${result.failedFiles.length} unreadable` : '';
-  console.log(`[${index + 1}/${total}] ${mark} ${result.id}  ${detail}${unreadable}`);
+  const control = result.control
+    ? result.control.error
+      ? `; clean fix: ${result.control.error}`
+      : `; clean fix ${result.control.findings.some((f) => f.hit) ? 'flagged' : 'left alone'}`
+    : '';
+  console.log(`[${index + 1}/${total}] ${mark} ${result.id}  ${detail}${unreadable}${control}`);
 }
 
-async function evaluate(model: string, prompt: PromptId, caseIds: string[] | undefined, replay: boolean): Promise<RunResult> {
+async function evaluate(model: string, prompt: PromptId, caseIds: string[] | undefined, replay: boolean, control: boolean): Promise<RunResult> {
   let cases = loadCases(CASES_DIR, { ids: caseIds });
   if (values.limit) cases = cases.slice(0, Number(values.limit));
   const provider = withCache(replay ? offline : liveProvider(), { dir: CACHE_DIR, mode: replay ? 'replay' : 'record' });
-  console.log(`\n${model} / ${prompt}: ${cases.length} cases${replay ? ' (replay)' : ''}`);
+  console.log(`\n${model} / ${prompt}: ${cases.length} cases${control ? ' with the clean-fix control' : ''}${replay ? ' (replay)' : ''}`);
   try {
-    return await runEval({ cases, provider, model, prompt, logger, onCase: (r, i) => printCase(r, i, cases.length) });
+    return await runEval({
+      cases, provider, model, prompt, logger, control,
+      // The production cap for the provider, so the eval sends what a real review would.
+      contextMaxChars: contextMaxCharsFor(providerName()),
+      onCase: (r, i) => printCase(r, i, cases.length),
+    });
   } catch (error) {
     if (error instanceof CacheMissError) {
       fail(`${error.message}\nThe prompt or the engine changed since this was recorded. Re-record with a live run:\n  npm run eval -- --model ${model} --prompt ${prompt}${caseIds ? ` --cases ${caseIds.join(',')}` : ''}`);
@@ -109,8 +129,9 @@ async function evaluate(model: string, prompt: PromptId, caseIds: string[] | und
 
 async function smoke() {
   if (!existsSync(SMOKE_FILE)) fail('eval/smoke.json is missing');
-  const spec = JSON.parse(readFileSync(SMOKE_FILE, 'utf8')) as { model: string; prompt: PromptId; cases: string[] };
-  const result = await evaluate(spec.model, spec.prompt, spec.cases, true);
+  const spec = JSON.parse(readFileSync(SMOKE_FILE, 'utf8')) as { provider: ModelProviderName; model: string; prompt: PromptId; control: boolean; cases: string[] };
+  values.provider = spec.provider;
+  const result = await evaluate(spec.model, spec.prompt, spec.cases, true, spec.control);
   if (values.update) {
     writeFileSync(SMOKE_BASELINE, JSON.stringify(result, null, 2) + '\n');
     console.log('wrote eval/results/smoke.json');
@@ -140,7 +161,7 @@ async function main() {
   const results: RunResult[] = [];
   for (const model of models) {
     for (const prompt of prompts(values.prompt)) {
-      const result = await evaluate(model, prompt, caseIds, values.replay);
+      const result = await evaluate(model, prompt, caseIds, values.replay, values.control);
       results.push(result);
       // Partial runs (a quota, --cases, --limit) are shown but don't replace a full result.
       const full = result.complete && !caseIds && !values.limit;

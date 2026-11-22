@@ -107,6 +107,8 @@
 
 ### Task 5: real runs, results and the CI smoke eval
 
+**Added after the first run (2026-11-22):** gpt-oss-120b scored 98% recall and 99% precision on the buggy side alone, because on small diffs a finding anywhere lands near the bug. So: a clean-fix control (`--control`) reviews each case's original fix too; a finding on the lines the fix wrote is a false alarm; rank by net recall (caught and fix left alone). Also a per-provider context cap (16 000 chars on Groq, which rejects a request over its 8K tokens a minute with a 413). Runs in Step 1 use `--control`; `smoke.json` names the provider, model, prompt, `control` and cases.
+
 **Files:**
 - Create: `backend/eval/cache/*.json`, `backend/eval/results/*.json`, `backend/eval/smoke.json`
 - Modify: `README.md` (an "Evaluation" section with the table and how to run it), `.github/workflows/ci.yml`, `docs/design.md`, `.env.example`

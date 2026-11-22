@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { applyPatch, groundTruthLines, reversePatch } from './patch.js';
 
 /**
  * One real bug fix, turned around: `patch` is the fix reversed (fixed ->
@@ -86,4 +87,27 @@ export function loadCases(dir: string, { ids }: { ids?: string[] } = {}): EvalCa
  */
 export function prTitleFor(c: EvalCase): string {
   return `Update ${c.files.map((f) => basename(f.filename)).join(', ')}`;
+}
+
+/**
+ * The clean-fix control for a case: the original fix as the pull request, so
+ * `buggyContent` holds the fixed file and `groundTruth` the lines the fix
+ * wrote. A finding there is a false alarm on correct code. Without the control
+ * a reviewer that flags every changed line would score perfectly.
+ */
+export function controlCase(c: EvalCase): EvalCase {
+  return {
+    ...c,
+    files: c.files.map((f) => {
+      const fixPatch = reversePatch(f.patch);
+      const fixedContent = applyPatch(f.buggyContent, fixPatch);
+      const lineCount = fixedContent.split('\n').length;
+      return {
+        filename: f.filename,
+        buggyContent: fixedContent,
+        patch: fixPatch,
+        groundTruth: groundTruthLines(fixPatch).filter((n) => n <= lineCount),
+      };
+    }),
+  };
 }

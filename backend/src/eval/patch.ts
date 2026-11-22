@@ -117,6 +117,46 @@ export function groundTruthLines(buggyPatch: string): number[] {
   return [...lines].filter((n) => n >= 1).sort((a, b) => a - b);
 }
 
+/**
+ * `content` with `patch` applied. Every context and removed line must match
+ * the file where the hunk header says, or this throws: a patch that applies
+ * loosely would build a control case from the wrong code.
+ */
+export function applyPatch(content: string, patch: string): string {
+  const lines = content.split('\n');
+  // `lines` ends with '' when the file ends with a newline.
+  const endsWithNewline = lines.at(-1) === '';
+  if (endsWithNewline) lines.pop();
+  const out: string[] = [];
+  let cursor = 0;
+  let newEndsWithNewline = endsWithNewline;
+  // A trailing newline would read as one more (empty) context line.
+  for (const block of parse(patch.replace(/\n$/, ''))) {
+    if (block.header === null) continue;
+    const oldStart = Number(block.header.match(HUNK)![1]);
+    // A hunk adding to an empty file says -0,0.
+    const start = Math.max(oldStart - 1, 0);
+    if (start < cursor) throw new Error(`patch does not apply: hunks overlap at line ${oldStart}`);
+    out.push(...lines.slice(cursor, start));
+    cursor = start;
+    for (const item of block.items) {
+      if (item.sign !== '+') {
+        if (lines[cursor] !== item.text) throw new Error(`patch does not apply at line ${cursor + 1}`);
+        cursor++;
+      }
+      if (item.sign !== '-') {
+        out.push(item.text);
+        newEndsWithNewline = !item.marker;
+      } else if (cursor === lines.length && !item.marker) {
+        newEndsWithNewline = true;
+      }
+    }
+  }
+  out.push(...lines.slice(cursor));
+  if (cursor < lines.length) newEndsWithNewline = endsWithNewline;
+  return out.join('\n') + (newEndsWithNewline ? '\n' : '');
+}
+
 /** Added plus removed lines. */
 export function changedLineCount(patch: string): number {
   let count = 0;

@@ -18,15 +18,15 @@ function result(model: string, prompt: RunResult['prompt'], hit: boolean): RunRe
 test('the table has one row per model and prompt, best recall first', () => {
   const table = markdownTable([result('vendor/small:free', 'default', false), result('vendor/big:free', 'focused', true)]);
   const rows = table.split('\n');
-  assert.match(rows[0], /^\| Model \| Prompt \| Cases \| Recall \| Precision \| FP \/ case \|/);
-  assert.match(rows[2], /^\| `vendor\/big:free` \| focused \| 2 \| 50% \(1\/2\) \| 100% \(1\/1\) \| 0\.0 \|/);
-  assert.match(rows[3], /^\| `vendor\/small:free` \| default \| 2 \| 0% \(0\/2\) \| 0% \(0\/1\) \| 0\.5 \|/);
+  assert.match(rows[0], /^\| Model \| Prompt \| Cases \| Recall \| Clean fix flagged \| Net recall \| Precision \| FP \/ case \|/);
+  assert.match(rows[2], /^\| `vendor\/big:free` \| focused \| 2 \| 50% \(1\/2\) \| n\/a \| n\/a \| 100% \(1\/1\) \| 0\.0 \|/);
+  assert.match(rows[3], /^\| `vendor\/small:free` \| default \| 2 \| 0% \(0\/2\) \| n\/a \| n\/a \| 0% \(0\/1\) \| 0\.5 \|/);
   assert.match(rows[2], /\| 1 \| 2\.0k \/ 0\.4k \|$/);
 });
 
 test('n/a when there are no findings, and an incomplete run is marked', () => {
   const empty: RunResult = { model: 'm', prompt: 'default', complete: false, cases: [], summary: summarize([]) };
-  assert.match(markdownTable([empty]), /\| `m` \| default \| 0 \(incomplete\) \| n\/a \| n\/a \| n\/a \|/);
+  assert.match(markdownTable([empty]), /\| `m` \| default \| 0 \(incomplete\) \| n\/a \| n\/a \| n\/a \| n\/a \| n\/a \|/);
 });
 
 test('results are written one file per model and prompt and read back', () => {
@@ -56,4 +56,26 @@ test('compareRuns finds a moved finding and is quiet for identical runs', async 
   const problems = compareRuns(a, result('m', 'default', false));
   assert.ok(problems.some((p) => p.startsWith('a:')));
   assert.ok(problems.includes('summary differs'));
+});
+
+test('with the control, net recall ranks first and the clean-fix columns are filled', () => {
+  const withControl = (model: string, flagged: boolean): RunResult => {
+    const cases = [{
+      id: 'a', findings: [{ file: 'f', line: 1, severity: 'warning' as const, message: 'm', hit: true }], failedFiles: [],
+      usage: { inputTokens: 1, outputTokens: 1 }, ms: 1,
+      control: { findings: flagged ? [{ file: 'f', line: 1, severity: 'warning' as const, message: 'm', hit: true }] : [], failedFiles: [] },
+    }];
+    return { model, prompt: 'default', complete: true, cases, summary: summarize(cases) };
+  };
+  const rows = markdownTable([withControl('flags-everything', true), withControl('careful', false)]).split('\n');
+  assert.match(rows[2], /^\| `careful` \| default \| 1 \| 100% \(1\/1\) \| 0% \(0\/1\) \| 100% \(1\/1\) \|/);
+  assert.match(rows[3], /^\| `flags-everything` \| default \| 1 \| 100% \(1\/1\) \| 100% \(1\/1\) \| 0% \(0\/1\) \|/);
+});
+
+test('compareRuns sees a change in the control findings', async () => {
+  const { compareRuns } = await import('./report.js');
+  const a = result('m', 'default', true);
+  const b = result('m', 'default', true);
+  b.cases[0] = { ...b.cases[0], control: { findings: [], failedFiles: ['f'] } };
+  assert.ok(compareRuns(a, b).some((p) => p.startsWith('a:')));
 });

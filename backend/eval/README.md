@@ -52,6 +52,21 @@ a ground-truth line. A case is **caught** when at least one finding hits.
   the planted bug can still be a real problem in the code.
 - **False positives per case**: findings that miss, divided by cases.
 
+### The clean-fix control
+
+Recall alone rewards a reviewer that flags every changed line: the diffs are
+small, so a finding anywhere in them lands near the bug. With `--control`,
+each case is also reviewed the other way round, as the original fix (the
+fixed file, the fix as the patch). A finding within 3 lines of a line the fix
+wrote is a false alarm on correct code.
+
+- **Clean fix flagged**: share of fixes with a false alarm.
+- **Net recall**: share of cases where the bug was caught *and* its fix was
+  left alone, i.e. the reviewer told the buggy version from the fixed one.
+
+A case whose fix could not be reviewed (a network error) is left out of these
+two. The control doubles the calls.
+
 Each metric is reported for every finding and again for `critical` and
 `warning` only, which is what a repo with `severity_threshold: warning` sees.
 A model whose answer can't be parsed, even after the reviewer's second try,
@@ -64,7 +79,8 @@ left out and counted separately.
 - One run per model and prompt at temperature 0; differences of a case or two
   are noise.
 - A reverted fix reads like an odd PR (it removes a check, say), which may make
-  some bugs easier to spot than they were when first written.
+  some bugs easier to spot than they were when first written. The clean-fix
+  control measures how much of the recall comes from that.
 - Python and JavaScript only, and small fixes only.
 
 ## Sources and licenses

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { changedLineCount, groundTruthLines, reversePatch, splitFilePatches } from './patch.js';
+import { applyPatch, changedLineCount, groundTruthLines, reversePatch, splitFilePatches } from './patch.js';
 
 // A fix: line 2 changed, a guard inserted after line 11, and the last line
 // rewritten where the old file had no trailing newline.
@@ -93,4 +93,24 @@ test('splitFilePatches splits a git diff into per-file hunks', () => {
     { filename: 'pkg/new.py', status: 'added', patch: '@@ -0,0 +1 @@\n+x' },
     { filename: 'gone.py', status: 'removed', patch: '@@ -1 +0,0 @@\n-y' },
   ]);
+});
+
+test('applyPatch turns the old file into the new one, and the reverse patch undoes it', () => {
+  const before = 'def f(x):\n    if x >= 0:\n        return 1\n    return 0\n';
+  const fixPatch = '@@ -1,3 +1,3 @@\n def f(x):\n-    if x >= 0:\n+    if x > 0:\n         return 1';
+  const after = applyPatch(before, fixPatch);
+  assert.equal(after, 'def f(x):\n    if x > 0:\n        return 1\n    return 0\n');
+  assert.equal(applyPatch(after, reversePatch(fixPatch)), before);
+});
+
+test('applyPatch handles inserted lines and a missing newline at the end of the file', () => {
+  const before = 'a\nb\nend';
+  const fixPatch = '@@ -1,3 +1,4 @@\n a\n+guard\n b\n-end\n\\ No newline at end of file\n+end()';
+  const after = applyPatch(before, fixPatch);
+  assert.equal(after, 'a\nguard\nb\nend()\n');
+  assert.equal(applyPatch(after, reversePatch(fixPatch)), before);
+});
+
+test('applyPatch refuses a patch that does not match the file', () => {
+  assert.throws(() => applyPatch('x\ny\n', '@@ -1,2 +1,2 @@\n x\n-z\n+w'), /does not apply at line 2/);
 });
