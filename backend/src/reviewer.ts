@@ -60,27 +60,34 @@ function parseJson(responseText: string): unknown {
 /**
  * Worth switching models for: the configured model doesn't exist (any more)
  * for this key (404), or it is overloaded right now (503, "high demand").
- * A 429 is a quota on our key and goes back to the queue instead.
+ * When the fallback is on another provider, so are a used-up quota (429) and
+ * a request too large for the primary's limits (413): the other key has its
+ * own. On the same provider a 429 goes back to the queue instead.
  */
-function tryFallback(error: unknown): boolean {
+function tryFallback(error: unknown, otherProvider: boolean): boolean {
   const status = (error as { status?: unknown })?.status;
   if (status === 404 || status === 503) return true;
+  if (otherProvider && (status === 429 || status === 413)) return true;
   if (isRetryable(error)) return false;
   const msg = String((error as Error)?.message || error).toLowerCase();
   return msg.includes('not found') || msg.includes('not supported') || msg.includes('is not available');
 }
 
 /**
- * createReviewer(config, { provider }) -> { reviewFile(input) }: one model call per changed file.
+ * createReviewer(config, { provider, fallbackProvider }) -> { reviewFile(input) }: one model
+ * call per changed file. `fallbackProvider` runs the fallback model; without it,
+ * `provider` does.
  */
 export function createReviewer(
   { reviewModel, reviewFallbackModel, reviewPrompt = 'default' }: Pick<Config, 'reviewModel' | 'reviewFallbackModel'> & { reviewPrompt?: PromptId },
-  { logger, provider }: { logger: Logger; provider: ModelProvider },
+  { logger, provider, fallbackProvider = provider }: { logger: Logger; provider: ModelProvider; fallbackProvider?: ModelProvider },
 ): Reviewer {
-  async function ask<T>(model: string, system: string, prompt: string, schema: object, parse: (text: string) => T): Promise<T> {
+  const otherProvider = fallbackProvider !== provider;
+
+  async function ask<T>(via: ModelProvider, model: string, system: string, prompt: string, schema: object, parse: (text: string) => T): Promise<T> {
     // Temperature 0: the same change should get the same review, and the eval
     // needs repeatable answers to compare models and prompts.
-    const once = async () => parse((await provider.generate({ model, system, prompt, schema, temperature: 0 })).text);
+    const once = async () => parse((await via.generate({ model, system, prompt, schema, temperature: 0 })).text);
     try {
       return await once();
     } catch (error) {
@@ -99,11 +106,12 @@ export function createReviewer(
    */
   async function generate<T>(system: string, prompt: string, schema: object, parse: (text: string) => T): Promise<T> {
     try {
-      return await ask(reviewModel, system, prompt, schema, parse);
+      return await ask(provider, reviewModel, system, prompt, schema, parse);
     } catch (primaryError) {
-      if (reviewModel === reviewFallbackModel || !tryFallback(primaryError)) throw primaryError;
+      const sameTarget = !otherProvider && reviewModel === reviewFallbackModel;
+      if (sameTarget || !tryFallback(primaryError, otherProvider)) throw primaryError;
       logger.warn({ err: primaryError, model: reviewModel, fallback: reviewFallbackModel }, 'primary model unavailable; using fallback');
-      return ask(reviewFallbackModel, system, prompt, schema, parse);
+      return ask(fallbackProvider, reviewFallbackModel, system, prompt, schema, parse);
     }
   }
 

@@ -145,3 +145,41 @@ test('the reviewer uses the configured prompt', async () => {
   await createReviewer(config, { provider, logger: silentLogger }).reviewFile(fileInput);
   assert.doesNotMatch(calls[1].system, /Before answering/);
 });
+
+test('a used-up quota (429) switches to a fallback on another provider', async () => {
+  const groq = fakeProvider(() => { throw Object.assign(new Error('tokens per day'), { status: 429 }); });
+  const gemini = fakeProvider(() => fileJson);
+  const reviewer = createReviewer(
+    { reviewModel: 'openai/gpt-oss-120b', reviewFallbackModel: 'gemini-2.5-flash' },
+    { provider: groq.provider, fallbackProvider: gemini.provider, logger: silentLogger },
+  );
+  const review = await reviewer.reviewFile(fileInput);
+  assert.equal(review.issues.length, 1);
+  assert.deepEqual(groq.calls.map((c) => c.model), ['openai/gpt-oss-120b']);
+  assert.deepEqual(gemini.calls.map((c) => c.model), ['gemini-2.5-flash']);
+});
+
+test('a request too large for the primary (413) switches to the other provider', async () => {
+  const groq = fakeProvider(() => { throw Object.assign(new Error('request too large'), { status: 413 }); });
+  const gemini = fakeProvider(() => fileJson);
+  const reviewer = createReviewer(config, { provider: groq.provider, fallbackProvider: gemini.provider, logger: silentLogger });
+  await reviewer.reviewFile(fileInput);
+  assert.equal(gemini.calls.length, 1);
+});
+
+test('both providers out of quota: the 429 propagates for the queue to retry', async () => {
+  const quota = () => { throw Object.assign(new Error('quota'), { status: 429 }); };
+  const a = fakeProvider(quota);
+  const b = fakeProvider(quota);
+  const reviewer = createReviewer(config, { provider: a.provider, fallbackProvider: b.provider, logger: silentLogger });
+  await assert.rejects(reviewer.reviewFile(fileInput), (error) => isRetryable(error));
+  assert.equal(a.calls.length + b.calls.length, 2);
+});
+
+test('the other provider is used even when both use the same model name', async () => {
+  const a = fakeProvider(() => { throw Object.assign(new Error('quota'), { status: 429 }); });
+  const b = fakeProvider(() => fileJson);
+  const reviewer = createReviewer({ reviewModel: 'm', reviewFallbackModel: 'm' }, { provider: a.provider, fallbackProvider: b.provider, logger: silentLogger });
+  await reviewer.reviewFile(fileInput);
+  assert.equal(b.calls.length, 1);
+});

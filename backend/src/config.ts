@@ -4,8 +4,10 @@ export const MODEL_PROVIDERS = ['gemini', 'groq'] as const;
 export type ModelProviderName = (typeof MODEL_PROVIDERS)[number];
 
 /** Required for every provider; the provider adds its own key. */
-function requiredFor(provider: ModelProviderName): string[] {
-  const providerVars = provider === 'gemini' ? ['GEMINI_API_KEY'] : ['GROQ_API_KEY'];
+const KEY_FOR: Record<ModelProviderName, string> = { gemini: 'GEMINI_API_KEY', groq: 'GROQ_API_KEY' };
+
+function requiredFor(provider: ModelProviderName, fallback: ModelProviderName): string[] {
+  const providerVars = [...new Set([KEY_FOR[provider], KEY_FOR[fallback]])];
   return ['DATABASE_URL', 'GITHUB_APP_ID', 'GITHUB_PRIVATE_KEY', 'GITHUB_WEBHOOK_SECRET', ...providerVars, 'CLERK_SECRET_KEY'];
 }
 
@@ -45,26 +47,39 @@ function mention(env: Env, name: string, fallback: string): string {
   return raw;
 }
 
-function modelProvider(env: Env): ModelProviderName {
-  const raw = value(env, 'MODEL_PROVIDER') || 'gemini';
+function providerName(env: Env, name: string, fallback: string): ModelProviderName {
+  const raw = value(env, name) || fallback;
   if (!(MODEL_PROVIDERS as readonly string[]).includes(raw)) {
-    throw new Error(`MODEL_PROVIDER must be one of ${MODEL_PROVIDERS.join(', ')}, got "${raw}"`);
+    throw new Error(`${name} must be one of ${MODEL_PROVIDERS.join(', ')}, got "${raw}"`);
   }
   return raw as ModelProviderName;
 }
 
 /**
- * Gemini keeps its old variable names and defaults. On Groq the fallback is
- * the smaller gpt-oss: it has its own rate limit, so it still answers when
- * the big model is over its limit or overloaded.
+ * Where a review goes when the primary model is out of quota, overloaded or
+ * missing: REVIEW_FALLBACK_PROVIDER if set, else the other provider when its
+ * key is there (its own quota, so it still answers), else the same provider.
  */
-function models(env: Env, provider: ModelProviderName) {
-  const defaults = provider === 'gemini'
-    ? { model: value(env, 'GEMINI_MODEL') || 'gemini-3.8-flash', fallback: value(env, 'GEMINI_FALLBACK_MODEL') || 'gemini-2.5-flash' }
-    : { model: 'openai/gpt-oss-120b', fallback: 'openai/gpt-oss-20b' };
+function fallbackProvider(env: Env, primary: ModelProviderName): ModelProviderName {
+  const other: ModelProviderName = primary === 'gemini' ? 'groq' : 'gemini';
+  return providerName(env, 'REVIEW_FALLBACK_PROVIDER', value(env, KEY_FOR[other]) ? other : primary);
+}
+
+/**
+ * Gemini keeps its old variable names and defaults. On the same provider the
+ * fallback is a smaller model with its own rate limit (gemini-2.5-flash,
+ * gpt-oss-20b). On the other provider it is gemini-2.5-flash or gpt-oss-120b.
+ */
+function models(env: Env, provider: ModelProviderName, fallback: ModelProviderName) {
+  const geminiFallback = value(env, 'GEMINI_FALLBACK_MODEL') || 'gemini-2.5-flash';
+  const model = provider === 'gemini' ? value(env, 'GEMINI_MODEL') || 'gemini-3.8-flash' : 'openai/gpt-oss-120b';
+  const fallbackModel = fallback === 'gemini'
+    ? geminiFallback
+    : provider === 'groq' ? 'openai/gpt-oss-20b' : 'openai/gpt-oss-120b';
   return {
-    reviewModel: value(env, 'REVIEW_MODEL') || defaults.model,
-    reviewFallbackModel: value(env, 'REVIEW_FALLBACK_MODEL') || defaults.fallback,
+    reviewModel: value(env, 'REVIEW_MODEL') || model,
+    reviewFallbackProvider: fallback,
+    reviewFallbackModel: value(env, 'REVIEW_FALLBACK_MODEL') || fallbackModel,
   };
 }
 
@@ -95,8 +110,9 @@ function list(env: Env, name: string): string[] {
  * the process with a clear message instead of failing on the first request.
  */
 export function loadConfig(env: Env = process.env) {
-  const provider = modelProvider(env);
-  const missing = requiredFor(provider).filter((name) => !value(env, name));
+  const provider = providerName(env, 'MODEL_PROVIDER', 'gemini');
+  const fallback = fallbackProvider(env, provider);
+  const missing = requiredFor(provider, fallback).filter((name) => !value(env, name));
   if (missing.length) {
     throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
   }
@@ -110,9 +126,10 @@ export function loadConfig(env: Env = process.env) {
     modelProvider: provider,
     geminiApiKey: value(env, 'GEMINI_API_KEY'),
     groqApiKey: value(env, 'GROQ_API_KEY'),
-    ...models(env, provider),
+    ...models(env, provider, fallback),
     reviewPrompt: prompt(env),
-    reviewContextChars: positiveInt(env, 'REVIEW_CONTEXT_CHARS', contextMaxCharsFor(provider)),
+    // The smaller cap of the two, so a request can go to either provider.
+    reviewContextChars: positiveInt(env, 'REVIEW_CONTEXT_CHARS', Math.min(contextMaxCharsFor(provider), contextMaxCharsFor(fallback))),
     clerkSecretKey: value(env, 'CLERK_SECRET_KEY'),
     clerkAuthorizedParties: list(env, 'FRONTEND_ORIGIN'),
     resendApiKey: value(env, 'RESEND_API_KEY') || null,

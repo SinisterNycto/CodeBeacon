@@ -38,7 +38,13 @@ async function start(): Promise<Server> {
   const worker = createReviewWorker({
     store,
     github,
-    reviewer: createReviewer(config, { logger, provider: createModelProvider(config) }),
+    reviewer: createReviewer(config, {
+      logger,
+      provider: createModelProvider(config),
+      fallbackProvider: config.reviewFallbackProvider === config.modelProvider
+        ? undefined
+        : createModelProvider({ ...config, modelProvider: config.reviewFallbackProvider }),
+    }),
     mailer: createMailer(config, { logger }),
     queue,
     config,

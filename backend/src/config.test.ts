@@ -106,4 +106,29 @@ test('the context cap per call is small on groq, large on gemini, and can be set
   assert.equal(loadConfig(fullEnv).reviewContextChars, 60_000);
   assert.equal(loadConfig({ ...withoutGemini, MODEL_PROVIDER: 'groq', GROQ_API_KEY: 'gsk' }).reviewContextChars, 16_000);
   assert.equal(loadConfig({ ...fullEnv, REVIEW_CONTEXT_CHARS: '9000' }).reviewContextChars, 9000);
+  // Gemini first with a Groq fallback: the request must also fit Groq.
+  assert.equal(loadConfig({ ...fullEnv, GROQ_API_KEY: 'gsk' }).reviewContextChars, 16_000);
+});
+
+test('with both keys set, the fallback is the other provider', () => {
+  const both = { ...fullEnv, GROQ_API_KEY: 'gsk' };
+  const groqFirst = loadConfig({ ...both, MODEL_PROVIDER: 'groq' });
+  assert.equal(groqFirst.reviewFallbackProvider, 'gemini');
+  assert.deepEqual([groqFirst.reviewModel, groqFirst.reviewFallbackModel], ['openai/gpt-oss-120b', 'gemini-2.5-flash']);
+  const geminiFirst = loadConfig(both);
+  assert.equal(geminiFirst.reviewFallbackProvider, 'groq');
+  assert.deepEqual([geminiFirst.reviewModel, geminiFirst.reviewFallbackModel], ['gemini-3.8-flash', 'openai/gpt-oss-120b']);
+});
+
+test('with one key, the fallback stays on the same provider', () => {
+  assert.equal(loadConfig(fullEnv).reviewFallbackProvider, 'gemini');
+  assert.equal(loadConfig(fullEnv).reviewFallbackModel, 'gemini-2.5-flash');
+});
+
+test('REVIEW_FALLBACK_PROVIDER overrides the default and needs its key', () => {
+  const both = { ...fullEnv, GROQ_API_KEY: 'gsk', MODEL_PROVIDER: 'groq' };
+  const same = loadConfig({ ...both, REVIEW_FALLBACK_PROVIDER: 'groq' });
+  assert.deepEqual([same.reviewFallbackProvider, same.reviewFallbackModel], ['groq', 'openai/gpt-oss-20b']);
+  assert.throws(() => loadConfig({ ...fullEnv, REVIEW_FALLBACK_PROVIDER: 'groq' }), /GROQ_API_KEY/);
+  assert.throws(() => loadConfig({ ...fullEnv, REVIEW_FALLBACK_PROVIDER: 'openai' }), /REVIEW_FALLBACK_PROVIDER/);
 });
