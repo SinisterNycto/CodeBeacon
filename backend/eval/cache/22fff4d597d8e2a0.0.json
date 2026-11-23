@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change inverts the condition that checks for an existing current IOLoop when make_current=True, causing a RuntimeError to be raised in the wrong situation.\",\"issues\":[{\"line\":252,\"severity\":\"critical\",\"message\":\"The condition is reversed: it raises RuntimeError when IOLoop.current(instance=False) is None, preventing creation of a new current IOLoop and breaking normal usage where no current loop exists.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1372,
+    "outputTokens": 517
+  }
+}

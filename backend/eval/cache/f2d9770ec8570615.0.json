@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The regex in url_basename was altered, restricting allowed characters before the final path segment, which breaks extraction of the basename for URLs with multiple path components.\",\"issues\":[{\"line\":1090,\"severity\":\"critical\",\"message\":\"The new pattern disallows '/' in the optional preceding segment, so for URLs like \\\"http://example.com/a/b/c\\\" it captures \\\"b\\\" (or fails) instead of the correct basename \\\"c\\\", leading to incorrect results.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1051,
+    "outputTokens": 799
+  }
+}

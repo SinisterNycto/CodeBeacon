@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes the filter for positional parameters from p.significant to not p.is_global, altering which parameters can be supplied positionally.\",\"issues\":[{\"line\":334,\"severity\":\"critical\",\"message\":\"Using not p.is_global instead of p.significant expands positional_params to include non‑significant parameters, allowing them to be set via positional arguments; this breaks the intended task signature, can override defaults unintentionally, and may cause incorrect parameter mapping or unexpected errors.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1401,
+    "outputTokens": 969
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes set_nodelay to use the handler's stream instead of ws_connection and removes the abstract set_nodelay method from WebSocketProtocol.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2789,
+    "outputTokens": 1309
+  }
+}

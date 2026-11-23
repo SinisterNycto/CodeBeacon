@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces the unique‑method appending helper with a direct push, potentially adding duplicate HTTP methods to the automatic OPTIONS response.\",\"issues\":[{\"line\":210,\"severity\":\"warning\",\"message\":\"Using options.push.apply may introduce duplicate methods in the Allow header because the original appendMethods function filtered out duplicates; this can produce incorrect OPTIONS responses.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1685,
+    "outputTokens": 536
+  }
+}

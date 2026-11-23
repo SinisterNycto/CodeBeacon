@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes named response middleware registration to use append instead of appendleft, altering execution order of response middleware\",\"issues\":[{\"line\":656,\"severity\":\"warning\",\"message\":\"Using append adds middleware to the right side of the deque, changing the intended LIFO order for response middleware; this can cause middleware to run in the wrong sequence, leading to incorrect response handling.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1312,
+    "outputTokens": 575
+  }
+}

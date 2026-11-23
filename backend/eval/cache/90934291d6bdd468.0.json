@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds saveExact handling and changes dependency saving logic, but causes dependencies to be added even when only saveExact is set without save\",\"issues\":[{\"line\":89,\"severity\":\"warning\",\"message\":\"The outer condition now includes saveExact, and the else branch at line 106 adds to dependencies regardless of the save flag, so when only --save-exact is used (saveExact true, save false), a dependency is still written to package.json, which is likely unintended\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1681,
+    "outputTokens": 1421
+  }
+}

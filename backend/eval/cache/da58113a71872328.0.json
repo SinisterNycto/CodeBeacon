@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates get_write_function to correctly open the provided output path instead of an undefined variable\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1311,
+    "outputTokens": 528
+  }
+}

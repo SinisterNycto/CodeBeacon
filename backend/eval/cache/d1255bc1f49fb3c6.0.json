@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds per‑class field tracking but fails to clear it on reset and overwrites it after writing a class definition, causing incorrect serialization or crashes.\",\"issues\":[{\"line\":41,\"severity\":\"critical\",\"message\":\"proto.reset does not clear the new _classRefFields map, so after a reset stale field definitions remain and can corrupt subsequent encodings.\"},{\"line\":558,\"severity\":\"critical\",\"message\":\"After writing a new class definition the code calls _writeObjectBegin(className) without fields, overwriting the stored field list with undefined; later _classRefFields[className] is undefined, causing a TypeError when iterating keys.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2862,
+    "outputTokens": 1048
+  }
+}

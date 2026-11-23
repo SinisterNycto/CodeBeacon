@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change replaces the filter for positional parameters from excluding global parameters to selecting only significant ones, altering which parameters are treated as positional.\",\"issues\":[{\"line\":334,\"severity\":\"critical\",\"message\":\"If a parameter is global but marked significant, it will now be treated as positional, causing arguments to be bound incorrectly or raising UnknownParameterException; conversely, non‑global non‑significant parameters will be omitted from positional handling, leading to missing arguments or errors.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 469
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes storage of class field order and always uses Object.keys(realObj) for serialization, breaking field order consistency for repeated objects.\",\"issues\":[{\"line\":546,\"severity\":\"critical\",\"message\":\"By discarding the previously stored field order (_classRefFields) and recomputing keys with Object.keys(realObj) each time, objects of the same class serialized later may have fields in a different order than the class definition, producing incorrect Hessian output.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2822,
+    "outputTokens": 858
+  }
+}

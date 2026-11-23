@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds explicit key.toString() conversion when reading object properties, which can throw a TypeError for null or undefined keys causing a crash.\",\"issues\":[{\"line\":415,\"severity\":\"critical\",\"message\":\"If the deserialized map contains a null or undefined key, calling toString() on it throws, aborting the read operation.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1230,
+    "outputTokens": 474
+  }
+}

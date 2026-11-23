@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Extracts the metrics collector into a local variable and uses it to configure the HTTP handler before writing metrics.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 4529,
+    "outputTokens": 946
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change alters the sort key in filter_spans, causing later overlapping spans of equal length to be preferred over earlier ones, which can drop the intended span.\",\"issues\":[{\"line\":669,\"severity\":\"critical\",\"message\":\"Using (span.end - span.start, span.start) with reverse=True sorts equal‑length spans by descending start, so when two spans have the same length and overlap the later span is kept and the earlier one is discarded, violating the function’s contract and leading to incorrect filtering results.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1262,
+    "outputTokens": 664
+  }
+}

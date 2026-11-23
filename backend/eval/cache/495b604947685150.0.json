@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces placeholder replacement logic, now only replaces the first '%' instead of all occurrences\",\"issues\":[{\"line\":86,\"severity\":\"critical\",\"message\":\"Using a string pattern in mout.string.replace replaces only the first '%' placeholder, so scripts containing multiple '%' will not be fully expanded, leading to incorrect command strings.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1722,
+    "outputTokens": 416
+  }
+}

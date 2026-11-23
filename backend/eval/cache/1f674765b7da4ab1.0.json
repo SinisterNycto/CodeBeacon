@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"PythonItemExporter now only encodes string or bytes values instead of attempting to encode all values\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3729,
+    "outputTokens": 1464
+  }
+}

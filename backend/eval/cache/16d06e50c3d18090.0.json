@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removes the required axis argument from internal DataFrame/Series checks, potentially causing incorrect grouping behavior or runtime errors when grouping on non-default axes.\",\"issues\":[{\"line\":609,\"severity\":\"critical\",\"message\":\"obj._check_label_or_level_ambiguity is called without the required axis argument; if the method does not provide a default, this will raise a TypeError and crash groupby.\"},{\"line\":612,\"severity\":\"critical\",\"message\":\"obj._is_level_reference is called without the axis argument; without the correct axis it may return wrong results, leading to mis‑identifying level references and producing incorrect groupings.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1316,
+    "outputTokens": 742
+  }
+}

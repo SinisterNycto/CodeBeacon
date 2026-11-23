@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Renames the logger entry from \\\"root\\\" to \\\"sanic.root\\\" in the default logging configuration dictionary.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1229,
+    "outputTokens": 597
+  }
+}

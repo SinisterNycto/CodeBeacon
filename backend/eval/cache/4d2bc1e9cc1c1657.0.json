@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change updates internal DataFrame checks to pass the current axis argument when validating label ambiguity and level references.\",\"issues\":[{\"line\":609,\"severity\":\"critical\",\"message\":\"Passing axis to _check_label_or_level_ambiguity narrows the ambiguity check to a single axis, allowing ambiguous labels that exist on both index and columns to be silently accepted and resulting in incorrect grouping behavior.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1324,
+    "outputTokens": 1090
+  }
+}

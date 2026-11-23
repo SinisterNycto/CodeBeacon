@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Implements generic set_inverted in Axis and removes subclass overrides, but uses set_view_interval which may not propagate changes to shared axes\",\"issues\":[{\"line\":1009,\"severity\":\"critical\",\"message\":\"Using set_view_interval with ignore=True bypasses shared‑axis updates that the previous subclass implementations performed via axes.set_xlim/set_ylim, so calling set_inverted on a shared axis will not correctly update the linked axes, leading to inconsistent limits\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3256,
+    "outputTokens": 848
+  }
+}

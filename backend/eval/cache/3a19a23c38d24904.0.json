@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change replaces the handling of fix ranges where the start index is larger than the end index, setting lastPos to the end instead of the max, which can cause duplicated text in the output.\",\"issues\":[{\"line\":111,\"severity\":\"critical\",\"message\":\"If a fix has a reversed range (start > end), setting lastPos to end causes the slice on the next iteration to include the text between end and start again, leading to duplicated or incorrect output (regression of issue #8116).\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1963,
+    "outputTokens": 687
+  }
+}

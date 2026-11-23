@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change broadens the regex patterns to capture any characters inside double quotes for the unknown pip command and suggested command.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 933,
+    "outputTokens": 574
+  }
+}
