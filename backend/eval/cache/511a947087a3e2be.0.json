@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the assignment of the user‑specified max_redirects to the requests session, so the CLI option is ignored.\",\"issues\":[{\"line\":42,\"severity\":\"critical\",\"message\":\"User‑specified max_redirects is ignored because the line setting requests_session.max_redirects was removed, causing redirects to use the default limit (30) instead of the value from args.max_redirects.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2046,
+    "outputTokens": 654
+  }
+}

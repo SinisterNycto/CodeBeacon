@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removing the dependency_overrides_provider argument when constructing APIWebSocketRoute prevents websocket routes from receiving router-level dependency overrides\",\"issues\":[{\"line\":501,\"severity\":\"warning\",\"message\":\"If the router has dependency overrides set, websocket endpoints added via add_api_websocket_route will not apply those overrides, leading to incorrect dependency resolution\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1259,
+    "outputTokens": 782
+  }
+}

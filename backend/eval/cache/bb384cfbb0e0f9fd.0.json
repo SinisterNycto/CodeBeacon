@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removes a comment line in the generic exception handling block, making no functional change to the code.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2602,
+    "outputTokens": 237
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change refactors the `set_inverted` method from specific implementations in `XAxis` and `YAxis` to a generic implementation in the `Axis` base class.\", \"issues\": [{\"line\": 1007, \"severity\": \"critical\", \"message\": \"The new generic `Axis.set_inverted` method uses `self.set_view_interval`, which, unlike the previously used `self.axes.set_xlim` and `self.axes.set_ylim` in subclasses, does not propagate changes to shared axes, potentially breaking shared axis functionality.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 3848,
+    "outputTokens": 126
+  }
+}

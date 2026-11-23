@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change updates the `_recache` method to initialize the `_filled` attribute based on the `_fillstyle` value, rather than always setting it to `True`.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1184,
+    "outputTokens": 47
+  }
+}

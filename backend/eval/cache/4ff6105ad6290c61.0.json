@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change adds the `axis` parameter to calls to `_check_label_or_level_ambiguity` and `_is_level_reference` methods, ensuring they operate on the correct axis.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1338,
+    "outputTokens": 52
+  }
+}

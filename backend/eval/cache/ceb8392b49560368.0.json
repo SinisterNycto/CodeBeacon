@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a comment describing network errors vs bugs in the generic exception handler.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2617,
+    "outputTokens": 482
+  }
+}

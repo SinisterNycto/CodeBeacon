@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the show_choices=False argument from the click.prompt call in read_user_choice, allowing click to display the choice list automatically.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3004,
+    "outputTokens": 468
+  }
+}

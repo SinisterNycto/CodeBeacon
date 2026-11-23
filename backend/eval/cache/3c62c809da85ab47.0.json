@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Simplifies BaseModel handling by always using obj.Config.json_encoders, which unintentionally discards a provided custom_encoder when the model's json_encoders is empty\",\"issues\":[{\"line\":18,\"severity\":\"critical\",\"message\":\"getattr(obj.Config, \\\"json_encoders\\\", custom_encoder) always returns the model's json_encoders attribute (default {}), so the caller‑supplied custom_encoder is ignored if the model defines an empty json_encoders, leading to missing custom encodings and possible incorrect results\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1475,
+    "outputTokens": 670
+  }
+}
