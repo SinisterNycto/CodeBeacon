@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change removes the conditional handling for special attributes within the `__getattribute__` method, causing all attribute accesses to be treated as error codes.\", \"issues\": [{\"line\": 10, \"severity\": \"critical\", \"message\": \"The removal of the `if not code.startswith('__')` check means that special attributes (e.g., `__class__`, `__dict__`) will now attempt to retrieve their value from `err_cls` and format it as an error message, instead of delegating to `super().__getattribute__`. This can lead to `AttributeError` for attributes not present on `err_cls` or incorrect behavior for internal Python attributes.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1139,
+    "outputTokens": 148
+  }
+}

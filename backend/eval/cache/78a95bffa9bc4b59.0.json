@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates URL_REGEXP to allow optional domain and leading slash when parsing URLs in error messages\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2020,
+    "outputTokens": 1823
+  }
+}

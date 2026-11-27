@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change refactors the `set_nodelay` method in `WebSocketHandler` to delegate the call to the `ws_connection` object, introducing an abstract `set_nodelay` method in `WebSocketProtocol` and implementing it in `WebSocketProtocol13`.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 3396,
+    "outputTokens": 67
+  }
+}

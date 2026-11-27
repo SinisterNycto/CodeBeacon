@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change modifies the IOLoop initialization to raise a RuntimeError if an IOLoop is already current when `make_current=True` is explicitly passed.\",\n  \"issues\": []\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1316,
+    "outputTokens": 47
+  }
+}

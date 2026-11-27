@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change modifies the tie-breaking logic in the `filter_spans` function, altering which span is preferred when multiple equally long spans overlap.\", \"issues\": [{\"line\": 669, \"severity\": \"warning\", \"message\": \"The modification to `get_sort_key` changes the tie-breaking rule for `filter_spans`. Previously, among equally long overlapping spans, those starting later were preferred. With this change, spans starting earlier are now preferred. This is a functional change that could alter the output for some inputs and should be explicitly documented in the function's docstring to clarify the new tie-breaking behavior.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1253,
+    "outputTokens": 138
+  }
+}

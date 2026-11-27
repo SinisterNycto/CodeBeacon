@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change modifies the tie-breaking logic in the `filter_spans` function when multiple overlapping spans have the same length.\",\n  \"issues\": [\n    {\n      \"line\": 669,\n      \"severity\": \"warning\",\n      \"message\": \"The change alters the tie-breaking rule for `filter_spans` when multiple overlapping spans have the same length. The original implementation prioritized spans that start earlier, while the new implementation prioritizes spans that start later. This is a functional change that may lead to different results for span filtering and should be justified or documented, potentially requiring an update to the function's docstring.\"\n    }\n  ]\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1252,
+    "outputTokens": 151
+  }
+}

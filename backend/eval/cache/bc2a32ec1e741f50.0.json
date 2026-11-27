@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates the URL regular expression to a generic pattern that no longer restricts matches to the configured hostname and port\",\"issues\":[{\"line\":28,\"severity\":\"warning\",\"message\":\"The new RegExp matches any hostname, so external URLs containing \\\"base/\\\" or \\\"absolute\\\" will be rewritten as internal paths, producing incorrect error messages\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2657,
+    "outputTokens": 1349
+  }
+}
