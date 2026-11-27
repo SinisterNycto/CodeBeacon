@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The get_host_regex method now incorrectly references an undefined variable and fails to filter URL entries from allowed_domains, breaking offsite filtering logic.\",\"issues\":[{\"line\":58,\"severity\":\"critical\",\"message\":\"Reference to undefined variable 'domain' in if statement; this will raise a NameError when get_host_regex is called.\"},{\"line\":67,\"severity\":\"warning\",\"message\":\"URLs are no longer excluded from the domains list, allowing them to be treated as allowed domains and potentially bypassing offsite request filtering.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1570,
+    "outputTokens": 1380
+  }
+}

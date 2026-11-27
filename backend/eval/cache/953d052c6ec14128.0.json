@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change replaces the original handling of BaseModel json_encoders with a direct attribute access and conditional logic that drops custom_encoder support and can raise AttributeError.\",\"issues\":[{\"line\":18,\"severity\":\"critical\",\"message\":\"Accessing obj.Config.json_encoders without using getattr may raise AttributeError if the attribute is not defined on the Config class.\"},{\"line\":18,\"severity\":\"critical\",\"message\":\"The new logic ignores the function's custom_encoder argument when Config.json_encoders is missing or empty, breaking custom encoding functionality.\"},{\"line\":19,\"severity\":\"critical\",\"message\":\"When Config.json_encoders is falsy, the recursive call omits the custom_encoder parameter, losing any custom encoders supplied by the caller.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1599,
+    "outputTokens": 712
+  }
+}

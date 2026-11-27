@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"MetricsHandler.get now calls configure_http_handler on the metrics data instead of the collector, causing an AttributeError.\",\"issues\":[{\"line\":284,\"severity\":\"critical\",\"message\":\"Calling configure_http_handler on the result of generate_latest() (metrics) is incorrect; the method belongs to the metrics collector, leading to runtime error.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 4586,
+    "outputTokens": 548
+  }
+}

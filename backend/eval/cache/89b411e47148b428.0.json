@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes is_categorical_dtype from the exclusion list in is_string_dtype, causing categorical dtypes to be incorrectly identified as string dtypes.\",\"issues\":[{\"line\":602,\"severity\":\"critical\",\"message\":\"is_categorical_dtype was removed from is_excluded_checks, so categorical dtypes (kind \\\"O\\\") are no longer excluded and is_string_dtype will return True for them, breaking expected behavior.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1301,
+    "outputTokens": 357
+  }
+}

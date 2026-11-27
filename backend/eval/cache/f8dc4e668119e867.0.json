@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the supports_masking check and always calls layer.compute_mask, which can produce incorrect mask lists for layers that don’t support masking or have multiple outputs.\",\"issues\":[{\"line\":140,\"severity\":\"critical\",\"message\":\"Calling compute_mask on layers that do not support masking may return a single None mask, leading to a mask list length mismatch with output_tensors for multi‑output layers and causing incorrect mask handling.\"},{\"line\":153,\"severity\":\"critical\",\"message\":\"Same issue for the branch handling multiple input tensors: always invoking compute_mask can yield mismatched mask list sizes for layers without supports_masking, potentially breaking the zip that updates tensor_map.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3687,
+    "outputTokens": 906
+  }
+}

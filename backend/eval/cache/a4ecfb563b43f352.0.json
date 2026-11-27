@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds support for escaped separators in KeyValueType parsing by scanning for escape patterns and ignoring matches inside them.\",\"issues\":[{\"line\":44,\"severity\":\"warning\",\"message\":\"Escape detection treats a separator preceded by an escaped backslash (e.g., \\\"\\\\\\\\:\\\\\\\") as escaped, incorrectly ignoring the separator.\"},{\"line\":51,\"severity\":\"warning\",\"message\":\"The inside_escape check uses start >= estart and end <= eend, which incorrectly marks separators as escaped when they are preceded by an escaped backslash, leading to false positives.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3947,
+    "outputTokens": 2421
+  }
+}

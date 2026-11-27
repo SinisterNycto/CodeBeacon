@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces the default root logger configuration with a custom 'sanic.root' logger, potentially breaking logging for modules that rely on the root logger.\",\"issues\":[{\"line\":9,\"severity\":\"critical\",\"message\":\"The change removes configuration for the default root logger; any loggers that propagate to the root will no longer output logs, leading to silent failures and missing diagnostics.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1162,
+    "outputTokens": 1254
+  }
+}

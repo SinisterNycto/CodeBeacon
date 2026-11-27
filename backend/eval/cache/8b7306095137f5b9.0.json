@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds show_choices=False to click.prompt in read_user_choice.\",\"issues\":[{\"line\":91,\"severity\":\"critical\",\"message\":\"click.prompt may not accept the show_choices argument in older versions of Click, causing a TypeError and breaking the function.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3080,
+    "outputTokens": 525
+  }
+}

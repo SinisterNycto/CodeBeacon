@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds explicit UTF-8 encoding when opening the context JSON file.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1248,
+    "outputTokens": 508
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates auth handling to invoke callbacks earlier and adds command_used property to errors.\",\"issues\":[{\"line\":210,\"severity\":\"critical\",\"message\":\"When the server reports no password is set, the code calls auth_callback with only an error argument (null) and no result, deviating from the expected (err, result) signature and causing callers to miss the authentication result.\"},{\"line\":512,\"severity\":\"critical\",\"message\":\"If return_error is invoked while the command queue is empty, command_obj will be undefined and accessing command_obj.command throws a TypeError, crashing the client.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2345,
+    "outputTokens": 1413
+  }
+}

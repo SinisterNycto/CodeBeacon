@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes sort key in filter_spans to prioritize earlier start for equal-length spans.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1335,
+    "outputTokens": 804
+  }
+}

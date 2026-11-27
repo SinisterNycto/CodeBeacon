@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds an explanatory comment inside the generic exception handler without changing behavior.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2689,
+    "outputTokens": 625
+  }
+}

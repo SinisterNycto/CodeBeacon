@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"MetricsHandler now stores the collector in a variable but calls configure_http_handler on the collector instead of the metrics object\",\"issues\":[{\"line\":285,\"severity\":\"critical\",\"message\":\"configure_http_handler is called on metrics_collector, but the original code called it on the metrics object; this likely raises AttributeError or fails to set HTTP headers correctly\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 4601,
+    "outputTokens": 708
+  }
+}

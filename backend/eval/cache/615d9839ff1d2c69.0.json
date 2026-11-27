@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change mistakenly hard‑codes the cache key string and removes the exported _requestCache property.\",\"issues\":[{\"line\":100,\"severity\":\"critical\",\"message\":\"Cache key is built as the literal string \\\"match[0]?…\\\" instead of using the value of match[0]; this prevents proper caching and can serve wrong badge data for different routes.\"},{\"line\":202,\"severity\":\"critical\",\"message\":\"The module no longer exports the _requestCache property; any code that imports it will receive undefined and may crash or lose access to the cache for testing or runtime purposes.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3041,
+    "outputTokens": 1060
+  }
+}

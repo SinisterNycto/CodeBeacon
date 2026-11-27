@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes register_named_middleware to prepend response middleware instead of appending it\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1385,
+    "outputTokens": 465
+  }
+}

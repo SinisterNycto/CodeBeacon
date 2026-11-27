@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes the sorting key in filter_spans to prefer later-starting spans of equal length, potentially altering overlap handling.\",\"issues\":[{\"line\":669,\"severity\":\"critical\",\"message\":\"Sorting key now prefers later-starting spans of equal length, which may incorrectly select spans when overlaps occur; original logic intended to prefer earlier-starting spans.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1196,
+    "outputTokens": 452
+  }
+}

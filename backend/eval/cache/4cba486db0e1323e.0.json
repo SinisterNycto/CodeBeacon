@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Implements Axis.set_inverted by directly setting the view interval instead of delegating to subclass-specific set_xlim/set_ylim logic.\",\"issues\":[{\"line\":1009,\"severity\":\"warning\",\"message\":\"The new implementation only updates the view interval, omitting the data limits update performed by the previous subclass-specific set_inverted (which called axes.set_xlim/set_ylim). This may break shared‑axis behavior and cause inconsistent limits.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3328,
+    "outputTokens": 708
+  }
+}

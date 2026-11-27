@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Fixes cache key construction and adds export of request cache for testing\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3065,
+    "outputTokens": 791
+  }
+}

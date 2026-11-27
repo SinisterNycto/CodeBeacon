@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removed setting of requests_session.max_redirects from args.max_redirects, causing the max redirects option to be ignored.\",\"issues\":[{\"line\":43,\"severity\":\"warning\",\"message\":\"The removal of requests_session.max_redirects means the CLI --max-redirects option is no longer applied, potentially allowing unlimited redirects and reintroducing redirect loops.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2118,
+    "outputTokens": 753
+  }
+}

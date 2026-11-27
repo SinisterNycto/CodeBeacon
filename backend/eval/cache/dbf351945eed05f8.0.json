@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The update to DocumentArray.doValidate introduces a ReferenceError by calling fn(errors) on sparse entries, where the variable errors is undefined.\",\"issues\":[{\"line\":95,\"severity\":\"critical\",\"message\":\"Variable 'errors' is not defined; the code should likely call fn() or fn(error), otherwise a ReferenceError will be thrown when a sparse array element is encountered.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2974,
+    "outputTokens": 1448
+  }
+}

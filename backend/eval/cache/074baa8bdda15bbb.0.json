@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates _partially_consume_prefix to handle spaces and tabs separately, counting tabs as four columns instead of treating both as a single space.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3036,
+    "outputTokens": 1800
+  }
+}

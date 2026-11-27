@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The changes adjust auth error handling, add explicit auth failure emission, and modify the auth callback invocation while removing an error property assignment in return_error.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2341,
+    "outputTokens": 1133
+  }
+}

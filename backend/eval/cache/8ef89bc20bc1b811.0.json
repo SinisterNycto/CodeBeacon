@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The update changes source decoding to assume ASCII and removes explicit UTF-8 encoding when writing files, potentially breaking Unicode handling.\",\"issues\":[{\"line\":87,\"severity\":\"warning\",\"message\":\"Defaulting to 'ascii' for decoding source bytes discards non‑ASCII characters, causing source code with Unicode to be mis‑decoded or corrupted.\"},{\"line\":133,\"severity\":\"warning\",\"message\":\"Removing the explicit UTF-8 encoding from open() may raise UnicodeEncodeError on Python 3 when writing non‑ASCII characters, and loses the guarantee of consistent file encoding.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2429,
+    "outputTokens": 889
+  }
+}

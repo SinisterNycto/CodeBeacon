@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the fallback to an empty options object, causing a crash when RedisClient is called without an options argument.\",\"issues\":[{\"line\":39,\"severity\":\"critical\",\"message\":\"If options is undefined, JSON.stringify(undefined) returns undefined and JSON.parse(undefined) throws a SyntaxError, so calling RedisClient without an options parameter will crash.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1291,
+    "outputTokens": 371
+  }
+}
