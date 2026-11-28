@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change modifies the DASH manifest parsing logic to update existing format entries with matching format_id instead of always appending new ones, aiming to handle non-unique representation IDs.\", \"issues\": [{\"line\": 2019, \"severity\": \"critical\", \"message\": \"When an existing format is found, its 'fragments' list is completely overwritten by the new 'f['fragments']'. This will lead to data loss if multiple representation blocks contribute fragments to the same format_id, as only the fragments from the last processed block will be retained, preventing complete downloads.\"}, {\"line\": 2011, \"severity\": \"warning\", \"message\": \"The linear search through the 'formats' list using 'next()' for each representation can lead to O(N^2) complexity in the worst case, which might be inefficient for manifests with a large number of formats.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1918,
+    "outputTokens": 184
+  }
+}

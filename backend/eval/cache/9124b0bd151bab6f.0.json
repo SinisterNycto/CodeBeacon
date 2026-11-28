@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change refactors the logic for building the automatic OPTIONS response by introducing a new helper function `appendMethods` that ensures unique methods are added to the options list.\",\"issues\":[]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 2009,
+    "outputTokens": 40
+  }
+}

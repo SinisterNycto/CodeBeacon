@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change alters the placeholder replacement logic in script commands, causing only the first occurrence of the '%' character to be replaced instead of all occurrences.\",\"issues\":[{\"line\":86,\"severity\":\"critical\",\"message\":\"The change from using a global regular expression to a string literal for the `replace` method means that only the first occurrence of '%' in `config.scripts[action]` will be replaced. If a script command contains multiple '%' placeholders, subsequent placeholders will remain unreplaced, leading to incorrect or broken command execution.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1705,
+    "outputTokens": 108
+  }
+}

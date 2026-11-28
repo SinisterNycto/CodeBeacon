@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change modifies the regex in url_basename, allowing '/' in the intermediate segment, which can produce incorrect basename extraction for URLs with multiple path components.\",\"issues\":[{\"line\":1090,\"severity\":\"critical\",\"message\":\"The new regex `(?:[^?#]+/)?` permits '/' characters, breaking the intended behavior of url_basename for URLs with more than one path segment; it may return wrong or empty strings.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1122,
+    "outputTokens": 1112
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The match function now uses a substring check for \\\"ls\\\" which can incorrectly match non‑ls commands.\",\"issues\":[{\"line\":2,\"severity\":\"warning\",\"message\":\"Using \\\"'ls' in command.script\\\" matches any occurrence of the letters ls, causing false positives (e.g., \\\"gls\\\", \\\"list\\\", or commands containing ls in arguments).\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 827,
+    "outputTokens": 546
+  }
+}

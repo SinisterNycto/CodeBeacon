@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds logic to merge duplicate formats by updating existing entries instead of always appending new ones\",\"issues\":[{\"line\":2012,\"severity\":\"critical\",\"message\":\"The generator expression accesses fo['format_id'] without checking that the key exists; if any format dict lacks 'format_id' a KeyError will be raised and not caught, potentially crashing extraction\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1820,
+    "outputTokens": 1062
+  }
+}

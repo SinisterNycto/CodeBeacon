@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change modifies the `install` method to refine how `save`, `saveDev`, and `saveExact` options update the project's JSON dependencies.\",\n  \"issues\": [\n    {\n      \"line\": 89,\n      \"severity\": \"critical\",\n      \"message\": \"The `saveExact` option is no longer included in the initial check, meaning that if only `saveExact` is specified without `save` or `saveDev`, the exact version will not be saved to the project's JSON file.\"\n    },\n    {\n      \"line\": 97,\n      \"severity\": \"critical\",\n      \"message\": \"The `saveExact` logic now only saves the package's `pkgMeta.version`, discarding the original `decEndpoint.source` (e.g., Git URL, local path) which might be crucial for resolving the dependency correctly. This changes the behavior of `saveExact` and can lead to data loss for non-simple dependencies.\"\n    }\n  ]\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1660,
+    "outputTokens": 227
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change tightens the URL basename regex, causing it to fail on URLs with multiple path segments.\",\"issues\":[{\"line\":1090,\"severity\":\"critical\",\"message\":\"The new regex excludes '/' in the intermediate path segment, so url_basename will not match URLs containing more than one path component (e.g., http://example.com/a/b/c), returning an empty string and breaking previous behavior.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1123,
+    "outputTokens": 866
+  }
+}
