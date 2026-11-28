@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removes explicit string conversion when generating slugs in create and publish methods.\",\"issues\":[{\"line\":50,\"severity\":\"warning\",\"message\":\"Calling slugize without ensuring the input is a string may cause errors if data.slug or data.title is null, undefined, or a non‑string type; the previous .toString() forced a string representation.\"},{\"line\":207,\"severity\":\"warning\",\"message\":\"Calling slugize on data.slug without confirming it is a string can throw if data.slug is null, undefined, or a non‑string value; the removed .toString() eliminated the prior coercion.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3910,
+    "outputTokens": 606
+  }
+}

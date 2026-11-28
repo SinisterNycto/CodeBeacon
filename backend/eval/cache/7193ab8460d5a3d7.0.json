@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change expands the save handling logic to include saveExact and alters how dependencies and devDependencies are updated, but introduces incorrect conditional behavior.\",\"issues\":[{\"line\":89,\"severity\":\"critical\",\"message\":\"Including saveExact in the outer condition causes dependencies to be written even when only saveExact is true, which was not intended in the original logic.\"},{\"line\":106,\"severity\":\"critical\",\"message\":\"The else branch always writes to dependencies when saveDev is false, even if the save option is not set, leading to unintended modifications to dependencies.\"},{\"line\":107,\"severity\":\"critical\",\"message\":\"When both save and saveDev are true, the new logic only updates devDependencies and skips updating dependencies, changing previous behavior where both would be updated.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1753,
+    "outputTokens": 1192
+  }
+}

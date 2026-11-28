@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change makes the URL matching RegExp optional for domain and leading slash, altering how error messages are formatted.\",\"issues\":[{\"line\":24,\"severity\":\"warning\",\"message\":\"The new RegExp makes the domain and leading slash optional, which can cause over‑matching (e.g., matching \\\"base\\\" inside unrelated words like \\\"database\\\") and unintended path replacements.\"},{\"line\":30,\"severity\":\"warning\",\"message\":\"RegExp constructor is called with three arguments (pattern, '', 'g'); the third argument is ignored, so the intended global flag is not set, potentially missing multiple replacements.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2092,
+    "outputTokens": 1408
+  }
+}

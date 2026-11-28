@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change simplifies param handling by removing the paramCalled tracking object and error propagation logic, storing only the param value in the called map.\",\"issues\":[{\"line\":316,\"severity\":\"critical\",\"message\":\"The new condition omits checking for a previously stored error, so errors from earlier param callbacks are no longer propagated and are silently ignored.\"},{\"line\":320,\"severity\":\"critical\",\"message\":\"Replacing the stored object with the raw param value discards any error information that was previously kept, preventing proper error handling for subsequent parameters.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1791,
+    "outputTokens": 1550
+  }
+}

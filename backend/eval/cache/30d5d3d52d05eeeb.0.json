@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The cache key construction was changed to a literal string, breaking cache lookup and storage.\",\"issues\":[{\"line\":100,\"severity\":\"critical\",\"message\":\"cacheIndex is built as the literal \\\"match[0]?\\\" instead of using the match[0] variable, causing cache misses and ineffective caching.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3113,
+    "outputTokens": 601
+  }
+}

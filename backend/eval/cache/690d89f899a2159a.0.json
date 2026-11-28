@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds axis argument to internal DataFrame checks for label/level ambiguity and level reference.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1257,
+    "outputTokens": 1327
+  }
+}

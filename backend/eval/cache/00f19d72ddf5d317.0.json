@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes string coercion before converting badge text to uppercase, calling toUpperCase directly on the original values.\",\"issues\":[{\"line\":98,\"severity\":\"critical\",\"message\":\"Calling .toUpperCase() on data.text[0] without ensuring it is a string can throw a TypeError for non‑string values (e.g., numbers, null), breaking badge generation.\"},{\"line\":99,\"severity\":\"critical\",\"message\":\"Same risk for data.text[1]; missing coercion may cause runtime exception.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2500,
+    "outputTokens": 652
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Ensures lastPos is set to the larger of start and end to avoid duplicate text when a fix range is inverted.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2117,
+    "outputTokens": 1196
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change simplifies lastPos assignment after applying a fix, removing special handling for reversed ranges.\",\"issues\":[{\"line\":111,\"severity\":\"critical\",\"message\":\"When a fix has a reversed range (start > end), setting lastPos = end can cause duplicated text because the previous logic that used Math.max(start, end) to avoid duplication was removed.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2035,
+    "outputTokens": 559
+  }
+}

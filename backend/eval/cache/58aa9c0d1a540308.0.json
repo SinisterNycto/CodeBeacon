@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces duplicate-filtering appendMethods with a direct push, potentially adding duplicate methods to the OPTIONS response list.\",\"issues\":[{\"line\":210,\"severity\":\"warning\",\"message\":\"Using options.push.apply without duplicate checks can introduce duplicate HTTP methods in the Allow header for OPTIONS requests, changing previous behavior that filtered duplicates.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1757,
+    "outputTokens": 488
+  }
+}

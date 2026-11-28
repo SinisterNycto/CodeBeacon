@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces unconditional bias addition with conditional bias_add calls in LSTMCell call method.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1669,
+    "outputTokens": 1535
+  }
+}

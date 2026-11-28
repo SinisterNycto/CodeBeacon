@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The URL regular expression was changed to match any domain instead of the configured hostname/port.\",\"issues\":[{\"line\":28,\"severity\":\"warning\",\"message\":\"The new URL_REGEXP now strips URLs from any domain, which can unintentionally modify external URLs that should be left intact, breaking expected behavior for non‑local URLs.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2729,
+    "outputTokens": 456
+  }
+}

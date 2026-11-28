@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The isHomeHelper now treats missing or 'index.html' paths as home, adds a local path variable, and updates the pagination regex to optionally match index.html files.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1884,
+    "outputTokens": 1218
+  }
+}

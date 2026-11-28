@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds .toString() calls when generating slugs in create and publish, but lacks null/undefined checks causing possible TypeError.\",\"issues\":[{\"line\":50,\"severity\":\"critical\",\"message\":\"Calling .toString() on (data.slug || data.title) can throw if both are undefined or null; missing check for missing slug/title.\"},{\"line\":207,\"severity\":\"critical\",\"message\":\"Calling .toString() on data.slug without verifying it exists can throw TypeError when slug is undefined or null.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3916,
+    "outputTokens": 500
+  }
+}

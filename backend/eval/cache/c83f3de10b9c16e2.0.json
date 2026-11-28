@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds 'Reflect' to the list of global objects disallowed from being called as functions.\",\"issues\":[{\"line\":31,\"severity\":\"suggestion\",\"message\":\"This rule will flag any Identifier named 'Reflect', even if it shadows the global object, leading to false positives.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 911,
+    "outputTokens": 1365
+  }
+}

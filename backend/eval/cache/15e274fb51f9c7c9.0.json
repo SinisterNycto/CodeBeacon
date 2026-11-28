@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces direct push of route options with a deduplication helper and adds the helper function\",\"issues\":[{\"line\":497,\"severity\":\"critical\",\"message\":\"appendMethods assumes 'addition' is non‑null and has a .length property; if route._options() returns null or undefined this will throw a TypeError\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1861,
+    "outputTokens": 677
+  }
+}

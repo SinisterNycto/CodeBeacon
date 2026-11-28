@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes automatic addition of the versionKey field to schemas during model compilation.\",\"issues\":[{\"line\":1953,\"severity\":\"warning\",\"message\":\"Removing the versionKey field injection can cause runtime errors or broken versioning when a schema enables versioning but does not explicitly define the versionKey path.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1352,
+    "outputTokens": 798
+  }
+}
