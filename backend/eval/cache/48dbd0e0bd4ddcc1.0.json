@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change moves the closing brace of the Schema constructor function and adds a comment about versioning.\",\"issues\":[{\"line\":87,\"severity\":\"critical\",\"message\":\"The 'Schema' function declaration is incorrectly terminated with '};' instead of '}'. This will cause a syntax error.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1129,
+    "outputTokens": 61
+  }
+}

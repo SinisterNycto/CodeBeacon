@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change modifies the `doValidate` method to attempt to report the first validation error, but it introduces bugs that can cause validation errors to be silently dropped.\",\n  \"issues\": [\n    {\n      \"line\": 95,\n      \"severity\": \"critical\",\n      \"message\": \"If a sparse entry is the last element to be processed, `fn()` is called without passing the `error` variable, potentially signaling success even if a previous document validation failed and set `error`.\"\n    },\n    {\n      \"line\": 104,\n      \"severity\": \"critical\",\n      \"message\": \"The final callback `fn()` is always called without arguments, meaning any validation error stored in the `error` variable will be silently dropped, incorrectly signaling success if an error occurred but was not immediately returned.\"\n    },\n    {\n      \"line\": 101,\n      \"severity\": \"warning\",\n      \"message\": \"The condition `if (err && !error)` means that if an error has already been recorded from a previous document, subsequent errors from other documents are completely ignored and not stored, leading to a loss of information about all but the first error.\"\n    }\n  ]\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 3435,
+    "outputTokens": 270
+  }
+}

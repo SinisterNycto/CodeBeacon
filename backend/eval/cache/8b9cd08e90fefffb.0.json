@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change refactors authentication error handling in `do_auth` to emit errors directly on the client for failed authentication attempts and removes the `command_used` property from error objects in `return_error`.\",\n  \"issues\": [\n    {\n      \"line\": 222,\n      \"severity\": \"critical\",\n      \"message\": \"The `auth_callback` will now only be invoked on successful authentication. If an authentication error occurs (e.g., wrong password), the error is emitted on the client, but the `auth_callback` is never called with the error. This changes the expected error handling flow for users who provided an `auth_callback`, as the original code allowed the callback to receive errors.\"\n    },\n    {\n      \"line\": 511,\n      \"severity\": \"warning\",\n      \"message\": \"Removing `err.command_used = command_obj.command.toUpperCase();` means that error objects returned to callbacks or emitted will no longer contain information about the command that caused the error. This removes valuable debugging context and could break downstream error handling logic that relies on this property.\"\n    }\n  ]\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 2696,
+    "outputTokens": 256
+  }
+}

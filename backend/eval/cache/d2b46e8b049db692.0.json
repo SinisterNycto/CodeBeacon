@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a fallback to return total when iterable is None in __len__, but may return None if both are None.\",\"issues\":[{\"line\":363,\"message\":\"__len__ may return None when both iterable and total are None, causing TypeError when len() is called on the tqdm object.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 3710,
+    "outputTokens": 1746
+  }
+}

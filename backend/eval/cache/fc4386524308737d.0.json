@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces getattr-based retrieval of json_encoders with direct attribute access, potentially causing AttributeError if json_encoders is not defined.\",\"issues\":[{\"line\":18,\"severity\":\"critical\",\"message\":\"Accessing obj.Config.json_encoders without checking for attribute existence can raise AttributeError if json_encoders is not defined in the model's Config.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1460,
+    "outputTokens": 1332
+  }
+}

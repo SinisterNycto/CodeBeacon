@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change introduces a critical bug in cache key generation and removes the internal exposure of the request cache.\",\"issues\":[{\"line\":100,\"severity\":\"critical\",\"message\":\"The `cacheIndex` string literal `match[0]` prevents the actual value of `match[0]` from being interpolated, causing all cache keys to incorrectly start with \\\"match[0]?\\\" instead of the actual request path. This will lead to cache collisions and incorrect cache behavior, effectively breaking the caching mechanism.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 3390,
+    "outputTokens": 103
+  }
+}

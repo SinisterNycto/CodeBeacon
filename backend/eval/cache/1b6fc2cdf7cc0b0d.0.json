@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates the ls_lah rule to match only exact 'ls' or 'ls ' commands without options, improving specificity.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 715,
+    "outputTokens": 1829
+  }
+}

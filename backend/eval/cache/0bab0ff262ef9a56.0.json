@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the regular expression for parsing URLs in error messages to make the protocol, domain, and leading slash optional, allowing for more flexible path matching.\",\n  \"issues\": []\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1994,
+    "outputTokens": 46
+  }
+}

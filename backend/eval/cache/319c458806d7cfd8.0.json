@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change removes explicit string coercion before converting badge text to uppercase for the 'for-the-badge' template.\",\"issues\":[{\"line\":98,\"severity\":\"critical\",\"message\":\"Removing the explicit string coercion `('' + data.text[0])` means that if `data.text[0]` is not already a string (e.g., null, undefined, or a number), calling `.toUpperCase()` will throw a TypeError. The string coercion at lines 116-117 occurs after this point, so it does not prevent this potential runtime error.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 2624,
+    "outputTokens": 121
+  }
+}

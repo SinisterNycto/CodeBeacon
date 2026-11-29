@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change modifies the regular expression used to parse URLs in error messages, making it specific to the configured hostname and port.\",\n  \"issues\": [\n    {\n      \"line\": 29,\n      \"severity\": \"critical\",\n      \"message\": \"The `config.hostname` and `config.port` variables are directly interpolated into the regular expression without escaping special characters. If `config.hostname` contains regex metacharacters (e.g., '.', '+', '*') or if `config.port` were to contain them, this will lead to a malformed regex or incorrect matching behavior.\"\n    },\n    {\n      \"line\": 29,\n      \"severity\": \"warning\",\n      \"message\": \"The `URL_REGEXP` is now hardcoded to match only `config.hostname` and `config.port`. The previous regex was more general, matching any host/port. This change means that URLs in error messages originating from other domains (e.g., CDNs, other local servers) will no longer be processed for domain removal or source map resolution, which could lead to less useful error output. This is a significant functional change that should be explicitly justified or reconsidered.\"\n    }\n  ]\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 2849,
+    "outputTokens": 269
+  }
+}

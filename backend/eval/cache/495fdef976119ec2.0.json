@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change removes an explicit string conversion for object property keys, relying on JavaScript's implicit type coercion instead.\",\"issues\":[{\"line\":414,\"severity\":\"warning\",\"message\":\"Removing `key.toString()` changes the error handling for `null` or `undefined` values returned by `this.read()`. Previously, these would cause a `TypeError`, but now they will be implicitly converted to the strings `\\\"null\\\"` or `\\\"undefined\\\"` when used as property keys. This might mask invalid input or lead to unexpected keys in the decoded object if the protocol expects keys to be non-null/non-undefined strings or numbers.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1188,
+    "outputTokens": 136
+  }
+}

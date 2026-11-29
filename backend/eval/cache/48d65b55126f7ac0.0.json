@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change adds explicit string conversion to slug generation, which introduces a potential runtime error in the `publish` method.\",\"issues\":[{\"line\":207,\"severity\":\"critical\",\"message\":\"Adding `.toString()` to `data.slug` without a nullish coalescing operator (like `data.slug || data.title`) can cause a `TypeError` if `data.slug` is `null` or `undefined`. The previous code would have passed `null` or `undefined` to `slugize`, which would result in a more graceful (though potentially incorrect) slug like 'null' or 'undefined', leading to a 'Draft does not exist' error rather than a crash.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 4727,
+    "outputTokens": 144
+  }
+}
