@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CacheMissError, withCache } from './cache.js';
 import type { GenerateRequest, ModelProvider } from '../model/provider.js';
+import { ReviewParseError } from '../errors.js';
 
 function counting(answers: string[]) {
   const calls: GenerateRequest[] = [];
@@ -82,4 +83,16 @@ test('a replay miss throws CacheMissError and errors are never cached', async ()
   const failing: ModelProvider = { async generate() { throw Object.assign(new Error('busy'), { status: 503 }); } };
   await assert.rejects(withCache(failing, { dir, mode: 'record' }).generate(req), /busy/);
   assert.equal(readdirSync(dir).length, 0);
+});
+
+test('an unreadable answer is recorded too, so reruns and replays fail the same way without asking', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cache-'));
+  let calls = 0;
+  const unreadable: ModelProvider = { async generate() { calls++; throw new ReviewParseError('groq: json_validate_failed'); } };
+  await assert.rejects(withCache(unreadable, { dir, mode: 'record' }).generate(req), ReviewParseError);
+  assert.equal(readdirSync(dir).length, 1);
+
+  await assert.rejects(withCache(unreadable, { dir, mode: 'record' }).generate(req), ReviewParseError);
+  await assert.rejects(withCache(counting([]).provider, { dir, mode: 'replay' }).generate(req), /json_validate_failed/);
+  assert.equal(calls, 1);
 });
