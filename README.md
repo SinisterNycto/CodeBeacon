@@ -1,5 +1,5 @@
 ### PR Review Agent
-> An autonomous AI agent that reviews GitHub Pull Requests using Gemini 2.5 Flash. When a PR is opened, the agent analyzes the diff, posts inline code comments, and logs every review to a dashboard.
+> An autonomous AI agent that reviews GitHub Pull Requests using Gemini or Groq-hosted gpt-oss. When a PR is opened, the agent analyzes the diff, posts inline code comments, and logs every review to a dashboard.
 
 ## 1. Features
 * Automatically reviews new Pull Requests in your GitHub repository.
@@ -9,7 +9,7 @@
 * Auto-refreshing UI to see reviews as they come in.
 
 ## 2. Architecture
-The application follows a robust 3-layer architecture. A Node.js backend acts as a GitHub App webhook receiver, securely processing payloads. It communicates with the Gemini API to analyze the PR diff and stores the results in a PostgreSQL database via Prisma. Finally, a separate Next.js frontend dashboard fetches and visualizes these reviews in real-time.
+The application follows a robust 3-layer architecture. A Node.js backend acts as a GitHub App webhook receiver, securely processing payloads. It communicates with a model API (Gemini or Groq) to analyze the PR diff and stores the results in a PostgreSQL database via Prisma. Finally, a separate Next.js frontend dashboard fetches and visualizes these reviews in real-time.
 
 ## 3. Tech Stack
 
@@ -17,7 +17,7 @@ The application follows a robust 3-layer architecture. A Node.js backend acts as
 | --- | --- |
 | **Frontend** | Next.js 14 (App Router), TypeScript, Tailwind CSS |
 | **Backend** | Node.js, Express, `express-async-errors` |
-| **AI** | Google Gemini API (`gemini-2.5-flash`), `@google/generative-ai` |
+| **AI** | Google Gemini (`@google/genai`) or Groq (gpt-oss), chosen by `MODEL_PROVIDER` |
 | **Database** | PostgreSQL, Prisma ORM |
 | **GitHub Integration** | GitHub Apps API, Octokit (`@octokit/app`, `@octokit/rest`) |
 | **Deployment** | Docker, Docker Compose, GitHub Actions |
@@ -38,7 +38,7 @@ The application follows a robust 3-layer architecture. A Node.js backend acts as
 2. Set up environment variables:
    ```bash
    cp .env.example .env
-   # Edit .env and fill in your Gemini API Key, GitHub App credentials, etc.
+   # Edit .env and fill in your Gemini or Groq API key, GitHub App credentials, etc.
    ```
 
 3. Run the application:
@@ -67,19 +67,52 @@ The application follows a robust 3-layer architecture. A Node.js backend acts as
 ## 5. How it works
 1. **PR opened:** A developer opens a Pull Request on a repository where the GitHub App is installed.
 2. **Webhook fires:** GitHub sends a `pull_request` event payload to the Node.js backend. The backend immediately responds with HTTP 200 to prevent timeouts.
-3. **Gemini reviews:** The backend fetches the PR diff via Octokit and sends it to the Gemini API, asking for a structured JSON code review.
+3. **Model reviews:** The backend fetches the PR diff via Octokit and sends it to the model API, asking for a structured JSON code review.
 4. **Comments posted + dashboard updated:** The backend uses Octokit to post the summary and inline comments back to the PR on GitHub, and then saves the review to the PostgreSQL database which updates the Next.js dashboard.
 
 ### Configure a repository
 Add a `.codebeacon.yml` to the default branch to ignore paths, add review rules, set a severity threshold or turn inline comments off. See [`.codebeacon.example.yml`](.codebeacon.example.yml). Comment `@codebeacon review` on a pull request (with write access) to ask for a full review at any time. How the engine works is in [`docs/design.md`](docs/design.md).
 
-## 6. Future Improvements
+## 6. Evaluation
+How often does the reviewer catch a real bug? The benchmark in [`backend/eval`](backend/eval/README.md) takes 50 real bug fixes from open-source Python and JavaScript projects (from the BugsInPy and BugsJS datasets), reverses each one into a pull request that puts the bug back, and checks whether the review points at the lines the fix changed (within 3 lines).
+
+<!-- eval:start -->
+| Model | Prompt | Cases | Recall | Clean fix flagged | Net recall | Precision | FP / case | Recall (warning+) | Clean fix flagged (warning+) | Net recall (warning+) | Unreadable files | Tokens in / out |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `gemini-2.5-flash` | default | 50 | 92% (46/50) | 28% (14/50) | 68% (34/50) | 100% (64/64) | 0.0 | 92% (46/50) | 24% (12/50) | 72% (36/50) | 0 | 253.7k / 12.2k |
+| `openai/gpt-oss-120b` | focused | 50 | 90% (45/50) | 46% (23/50) | 52% (26/50) | 98% (60/61) | 0.0 | 90% (45/50) | 46% (23/50) | 52% (26/50) | 0 | 218.4k / 90.8k |
+| `openai/gpt-oss-20b` | default | 50 | 74% (37/50) | 26% (13/50) | 52% (26/50) | 98% (49/50) | 0.0 | 74% (37/50) | 22% (11/50) | 56% (28/50) | 9 | 141.4k / 91.3k |
+| `openai/gpt-oss-120b` | checklist | 50 | 92% (46/50) | 56% (28/50) | 40% (20/50) | 97% (69/71) | 0.0 | 92% (46/50) | 56% (28/50) | 40% (20/50) | 0 | 226.2k / 85.1k |
+| `openai/gpt-oss-120b` | default | 50 | 98% (49/50) | 80% (40/50) | 20% (10/50) | 99% (77/78) | 0.0 | 98% (49/50) | 80% (40/50) | 20% (10/50) | 0 | 211.2k / 78.5k |
+<!-- eval:end -->
+
+*Recall*: share of the 50 bugs with at least one finding on the bug. *Clean fix flagged*: each case is also reviewed as its original, correct fix; this is the share of fixes that drew a finding on the lines the fix wrote, a false alarm. *Net recall*: share of cases where the bug was caught and the fix left alone, the number to compare models by. *Precision*: share of findings that are on the bug; it is a lower bound, because a finding that misses the planted bug can still be a real problem. *FP / case*: findings that miss, per case. The *warning+* columns count only `critical` and `warning` findings, what a repo with `severity_threshold: warning` sees. One run per row at temperature 0, so a difference of a case or two is noise; the models may also have seen these well-known fixes in training.
+
+**What the numbers say**
+
+- Recall alone is misleading. `gpt-oss-120b` with the default prompt found 49 of 50 bugs, but also flagged 40 of the 50 correct fixes.
+- Asking for confident defects only (the `focused` prompt) cut its false alarms from 80% to 46% and lost 4 bugs.
+- `gemini-2.5-flash` told buggy from fixed code best (68% net recall), but its free tier allows 20 requests a day, about one or two pull requests.
+- Even the best row raised a false alarm on more than 1 in 4 correct fixes.
+
+**What to run:** on free tiers, `MODEL_PROVIDER=groq` and `REVIEW_PROMPT=focused` with both keys set, so `gemini-2.5-flash` is the fallback. With a paid Gemini key, `gemini-2.5-flash` as the primary (`MODEL_PROVIDER=gemini`, `REVIEW_MODEL=gemini-2.5-flash`). The `focused` prompt was measured on `gpt-oss-120b` only.
+
+Run it yourself with a Groq key in `backend/.env` (on the free tier a full row takes a day or more; the same command resumes where it stopped):
+
+```bash
+cd backend
+npm run eval -- --model openai/gpt-oss-120b --prompt all --control
+```
+
+Every model answer is cached in `backend/eval/cache`, so rerunning a row is free and CI replays a five-case smoke eval with no key (`npm run eval -- --smoke`).
+
+## 7. Future Improvements
 * Implement RAG (Retrieval-Augmented Generation) for full repository context awareness beyond single-file diffs
 * Integrate Slack webhooks for team-wide critical issue notifications
 * Fine-tuned model on company-specific coding standards
 * Redis job queue for handling high webhook volume without blocking
 
-## 7. Known Limitations
+## 8. Known Limitations
 
 **1. Third-Party AI Data Privacy**
 For this portfolio project, the backend is integrated with the public Google Gemini API. In a true enterprise environment, sending proprietary corporate code to a public consumer LLM is a strict security violation. 

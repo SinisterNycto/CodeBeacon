@@ -235,12 +235,88 @@ the patch only and the config is the default.
 
 `model/provider.ts` is the whole interface the reviewer needs: generate JSON
 for a system prompt, a user prompt and a JSON Schema, and report token usage
-(stored in phase 6). `model/gemini.ts` implements it with `@google/genai`.
-Errors keep the HTTP `status`, which is what `isRetryable` reads. The primary
-model falls back to `GEMINI_FALLBACK_MODEL` when Gemini says the model
-doesn't exist (404) or is overloaded (503, which the first real run hit
-repeatedly on the primary model). A 429 is a quota on our key and goes back
-to the queue, as does a 503 from the fallback too.
+(stored in phase 6). Two providers implement it, picked by `MODEL_PROVIDER`:
+`model/gemini.ts` on `@google/genai`, and `model/groq.ts`, a plain `fetch` to
+Groq's OpenAI-compatible endpoint with strict JSON schema output. Errors keep
+the HTTP `status`, which is what `isRetryable` reads. Groq refuses output that
+breaks the schema with `json_validate_failed`; that becomes a
+`ReviewParseError`, the same as unreadable JSON, so the file is asked once
+more and then listed as not reviewed instead of failing the whole run.
+
+The primary model (`REVIEW_MODEL`) falls back to `REVIEW_FALLBACK_MODEL` when
+the provider says the model doesn't exist (404) or is overloaded (503, which
+the first real run hit repeatedly on Gemini). The fallback can run on the
+other provider (`REVIEW_FALLBACK_PROVIDER`, which defaults to the other one
+when both keys are set). Then a used-up quota (429) and a request too large
+for Groq's 8K tokens a minute (413) fall back too, because the other key has
+its own limits: the two free tiers cover for each other. With one provider, a
+429 goes back to the queue, and so does any error from the fallback. Requests
+use temperature 0, so the same change gets the same review.
+
+The two providers' models differ, so a review served by the fallback can read
+differently from one served by the primary. The eval never falls back: its
+numbers belong to the one model named.
+
+The system prompt is one of three named prompts in `review/prompts.ts`
+(`REVIEW_PROMPT`). They differ in what they ask for; all of them keep the line
+number rule, the earlier-findings rule, the repo's rules and the injection
+guard.
+
+## Evaluation
+
+`npm run eval` measures a model and prompt on 50 real bug fixes from
+BugsInPy (Python) and BugsJS (JavaScript). Each fix is reversed into a pull
+request that puts the bug back; the lines the fix touched are the answer key.
+The cases, how they were picked and their licenses are in
+`backend/eval/README.md`; the results are in the README.
+
+- **Same code path as production.** The runner calls `reviewFiles`, the
+  function the worker uses, with the buggy file as the head version. Only the
+  repo settings are fixed (no rules, every severity kept, no earlier findings)
+  and the fallback model is off, so a number belongs to the model named.
+- **Scoring.** A finding hits when it is in a file the fix changed, within 3
+  lines of a ground-truth line; a case is caught when any finding hits.
+  Precision is a lower bound, because a finding that misses the planted bug
+  can still be a real problem.
+- **Clean-fix control.** On small diffs, a reviewer that flags every changed
+  line would score near-perfect recall. `--control` also reviews each case's
+  original fix as a PR; a finding on the lines the fix wrote is a false alarm.
+  Net recall (bug caught, fix left alone) is what models are ranked by. The
+  first 120b run made the need plain: 98% recall and 99% precision on the
+  buggy side alone.
+- **Cache.** Every answer is saved under `backend/eval/cache/`, keyed by a
+  hash of the request (model, prompts, schema, temperature) and how many times
+  the run has asked it. An answer the provider rejects as unreadable is the
+  model's answer too, so it is recorded and fails the same way on replay.
+  Reruns are free, a run stopped by a daily limit picks up where it left off,
+  and the repository holds the answers behind every number in the README.
+- **Smoke eval in CI.** CI replays five cases from the cache with no key and
+  no network and compares the result with `eval/results/smoke.json`. A change
+  to the default prompt or to what the engine sends changes the requests, so
+  the replay misses and CI says to record a fresh run. The smoke set doesn't
+  cover the other two prompts.
+- **Limits.** These projects are famous, so a model may have seen the fixes
+  in training. One run per pair at temperature 0, so a difference of a case or
+  two is noise. A reverted fix can read like an odd change, which may make
+  some bugs easier to spot. Python and JavaScript only, small fixes only.
+
+- **What it found (50 cases a row).** Net recall: `gemini-2.5-flash` 68%,
+  `gpt-oss-120b` focused 52%, `gpt-oss-20b` 52%, `gpt-oss-120b` checklist 40%
+  and default 20%. 120b focused beats 20b at the same net recall because it
+  finds more bugs (90% against 74%) and had no unreadable files (20b had 9).
+  Recommended on free tiers: Groq with the `focused` prompt and Gemini as the
+  fallback, since Gemini's 20 free requests a day can't carry the primary.
+  The code defaults are unchanged; the choice is made in the environment.
+
+## Context size per call
+
+The engine sends each file's head version as context: the whole file under
+400 lines, windows of 25 lines around each hunk otherwise. The cap per call
+depends on the provider (`REVIEW_CONTEXT_CHARS` overrides it): 60 000
+characters on Gemini, 16 000 on Groq, whose free tier allows 8K tokens a
+minute and rejects a bigger single request with a 413 that no retry fixes.
+A short file that would go over the cap falls back to windows instead of
+being cut off at the cap, which could drop the change itself.
 
 ## Known limits
 

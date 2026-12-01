@@ -15,10 +15,13 @@ review engine production uses and counts how many bugs the reviewer finds.
 - `candidates.json`: every bug that passed the filters when the benchmark was
   built, and how many were rejected for each reason (the rejection counts
   include the two excluded projects below).
-- `cache/`: recorded model answers, keyed by a hash of the request. They make
-  reruns free and let CI replay a run without an API key.
+- `cache/`: recorded model answers, keyed by a hash of the request, including
+  answers the provider rejected as unreadable. They make reruns free and let
+  CI replay a run without an API key.
 - `results/`: one file per model and prompt, written by `npm run eval`.
-- `smoke.json`: the cases, model and prompt CI replays.
+- `smoke.json`: the provider, model, prompt, control flag and cases CI replays.
+  After an intended change, record the new requests with a live run, then
+  `npm run eval -- --smoke --update`.
 
 ## How the cases were chosen
 
