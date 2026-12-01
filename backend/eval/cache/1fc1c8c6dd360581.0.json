@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"reject\",\"argument\":\"\",\"reason\":\"Config.json_encoders is defined by default in Pydantic's BaseConfig, so accessing it will not raise AttributeError even when not overridden.\",\"start_line\":18}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1162,
+    "outputTokens": 528
+  }
+}

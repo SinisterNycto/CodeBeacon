@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Appending formats without checking for existing format_id can create duplicate entries, causing redundant downloads or wrong format selection.\",\"start_line\":2015}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1619,
+    "outputTokens": 492
+  }
+}

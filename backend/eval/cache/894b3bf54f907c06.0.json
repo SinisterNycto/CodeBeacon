@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"return_error accesses command_obj.command without verifying command_obj is defined, so an empty command_queue causes a TypeError.\",\"start_line\":512}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1560,
+    "outputTokens": 307
+  }
+}

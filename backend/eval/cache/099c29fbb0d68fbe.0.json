@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"reject\",\"argument\":\"\",\"reason\":\"The rule is documented to only flag Math and JSON, and the diff correctly removes Reflect, so the claim is unfounded.\",\"start_line\":1}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 851,
+    "outputTokens": 385
+  }
+}

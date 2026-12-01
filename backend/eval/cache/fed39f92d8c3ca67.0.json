@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"The new regex replaces [^?#]+ with [^/?#]+, disallowing '/' in the optional preceding segment, so for URLs like http://example.com/a/b/c it captures \\\"b\\\" instead of the final segment \\\"c\\\".\",\"start_line\":1090}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 976,
+    "outputTokens": 574
+  }
+}

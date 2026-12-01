@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"The overridden __getattribute__ intercepts all attribute accesses, including dunder attributes, and forwards them to err_cls, which can cause missing attributes or incorrect values, breaking normal introspection.\",\"start_line\":1}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1218,
+    "outputTokens": 1110
+  }
+}

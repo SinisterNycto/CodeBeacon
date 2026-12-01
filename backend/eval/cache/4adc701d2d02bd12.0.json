@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"reject\",\"argument\":\"\",\"reason\":\"Escaping double quotes in a raw string does not prevent matching the quote, so the regex can still find the command and the claim is incorrect.\",\"start_line\":1}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 845,
+    "outputTokens": 517
+  }
+}

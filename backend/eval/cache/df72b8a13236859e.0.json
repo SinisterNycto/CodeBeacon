@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"The new __len__ implementation unconditionally calls len(self.iterable), causing a TypeError when iterable is None, whereas the previous code returned self.total in that case.\",\"start_line\":363}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1807,
+    "outputTokens": 241
+  }
+}

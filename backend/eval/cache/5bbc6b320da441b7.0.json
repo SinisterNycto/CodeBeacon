@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Removing explicit UTF-8 encoding can cause UnicodeDecodeError on systems where the default encoding is not UTF-8\",\"start_line\":85}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1268,
+    "outputTokens": 302
+  }
+}

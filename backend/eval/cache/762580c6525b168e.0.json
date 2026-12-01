@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Config.hostname is concatenated into the RegExp pattern without escaping, so a hostname containing regex metacharacters can produce an invalid pattern and throw a SyntaxError at load time.\",\"start_line\":28}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1339,
+    "outputTokens": 300
+  }
+}

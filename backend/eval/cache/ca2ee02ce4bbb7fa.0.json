@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"The new assertion checks ws_connection, which can be None after on_connection_close while self.stream may still exist, so set_nodelay can raise AssertionError that didn’t occur before.\",\"start_line\":561}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1525,
+    "outputTokens": 1172
+  }
+}

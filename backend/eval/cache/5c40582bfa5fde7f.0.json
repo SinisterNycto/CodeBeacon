@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Defaulting to ASCII can replace non‑ASCII bytes, corrupting source display.\",\"start_line\":87}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1465,
+    "outputTokens": 256
+  }
+}

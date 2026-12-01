@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Changing from appendleft to append reverses the intended LIFO order for named response middleware, potentially causing incorrect response handling.\",\"start_line\":656}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1256,
+    "outputTokens": 262
+  }
+}

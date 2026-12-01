@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Changing tab handling to add 4 columns instead of 1 alters column tracking and can cause incorrect indent detection for code using tabs.\",\"start_line\":1}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1207,
+    "outputTokens": 450
+  }
+}

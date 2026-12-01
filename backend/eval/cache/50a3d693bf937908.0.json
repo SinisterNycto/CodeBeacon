@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Setting lastPos to end when start>end allows the next slice to re‑include the text between end and start, reproducing the duplication bug described in issue #8116.\",\"start_line\":111}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1087,
+    "outputTokens": 474
+  }
+}

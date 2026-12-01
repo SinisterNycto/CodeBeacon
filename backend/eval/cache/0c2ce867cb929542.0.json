@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Removing the explicit UTF-8 encoding can cause UnicodeEncodeError when non‑ASCII characters are written on systems whose default locale encoding is not UTF‑8.\",\"start_line\":1}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1338,
+    "outputTokens": 266
+  }
+}

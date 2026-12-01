@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"reject\",\"argument\":\"\",\"reason\":\"Base Keras layers provide a default compute_mask that returns None, so calling it unconditionally does not raise NotImplementedError.\",\"start_line\":153}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1439,
+    "outputTokens": 430
+  }
+}

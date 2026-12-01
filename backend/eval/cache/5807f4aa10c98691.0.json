@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Variable 'errors' is undefined leading to a ReferenceError when a sparse array element is processed.\",\"start_line\":95}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1300,
+    "outputTokens": 220
+  }
+}

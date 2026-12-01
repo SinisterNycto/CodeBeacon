@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"reject\",\"argument\":\"\",\"reason\":\"The regex correctly excludes separators preceded by a backslash, so escaped separators are intentionally ignored and no ParseError occurs erroneously.\",\"start_line\":1}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1431,
+    "outputTokens": 577
+  }
+}

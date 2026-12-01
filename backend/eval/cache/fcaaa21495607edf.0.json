@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"The new regex now mandates an http:// prefix, so URLs like '/base/...' will not match and path resolution will fail.\",\"start_line\":1}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1290,
+    "outputTokens": 255
+  }
+}

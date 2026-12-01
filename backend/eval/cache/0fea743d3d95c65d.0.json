@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Subtracting nextToken.loc.start.column from nextToken.start can produce an end offset earlier than openBrace.end, making the range start greater than end and causing a fixer error.\",\"start_line\":191}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1146,
+    "outputTokens": 448
+  }
+}

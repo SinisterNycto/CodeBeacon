@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Calling _is_level_reference without the required axis can mis‑detect level references and produce wrong groupings\",\"start_line\":612}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1225,
+    "outputTokens": 601
+  }
+}
