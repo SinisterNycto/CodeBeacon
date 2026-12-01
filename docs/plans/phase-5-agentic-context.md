@@ -37,6 +37,10 @@ Three runs on the same 50 cases, gpt-oss-120b, `focused`, clean-fix control:
 
 Three cases is the smallest step taken as more than run-to-run noise. The verifier prompt is written once, with at most one revision after reading failures; any revision is reported, because it is tuned on the benchmark itself.
 
+**Changes after the first live trials (2026-12-01), before the full tools run:**
+- Mechanism fix: asked to pick `read_file` or `search_code`, gpt-oss tried a native function call and Groq answered 400 `tool_use_failed`. The actions are now `need_file`, `need_search` and `need_references`, and that error counts as unreadable output.
+- The one prompt revision: with the choice left open the model gave verdicts from the diff and never looked anything up, so the tools run would have measured nothing. The first turn must now be a lookup. This was decided from whether tools were used, on a handful of cases, not from scores.
+
 ## Review Focus
 
 - A model that never gives a verdict must not loop or silently drop the finding. (Task 2 test)

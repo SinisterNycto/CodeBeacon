@@ -7,7 +7,7 @@
  * budget or unreadable output keeps it. Rate limits and outages are thrown.
  */
 import { INJECTION_GUARD } from './prompts.js';
-import { runTool, TOOL_NAMES, type RepoSnapshot, type ToolName } from './tools.js';
+import { runTool, type RepoSnapshot, type ToolName } from './tools.js';
 import { wrapUntrustedDiff } from '../safety.js';
 import { ReviewParseError } from '../errors.js';
 import type { Logger } from '../logger.js';
@@ -47,7 +47,13 @@ export interface Verifier {
 }
 
 const VERDICTS = ['confirm', 'reject'] as const;
-type Action = ToolName | (typeof VERDICTS)[number];
+/**
+ * What the model answers to get a tool run. Named as requests, not functions:
+ * with names like "search_code", gpt-oss tries a native function call, which
+ * the API rejects.
+ */
+const REQUESTS = { need_file: 'read_file', need_search: 'search_code', need_references: 'find_references' } satisfies Record<string, ToolName>;
+type Action = keyof typeof REQUESTS | (typeof VERDICTS)[number];
 
 function actionSchema(actions: readonly string[]) {
   return {
@@ -63,11 +69,11 @@ function actionSchema(actions: readonly string[]) {
   };
 }
 
-const TOOL_HELP = `You may look at the rest of the repository first, one call per answer, at most ${MAX_TURNS - 1} calls:
-- "read_file": "argument" is a repository path, "start_line" where to start reading.
-- "search_code": "argument" is a literal string to find in every file.
-- "find_references": "argument" is a function, class or variable name.
-Look up what the claim depends on: the callers, the definition of what is called, the value that is assumed.`;
+const TOOL_HELP = `Before deciding, ask to be shown more of the repository: one request per answer, at least one and at most ${MAX_TURNS - 1}. You have no functions to call: a request is the same JSON object with one of these as "action", and the next message shows what was found.
+- "need_file": "argument" is a repository path, "start_line" where to start reading.
+- "need_search": "argument" is a literal string to find in every file.
+- "need_references": "argument" is a function, class or variable name.
+Ask for what the claim depends on and you can't see yet: the callers, the definition of what is called, the value that is assumed.`;
 
 function systemPrompt(tools: boolean): string {
   return `You are checking one defect that another reviewer claims a pull request introduces. The claim may be wrong.
@@ -161,7 +167,10 @@ export function createVerifier(
 
       for (let turn = 1; turn <= turnLimit; turn += 1) {
         const last = turn === turnLimit;
-        const actions = last ? VERDICTS : [...TOOL_NAMES, ...VERDICTS];
+        // With tools the first answer must be a lookup: left to choose, the model
+        // decides from the diff alone and never looks.
+        const requests = Object.keys(REQUESTS);
+        const actions = last ? VERDICTS : turn === 1 ? requests : [...requests, ...VERDICTS];
         let answer: Answer;
         try {
           answer = await ask(userPrompt(base, results, budget, last), actions);
@@ -173,9 +182,10 @@ export function createVerifier(
         if (answer.action === 'confirm' || answer.action === 'reject') {
           return { keep: answer.action === 'confirm', reason: answer.reason, turns: turn, calls };
         }
-        const label = `${answer.action} ${answer.argument}`;
+        const name = REQUESTS[answer.action];
+        const label = `${name} ${answer.argument}`;
         calls.push(label);
-        const output = await runTool(input.snapshot, { name: answer.action, argument: answer.argument, startLine: answer.startLine });
+        const output = await runTool(input.snapshot, { name, argument: answer.argument, startLine: answer.startLine });
         results.push(`Result of ${cut(label, 200)}:\n${output}`);
       }
       return { keep: true, reason: 'no verdict within the turn budget', turns: turnLimit, calls };

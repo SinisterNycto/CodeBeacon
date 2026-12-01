@@ -84,6 +84,14 @@ test('output that fails the schema (json_validate_failed) is an unreadable answe
   );
 });
 
+test('a model that tries to call a tool it was not given is an unreadable answer', async () => {
+  const { fetch } = fakeFetch(() => ({
+    status: 400,
+    body: { error: { message: 'Tool choice is none, but model called a tool', type: 'invalid_request_error', code: 'tool_use_failed' } },
+  }));
+  await assert.rejects(createGroqProvider({ apiKey: 'k' }, { fetch }).generate(ask), (error) => error instanceof ReviewParseError);
+});
+
 test('another 400 is a plain error that is not retried', async () => {
   const { fetch } = fakeFetch(() => ({ status: 400, body: { error: { message: 'bad schema', code: 'invalid_request_error' } } }));
   await assert.rejects(

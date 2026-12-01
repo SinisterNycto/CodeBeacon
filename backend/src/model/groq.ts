@@ -58,7 +58,9 @@ export function createGroqProvider(
         const message = body?.error?.message ?? `Groq answered ${response.status}`;
         // The model's output didn't fit the schema: the same as unreadable
         // JSON, so the reviewer asks once more and then skips the file.
-        if (body?.error?.code === 'json_validate_failed') throw new ReviewParseError(`groq: ${message}`);
+        // gpt-oss sometimes reaches for a function call of its own instead.
+        const code = body?.error?.code;
+        if (code === 'json_validate_failed' || code === 'tool_use_failed') throw new ReviewParseError(`groq: ${message}`);
         const status = response.ok ? 502 : response.status;
         throw new ModelHttpError(`groq ${status}: ${message}`, status, retryAfter(response));
       }

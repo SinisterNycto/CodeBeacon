@@ -150,7 +150,7 @@ function verifyingProvider(error?: Error) {
       if (error) throw error;
       verifierPrompts.push(request.prompt);
       const first = !request.prompt.includes('Result of');
-      const action = first ? 'search_code' : request.prompt.includes('demo/core.py:2: if x >= 0:') ? 'reject' : 'confirm';
+      const action = first ? 'need_search' : request.prompt.includes('demo/core.py:2: if x >= 0:') ? 'reject' : 'confirm';
       const text = JSON.stringify({ action, argument: first ? 'if x' : '', start_line: 1, reason: 'looked' });
       return { text, model: request.model, usage: { inputTokens: 5, outputTokens: 1 } };
     },

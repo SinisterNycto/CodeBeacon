@@ -80,8 +80,8 @@ left out and counted separately.
 
 With `--verify`, every finding is checked once more before it is scored, and
 only an explicit rejection drops it. `--verify no-tools` is one extra call per
-finding; `--verify tools` lets the checker read and search the repository for
-up to three calls first. `npm run eval:repos` downloads each project at its
+finding; `--verify tools` makes the checker read or search the repository at
+least once, and up to three times, before it decides. `npm run eval:repos` downloads each project at its
 buggy commit into `eval/repos/` (not committed) for those tools; the files the
 case changes are replaced by the version under review. Rejected findings are
 kept in the result file with the reason. A replay of a tools run needs the same
