@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Fixes undefined variable by using the provided output path when opening the log file for appending\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1244,
+    "outputTokens": 505
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change replaces the correct variable `output` with undefined `output_path`, causing a NameError when a file path is used for output.\",\"issues\":[{\"line\":26,\"severity\":\"critical\",\"message\":\"`output_path` is not defined; the code should use the `output` parameter, otherwise calling get_write_function with a path raises a NameError.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1312,
+    "outputTokens": 351
+  }
+}

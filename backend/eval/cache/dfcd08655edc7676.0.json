@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change modifies the `get_host_regex` method to correctly filter out URLs from the `allowed_domains` list, ensuring that only valid domains are used to construct the host regex.\",\n  \"issues\": []\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1485,
+    "outputTokens": 54
+  }
+}

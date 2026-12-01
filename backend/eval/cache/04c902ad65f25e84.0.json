@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"MetricsHandler now calls configure_http_handler on the generated metrics object instead of the collector, causing a runtime error when metrics are present\",\"issues\":[{\"line\":284,\"severity\":\"critical\",\"message\":\"metrics.configure_http_handler(self) is called on the result of generate_latest (likely a bytes/string), which lacks that method, leading to AttributeError and server crash when metrics are non‑empty\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 4514,
+    "outputTokens": 630
+  }
+}

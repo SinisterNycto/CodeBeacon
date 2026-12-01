@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"PythonItemExporter now always encodes values to bytes or unicode, breaking handling of non‑string types\",\"issues\":[{\"line\":277,\"severity\":\"critical\",\"message\":\"to_bytes is called on values that are not text or bytes (e.g., int, float), causing a TypeError and crashing serialization\"},{\"line\":279,\"severity\":\"critical\",\"message\":\"to_unicode is called on values that are not text or bytes, raising a TypeError and breaking export of non‑string fields\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3718,
+    "outputTokens": 864
+  }
+}

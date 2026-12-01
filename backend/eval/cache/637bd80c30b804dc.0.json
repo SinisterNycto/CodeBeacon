@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change modifies the default logging configuration to target the global root logger instead of the specific \\\"sanic.root\\\" logger.\", \"issues\": [{\"line\": 9, \"severity\": \"critical\", \"message\": \"Changing the logger name from \\\"sanic.root\\\" to \\\"root\\\" in the configuration means that `logging.getLogger(\\\"sanic.root\\\")` at line 56 will no longer be configured by these defaults, leading to unconfigured logging for the main Sanic logger. Additionally, configuring the global \\\"root\\\" logger directly might have unintended side effects on other parts of the application.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1105,
+    "outputTokens": 129
+  }
+}

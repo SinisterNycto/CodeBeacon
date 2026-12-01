@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change removes the automatic addition of the version key field to the schema during model compilation.\",\"issues\":[{\"line\":1953,\"severity\":\"critical\",\"message\":\"The removal of the versioning logic means that the `versionKey` field will no longer be automatically added to the schema if it's not explicitly defined. This could lead to broken optimistic locking mechanisms and data integrity issues if applications rely on automatic versioning. This change should be accompanied by a clear explanation of how versioning is now handled or if it's being deprecated.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1243,
+    "outputTokens": 114
+  }
+}

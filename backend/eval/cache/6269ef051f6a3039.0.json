@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change removes a `FIXME` comment regarding a known bug in the `padded-blocks` rule's auto-fixer.\",\n  \"issues\": [\n    {\n      \"line\": 191,\n      \"severity\": \"critical\",\n      \"message\": \"The `FIXME` comment at line 190 was removed, but the underlying bug it described (invalid range for `fixer.replaceTextRange` where the start of the range can be greater than the end) still exists. This can occur when `openBrace` is followed by a comment on the same line, and then further content causes `blockHasTopPadding` to be true, leading to `openBrace.end` being greater than `nextToken.start - nextToken.loc.start.column`. Removing the comment hides a known issue without resolving it, which can lead to `ESLint` throwing an error during auto-fix.\"\n    }\n  ]\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 3414,
+    "outputTokens": 212
+  }
+}

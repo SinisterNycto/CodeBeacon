@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces the single‑occurrence placeholder replacement with a global RegExp to substitute all '%' characters in script commands.\",\"issues\":[{\"line\":86,\"severity\":\"warning\",\"message\":\"Using a global RegExp to replace '%' may unintentionally replace percent signs that are not meant as placeholders (e.g., Windows env vars), altering script behavior.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1671,
+    "outputTokens": 780
+  }
+}

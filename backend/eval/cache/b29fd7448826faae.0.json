@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Simplifies param processing by removing paramCalled tracking and adds a shortcut to skip already‑processed params, storing raw param values in the called map.\",\"issues\":[{\"line\":316,\"severity\":\"critical\",\"message\":\"Changing called[name] to store the raw param value (instead of an object with .val) may break other code that expects called[name] to be an object, causing a TypeError when accessing .val or .err elsewhere.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1719,
+    "outputTokens": 2207
+  }
+}

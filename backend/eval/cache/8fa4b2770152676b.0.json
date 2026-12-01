@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change refines the matching logic for the `ls_lah` rule to ensure it only applies to commands that explicitly start with 'ls' or are exactly 'ls', preventing incorrect matches for commands where 'ls' appears as a substring.\",\n  \"issues\": []\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 544,
+    "outputTokens": 64
+  }
+}

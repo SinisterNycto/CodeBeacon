@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change updates the regular expression in the `url_basename` function to correctly extract the basename from URLs that contain multiple path segments.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 943,
+    "outputTokens": 36
+  }
+}

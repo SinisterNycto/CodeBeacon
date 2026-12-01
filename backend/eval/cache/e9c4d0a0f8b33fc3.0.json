@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds .toString() conversion when generating slugs in create and publish, which can throw if slug or title is undefined\",\"issues\":[{\"line\":50,\"severity\":\"critical\",\"message\":\"Calling .toString() on (data.slug || data.title) will throw if both are undefined, breaking post creation\"},{\"line\":207,\"severity\":\"critical\",\"message\":\"Calling .toString() on data.slug will throw if slug is undefined, breaking post publishing\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3777,
+    "outputTokens": 441
+  }
+}

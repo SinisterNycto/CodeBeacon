@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change prevents `click.prompt` from redundantly displaying choices that are already included in the prompt message.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 3489,
+    "outputTokens": 31
+  }
+}

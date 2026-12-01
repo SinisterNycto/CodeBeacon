@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes string coercion before uppercasing badge text, potentially causing runtime errors when non-string values are provided.\",\"issues\":[{\"line\":98,\"message\":\"Calling toUpperCase on data.text[0] without ensuring it's a string can throw a TypeError if data.text[0] is null, undefined, or a non-string value.\",\"severity\":\"critical\"},{\"line\":99,\"message\":\"Calling toUpperCase on data.text[1] without ensuring it's a string can throw a TypeError if data.text[1] is null, undefined, or a non-string value.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 2361,
+    "outputTokens": 1991
+  }
+}

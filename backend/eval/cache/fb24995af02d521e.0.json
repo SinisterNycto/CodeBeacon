@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates filter_spans to sort spans by length and then earlier start (using a negative start in the sort key).\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1196,
+    "outputTokens": 598
+  }
+}

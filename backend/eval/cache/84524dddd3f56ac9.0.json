@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds explicit UTF-8 encoding to the temporary file used by dump_to_file.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1380,
+    "outputTokens": 308
+  }
+}

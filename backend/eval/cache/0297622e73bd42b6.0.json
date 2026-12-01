@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change modifies the criteria for determining which task parameters can be filled by positional arguments.\",\n  \"issues\": [\n    {\n      \"line\": 334,\n      \"severity\": \"critical\",\n      \"message\": \"The logic for determining positional parameters has changed from `p.significant` to `not p.is_global`. This is a significant behavioral change that can break existing task definitions: 1. Parameters that are `significant` but also `is_global` will no longer be fillable by positional arguments, leading to `UnknownParameterException` for existing users. 2. Parameters that are `not significant` but also `not is_global` will now be fillable by positional arguments, potentially allowing non-core parameters to be set positionally, which could lead to confusion or unintended task instantiation.\"\n    }\n  ]\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1397,
+    "outputTokens": 187
+  }
+}

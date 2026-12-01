@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change narrows the save handling condition to only save or saveDev, removes source-prefixed version handling for saveExact, and drops the fallback dependency addition when only saveExact is set.\",\"issues\":[{\"line\":89,\"severity\":\"critical\",\"message\":\"The condition no longer checks that._options.saveExact, so the saveExact option is ignored unless save or saveDev is also true, breaking exact version pinning.\"},{\"line\":96,\"severity\":\"warning\",\"message\":\"Simplified saveExact handling always writes only the version, discarding the original logic that prefixes the source when decEndpoint.name differs from decEndpoint.source, potentially resulting in incorrect dependency specifications.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1708,
+    "outputTokens": 1081
+  }
+}

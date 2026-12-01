@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change adds a `FIXME` comment to document an existing bug in the autofix logic for removing top padding within blocks.\",\n  \"issues\": [\n    {\n      \"line\": 192,\n      \"severity\": \"warning\",\n      \"message\": \"The added `FIXME` comment indicates a critical bug in the autofix logic on line 194, where `fixer.replaceTextRange` might receive an invalid range (`start > end`). This issue should be addressed directly in this pull request, as leaving a known broken autofix is detrimental to the rule's reliability and user experience.\"\n    }\n  ]\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 3473,
+    "outputTokens": 146
+  }
+}

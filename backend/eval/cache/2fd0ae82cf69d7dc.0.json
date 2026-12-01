@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces previous dict‑copy/append logic with a linear search to merge duplicate format entries, updating existing formats in place.\",\"issues\":[{\"line\":2011,\"severity\":\"warning\",\"message\":\"The generator expression accesses fo['format_id'] directly; if any format dict lacks this key a KeyError will be raised and not caught, causing the extractor to crash.\"},{\"line\":2010,\"severity\":\"warning\",\"message\":\"Using a linear search (next over formats) for each representation results in O(N^2) time complexity, which can significantly slow processing of manifests with many formats.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1681,
+    "outputTokens": 1169
+  }
+}

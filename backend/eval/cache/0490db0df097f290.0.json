@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a conditional import of io.open for Python 2, changes default source decoding to UTF‑8, and writes files using UTF‑8 encoding.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2463,
+    "outputTokens": 908
+  }
+}

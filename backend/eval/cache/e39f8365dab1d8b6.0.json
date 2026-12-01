@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates tenumerate to pass start to enumerate instead of tqdm_class, potentially altering progress bar behavior.\",\"issues\":[{\"line\":41,\"severity\":\"critical\",\"message\":\"The start argument is no longer forwarded to tqdm_class; if tqdm_class requires a start parameter this will raise a TypeError, and even if it accepts it the progress bar will always start at 0, breaking backward compatibility and potentially misrepresenting progress.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1396,
+    "outputTokens": 1124
+  }
+}

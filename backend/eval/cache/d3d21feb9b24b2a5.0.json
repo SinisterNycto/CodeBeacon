@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a guard in __getattribute__ to only format non-dunder attributes as error codes and delegate dunder attributes to the superclass\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1260,
+    "outputTokens": 1336
+  }
+}

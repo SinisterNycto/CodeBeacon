@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"The change refactors the `set_nodelay` method in `WebSocketHandler` to directly interact with the underlying I/O stream, removing the abstract `set_nodelay` method from `WebSocketProtocol` and its implementation in `WebSocketProtocol13`.\",\n  \"issues\": []\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 3266,
+    "outputTokens": 71
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates isHomeHelper to treat index.html as home and adjust pagination regex to optionally match index.html at the end\",\"issues\":[{\"line\":34,\"severity\":\"critical\",\"message\":\"The regex string uses \\\"index\\\\.html\\\" but the backslash is lost in the JavaScript string, so the dot is not escaped; the pattern will match \\\"indexXhtml\\\" etc., causing incorrect home page detection.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1745,
+    "outputTokens": 1388
+  }
+}

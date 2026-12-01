@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removed the PY2 compatibility flag definition, potentially causing NameError for code that expects PY2 to exist.\",\"issues\":[{\"line\":10,\"severity\":\"warning\",\"message\":\"The variable PY2 is no longer defined; external modules or code that import pysnooper.pycompat and reference PY2 will raise a NameError.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1041,
+    "outputTokens": 610
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a dependency_overrides_provider argument when constructing APIWebSocketRoute, which likely does not accept this parameter, causing a runtime TypeError.\",\"issues\":[{\"line\":505,\"severity\":\"critical\",\"message\":\"APIWebSocketRoute constructor probably does not have a dependency_overrides_provider parameter, so passing it will raise an unexpected keyword argument error at runtime.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1230,
+    "outputTokens": 456
+  }
+}

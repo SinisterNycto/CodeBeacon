@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes stray comment lines and an extraneous closing brace, adding a proper closing brace for the Schema constructor function.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1256,
+    "outputTokens": 571
+  }
+}

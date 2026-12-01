@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change narrows the regular expressions used to extract unknown and suggested pip commands, potentially reducing the rule's effectiveness.\", \"issues\": [{\"line\": 15, \"severity\": \"critical\", \"message\": \"The regular expression `\\\"([a-z]+)\\\"` is too restrictive; pip commands can contain hyphens, numbers, or other characters (e.g., 'install-dev'), which this regex will fail to match, causing the fix to not apply.\"}, {\"line\": 17, \"severity\": \"critical\", \"message\": \"The regular expression `\\\"([a-z]+)\\\"` is too restrictive; suggested pip commands can contain hyphens, numbers, or other characters, which this regex will fail to match, causing the fix to not apply.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 756,
+    "outputTokens": 163
+  }
+}

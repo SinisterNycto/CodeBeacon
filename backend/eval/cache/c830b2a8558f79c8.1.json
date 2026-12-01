@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates Project.js to modify saveExact handling and separate save and saveDev logic, potentially causing duplicate entries and breaking backward compatibility.\",\"issues\":[{\"line\":97,\"severity\":\"critical\",\"message\":\"saveExact logic removed source#version handling, breaking backward compatibility with previous behavior.\"},{\"line\":100,\"severity\":\"warning\",\"message\":\"When both save and saveDev options are true, the same dependency will be added to both dependencies and devDependencies, causing duplication.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1569,
+    "outputTokens": 1395
+  }
+}

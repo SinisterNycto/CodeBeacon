@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds per‑class field tracking but fails to clear the field map on encoder reset, causing stale state across uses.\",\"issues\":[{\"line\":41,\"severity\":\"critical\",\"message\":\"proto.reset does not clear this._classRefFields, so after reset the encoder may use outdated field lists leading to incorrect serialization or memory leaks.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2934,
+    "outputTokens": 1118
+  }
+}

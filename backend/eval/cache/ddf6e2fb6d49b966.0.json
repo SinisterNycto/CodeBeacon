@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The update tweaks format_sizeof thresholds, adds spacing before pragma comments, and changes tqdm.__len__ to return total when the iterable is falsy.\",\"issues\":[{\"line\":363,\"severity\":\"critical\",\"message\":\"__len__ now returns self.total when self.iterable is empty or falsy, which can be None or an incorrect length, breaking the expected behavior of len(tqdm) and potentially raising TypeError.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3710,
+    "outputTokens": 700
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces direct push of route options with a helper that appends unique methods\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1789,
+    "outputTokens": 897
+  }
+}

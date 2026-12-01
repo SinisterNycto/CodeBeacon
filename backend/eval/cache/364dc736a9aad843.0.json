@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes the logging configuration key from \\\"root\\\" to \\\"sanic.root\\\" to match the logger name used elsewhere.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1301,
+    "outputTokens": 572
+  }
+}

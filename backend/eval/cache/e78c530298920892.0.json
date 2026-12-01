@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Fixes cache key generation and adds an exported testing reference to the request cache.\",\"issues\":[{\"line\":100,\"severity\":\"warning\",\"message\":\"If match is null or undefined, accessing match[0] will throw a TypeError, whereas the previous code used a literal string and avoided the crash.\"},{\"line\":204,\"severity\":\"warning\",\"message\":\"Exporting the internal requestCache as _requestCache exposes mutable state, allowing external code to modify or clear the cache, which could lead to data loss or security concerns if misused.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3137,
+    "outputTokens": 980
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds duplicate variable declaration and duplicate return check in isHomeHelper, no functional change.\",\"issues\":[{\"line\":25,\"message\":\"Duplicate variable declaration 'var path = this.path;'\",\"severity\":\"suggestion\"},{\"line\":28,\"message\":\"Duplicate return statement 'return true;'\",\"severity\":\"suggestion\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1745,
+    "outputTokens": 1758
+  }
+}

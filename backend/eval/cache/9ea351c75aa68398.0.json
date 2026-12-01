@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the conditional on layer.supports_masking and always calls compute_mask, which can cause incorrect mask list lengths and runtime errors for layers that don't support masking.\",\"issues\":[{\"line\":140,\"severity\":\"critical\",\"message\":\"Calling layer.compute_mask for layers that don't support masking may return None, resulting in a mask list of length 1 (via to_list) that doesn't match the number of output tensors, leading to mismatched tensor_map entries and potential runtime failures.\"},{\"line\":153,\"severity\":\"critical\",\"message\":\"Same issue for multi-input case: compute_mask may return None, producing a mask list of length 1 that doesn't align with multiple output tensors, causing incorrect mask propagation.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3548,
+    "outputTokens": 1102
+  }
+}

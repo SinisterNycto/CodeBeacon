@@ -1,0 +1,24 @@
+# Copy to .codebeacon.yml at the root of your repository's default branch.
+# CodeBeacon reads it from the pull request's base commit, so a pull request
+# can't change the settings of its own review. Every key is optional.
+
+# Paths to leave out, as globs. Lockfiles, generated files (dist/, build/,
+# *.min.js, *.pb.go, ...) and vendored code (vendor/, node_modules/) are
+# always skipped.
+ignore:
+  - "docs/**"
+  - "**/*.sql"
+
+# Extra instructions for the reviewer: short sentences, at most 20 rules of
+# 300 characters each.
+rules:
+  - "Database access goes through src/store.ts; flag queries anywhere else."
+  - "Every new API route needs an auth check."
+
+# Drop findings below this level: suggestion (default), warning or critical.
+severity_threshold: warning
+
+# true (default): findings on changed lines become inline review comments,
+# the rest go to the check run and the summary comment.
+# false: every finding is a check run annotation.
+inline_comments: true

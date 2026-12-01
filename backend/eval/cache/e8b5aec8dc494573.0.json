@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change filters positional parameters using `p.significant` instead of excluding global parameters, which can omit valid non-global parameters from positional handling.\",\"issues\":[{\"line\":334,\"severity\":\"critical\",\"message\":\"Using `p.significant` excludes parameters that are non-global but not significant, causing them to be ignored as positional arguments and potentially raising UnknownParameterException for valid calls.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1472,
+    "outputTokens": 555
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change refactors the `isHomeHelper` function to use a local path variable and updates its logic to correctly identify the home page, including cases with `index.html` in the path or an empty path, and for paginated home pages.\",\"issues\":[]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1840,
+    "outputTokens": 58
+  }
+}

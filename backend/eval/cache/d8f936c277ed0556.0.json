@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The BaseModel branch now directly accesses obj.Config.json_encoders, drops the passed custom_encoder, and omits include/exclude/by_alias arguments when delegating to jsonable_encoder, altering behavior and risking AttributeError.\",\"issues\":[{\"line\":18,\"severity\":\"critical\",\"message\":\"Direct attribute access obj.Config.json_encoders may raise AttributeError if the Config class does not define json_encoders, unlike the original use of getattr with a fallback.\"},{\"line\":20,\"severity\":\"warning\",\"message\":\"Calling jsonable_encoder without forwarding include, exclude, and by_alias arguments loses filtering and alias behavior for BaseModel objects.\"},{\"line\":21,\"severity\":\"warning\",\"message\":\"Calling jsonable_encoder without forwarding the custom_encoder argument discards user‑provided encoders when the model has no json_encoders defined.\"},{\"line\":24,\"severity\":\"warning\",\"message\":\"In the else branch, jsonable_encoder is called without include, exclude, and by_alias arguments, breaking expected encoding semantics for BaseModel objects.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1460,
+    "outputTokens": 814
+  }
+}

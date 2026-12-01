@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes registration of named response middleware to prepend middleware to the deque instead of appending\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1313,
+    "outputTokens": 452
+  }
+}

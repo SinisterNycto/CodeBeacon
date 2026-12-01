@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change replaces the dynamic cache key with the literal string \\\"match[0]\\\", breaking request caching logic.\",\"issues\":[{\"line\":100,\"severity\":\"critical\",\"message\":\"Using a literal \\\"match[0]\\\" in the template literal prevents proper cache segregation per route, causing cache collisions, incorrect badge data, and potential memory bloat.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2974,
+    "outputTokens": 608
+  }
+}

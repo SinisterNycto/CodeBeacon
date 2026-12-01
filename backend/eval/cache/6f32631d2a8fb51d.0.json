@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces placeholder replacement in script commands from a global RegExp to a single‑occurrence string replace\",\"issues\":[{\"line\":86,\"severity\":\"critical\",\"message\":\"Using a string as the search pattern replaces only the first '%' instead of all occurrences, breaking scripts that contain multiple placeholders\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1794,
+    "outputTokens": 469
+  }
+}

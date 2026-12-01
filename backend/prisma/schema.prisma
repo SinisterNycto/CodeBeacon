@@ -8,32 +8,118 @@ datasource db {
 }
 
 model Review {
-  id         String   @id @default(cuid())
-  repoName   String
-  prNumber   Int
-  prTitle    String
-  prAuthor   String
-  verdict    String
-  summary    String
-  issueCount Int
-  createdAt  DateTime @default(now())
-  issues     Issue[]
+  id             String     @id @default(cuid())
+  repoName       String
+  prNumber       Int
+  prTitle        String
+  prAuthor       String
+  prAuthorId     Int?
+  installationId Int?
+  verdict        String
+  summary        String
+  issueCount     Int
+  commitSha      String?
+  // The commit an incremental review compared against; null for a full review.
+  baseSha        String?
+  createdAt      DateTime   @default(now())
+  issues         Issue[]
+  run            ReviewRun?
+
+  // Not unique: a requested re-review can review the same commit again.
+  @@index([repoName, prNumber, commitSha])
+  @@index([repoName, createdAt])
 }
 
 model Issue {
-  id       String @id @default(cuid())
-  reviewId String
-  file     String
-  line     Int
-  severity String
-  message  String
-  review   Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  id          String  @id @default(cuid())
+  reviewId    String
+  file        String
+  line        Int
+  severity    String
+  message     String
+  // Hash of the path and the flagged line's code, to recognise repeats on later pushes.
+  fingerprint String?
+  review      Review  @relation(fields: [reviewId], references: [id], onDelete: Cascade)
 }
 
 model User {
-  id             String   @id @default(cuid())
-  clerkId        String   @unique
-  githubUsername String
-  alertEmail     String
-  createdAt      DateTime @default(now())
+  id          String       @id @default(cuid())
+  clerkId     String       @unique
+  githubId    Int?         @unique
+  githubLogin String?
+  alertEmail  String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @default(now()) @updatedAt
+  repoAccess  RepoAccess[]
+}
+
+// Cached answer to "can this user read this repo?", checked through the GitHub App.
+model RepoAccess {
+  id        String   @id @default(cuid())
+  userId    String
+  repoName  String
+  canRead   Boolean
+  checkedAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, repoName])
+}
+
+enum RunStatus {
+  queued
+  running
+  done
+  failed
+  skipped
+}
+
+// push: the PR was opened, pushed to or marked ready. comment: someone asked
+// with "@codebeacon review".
+enum RunTrigger {
+  push
+  comment
+}
+
+// One attempt to review one commit, from webhook delivery to finished review.
+// A Review row exists only for a run that reached `done`.
+model ReviewRun {
+  id             String     @id @default(cuid())
+  deliveryId     String?    @unique
+  installationId Int
+  repoName       String
+  prNumber       Int
+  prTitle        String
+  prAuthor       String
+  prAuthorId     Int?
+  commitSha      String
+  trigger        RunTrigger @default(push)
+  // Set when the run reviewed only the commits since this one.
+  baseSha        String?
+  // GitHub ids are 64-bit.
+  checkRunId     BigInt?
+  status         RunStatus  @default(queued)
+  attempts       Int        @default(0)
+  error          String?
+  queuedAt       DateTime   @default(now())
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  reviewId       String?    @unique
+  review         Review?    @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+
+  // Duplicate checks run under the per-installation advisory lock in
+  // store.admitRun; a unique index would forbid requested re-reviews.
+  @@index([repoName, prNumber, commitSha])
+  @@index([installationId, queuedAt])
+}
+
+// Per pull request state that outlives a single run.
+model PullRequest {
+  id               String   @id @default(cuid())
+  repoName         String
+  prNumber         Int
+  // The one summary comment that each run edits.
+  summaryCommentId BigInt?
+  updatedAt        DateTime @default(now()) @updatedAt
+
+  @@unique([repoName, prNumber])
 }

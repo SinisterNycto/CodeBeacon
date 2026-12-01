@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change forces MarkerStyle._filled to always be True, ignoring the fillstyle setting\",\"issues\":[{\"line\":235,\"severity\":\"warning\",\"message\":\"Markers with fillstyle='none' will be reported as filled, breaking is_filled() semantics and causing incorrect rendering\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1191,
+    "outputTokens": 310
+  }
+}

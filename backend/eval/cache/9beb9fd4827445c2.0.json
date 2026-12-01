@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change alters the registration order of named response middleware from being added to the beginning of the queue to the end.\", \"issues\": [{\"line\": 656, \"severity\": \"warning\", \"message\": \"Changing `appendleft` to `append` for named response middleware makes its registration order inconsistent with the global response middleware, which still uses `appendleft`. This could lead to an unexpected execution order for named response middleware or a behavioral change from the previous implementation.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1291,
+    "outputTokens": 101
+  }
+}

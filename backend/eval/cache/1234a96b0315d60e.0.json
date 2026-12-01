@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes named response middleware registration to prepend middleware instead of append, ensuring correct execution order.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1246,
+    "outputTokens": 1869
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds per‑parameter tracking objects to the `called` map to record values and errors\",\"issues\":[{\"line\":327,\"severity\":\"critical\",\"message\":\"`called[name]` is now set to an object `{val:..., err?...}` whereas the rest of the router expects `called[name]` to be the raw parameter value; code elsewhere that reads `called[name]` (e.g., equality checks) will now compare an object to a string and may skip needed processing or behave incorrectly\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1843,
+    "outputTokens": 2062
+  }
+}

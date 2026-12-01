@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change modifies the sorting key in filter_spans, altering tie‑breaking for spans of equal length, which can change which overlapping spans are retained.\",\"issues\":[{\"line\":669,\"severity\":\"warning\",\"message\":\"Using span.start instead of -span.start reverses the tie‑break order for equal‑length spans, potentially causing incorrect or nondeterministic filtering of overlapping spans.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1195,
+    "outputTokens": 654
+  }
+}

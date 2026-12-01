@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change modifies how tab characters are counted for column positions within the `_partially_consume_prefix` method, treating them as 4 spaces instead of 1 character, which introduces an inconsistency with the `column` parameter's interpretation and can lead to incorrect parsing.\",\n  \"issues\": [\n    {\n      \"line\": 137,\n      \"severity\": \"critical\",\n      \"message\": \"The change on lines 134-137 modifies the `_partially_consume_prefix` method to treat tab characters as 4 spaces for `current_column` calculation. However, the `column` parameter passed to this method (derived from `len(value)` of `INDENT` tokens) represents the raw character length of the indentation. This mismatch between visual column width and raw character length will cause `current_column < column` (line 127) to evaluate incorrectly, leading to improper splitting of the `prefix` string and potential parsing errors for code that uses tabs for indentation. The original behavior of incrementing `current_column` by 1 for both spaces and tabs was consistent with `column` representing raw character length.\"\n    }\n  ]\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 3440,
+    "outputTokens": 261
+  }
+}

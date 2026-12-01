@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates size formatting thresholds and changes __len__ to return total when iterable is falsy, affecting length handling of empty iterables\",\"issues\":[{\"line\":363,\"severity\":\"critical\",\"message\":\"When iterable is empty (e.g., []), __len__ returns self.total (often None) instead of 0, violating the contract that __len__ must return an int and causing TypeError or incorrect length\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3777,
+    "outputTokens": 819
+  }
+}

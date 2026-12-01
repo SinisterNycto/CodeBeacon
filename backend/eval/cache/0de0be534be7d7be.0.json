@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change modifies the Hessian 2.0 encoder to store and reuse class field definitions for object serialization.\",\"issues\":[{\"line\":548,\"severity\":\"critical\",\"message\":\"The field order and set of fields for a class definition are determined by `Object.keys(realObj)` from the first instance encountered. If subsequent instances of the same `$class` have a different set of fields or a different field order, the serialization will be incorrect, leading to data loss or corruption, as Hessian 2.0 expects a consistent class definition.\"},{\"line\":45,\"severity\":\"warning\",\"message\":\"The `_classRefFields` cache is not cleared in the `reset` or `clean` method. If the encoder instance is reused for different serialization tasks, stale class field definitions from previous operations could be incorrectly applied to new objects with the same class name, leading to serialization errors or incorrect data.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 3257,
+    "outputTokens": 187
+  }
+}

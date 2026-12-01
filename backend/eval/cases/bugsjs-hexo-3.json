@@ -1,0 +1,23 @@
+{
+  "id": "bugsjs-hexo-3",
+  "source": "bugsjs",
+  "project": "hexo",
+  "bug": 3,
+  "repoUrl": "https://github.com/BugsJS/hexo",
+  "fixCommit": "Bug-3-fix",
+  "language": "javascript",
+  "files": [
+    {
+      "filename": "lib/plugins/helper/is.js",
+      "buggyContent": "'use strict';\n\nvar util = require('hexo-util');\nvar escapeRegExp = util.escapeRegExp;\n\nvar regexCache = {\n  home: {},\n  post: {}\n};\n\nfunction isCurrentHelper(path, strict){\n  /* jshint validthis: true */\n  if (strict){\n    if (path[path.length - 1] === '/') path += 'index.html';\n\n    return this.path === path;\n  } else {\n    path = path.replace(/\\/index\\.html$/, '/');\n\n    return this.path.substring(0, path.length) === path;\n  }\n}\n\nfunction isHomeHelper(){\n  /* jshint validthis: true */\n  if (this.path === '') return true;\n\n  var paginationDir = this.config.pagination_dir;\n  var r = regexCache.home[paginationDir];\n\n  if (!r){\n    r = regexCache.home[paginationDir] = new RegExp('^' + escapeRegExp(paginationDir) + '\\\\/\\\\d+\\\\/');\n  }\n\n  return r.test(this.path);\n}\n\nfunction isPostHelper(){\n  /* jshint validthis: true */\n  var permalink = this.config.permalink;\n  var r = regexCache.post[permalink];\n\n  if (!r){\n    var rUrl = escapeRegExp(permalink)\n      .replace(':id', '\\\\d+')\n      .replace(':category', '(\\\\w+\\\\/?)+')\n      .replace(':year', '\\\\d{4}')\n      .replace(/:(month|day)/g, '\\\\d{2}')\n      .replace(/:i_(month|day)/g, '\\\\d{1,2}')\n      .replace(/:title/, '[^\\\\/]+');\n\n    r = regexCache.post[permalink] = new RegExp(rUrl);\n  }\n\n  return r.test(this.path);\n}\n\nfunction isArchiveHelper(){\n  /* jshint validthis: true */\n  return Boolean(this.archive);\n}\n\nfunction isYearHelper(year){\n  /* jshint validthis: true */\n  if (!this.archive) return false;\n\n  if (year){\n    return this.year === year;\n  } else {\n    return Boolean(this.year);\n  }\n}\n\nfunction isMonthHelper(year, month){\n  /* jshint validthis: true */\n  if (!this.archive) return false;\n\n  if (year){\n    if (month){\n      return this.year === year && this.month === month;\n    } else {\n      return this.month === year;\n    }\n  } else {\n    return Boolean(this.year && this.month);\n  }\n}\n\nfunction isCategoryHelper(){\n  /* jshint validthis: true */\n  return Boolean(this.category);\n}\n\nfunction isTagHelper(){\n  /* jshint validthis: true */\n  return Boolean(this.tag);\n}\n\nexports.current = isCurrentHelper;\nexports.home = isHomeHelper;\nexports.post = isPostHelper;\nexports.archive = isArchiveHelper;\nexports.year = isYearHelper;\nexports.month = isMonthHelper;\nexports.category = isCategoryHelper;\nexports.tag = isTagHelper;",
+      "patch": "@@ -22,19 +22,17 @@ function isCurrentHelper(path, strict){\n }\n \n function isHomeHelper(){\n-  var path = this.path;\n-\n   /* jshint validthis: true */\n-  if (!path || path === 'index.html') return true;\n+  if (this.path === '') return true;\n \n   var paginationDir = this.config.pagination_dir;\n   var r = regexCache.home[paginationDir];\n \n   if (!r){\n-    r = regexCache.home[paginationDir] = new RegExp('^' + escapeRegExp(paginationDir) + '\\\\/\\\\d+\\\\/(index\\.html)?$');\n+    r = regexCache.home[paginationDir] = new RegExp('^' + escapeRegExp(paginationDir) + '\\\\/\\\\d+\\\\/');\n   }\n \n-  return r.test(path);\n+  return r.test(this.path);\n }\n \n function isPostHelper(){",
+      "groundTruth": [
+        24,
+        25,
+        26,
+        32,
+        35
+      ]
+    }
+  ]
+}

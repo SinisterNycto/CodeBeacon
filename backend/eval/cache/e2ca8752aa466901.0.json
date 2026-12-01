@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change removes `Reflect` from the list of global objects that the `no-obj-calls` rule prevents from being called as functions.\",\"issues\":[{\"line\":31,\"severity\":\"warning\",\"message\":\"Removing `Reflect` from this check is a regression, as `Reflect` is a built-in object that is not callable and calling it as a function (e.g., `Reflect()`) will result in a `TypeError` at runtime. The rule should continue to flag this as an error.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 802,
+    "outputTokens": 112
+  }
+}

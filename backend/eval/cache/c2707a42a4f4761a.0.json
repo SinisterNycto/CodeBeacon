@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change removes the application of the user-specified maximum redirect limit to the requests session.\", \"issues\": [{\"line\": 42, \"severity\": \"warning\", \"message\": \"The `max_redirects` setting from `args.max_redirects` is no longer applied to the `requests_session`, meaning user-specified redirect limits will be ignored and the default `requests` limit (30) will always be used, which is a functional regression if `args.max_redirects` is a user-facing option.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 2278,
+    "outputTokens": 117
+  }
+}

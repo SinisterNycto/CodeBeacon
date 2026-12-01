@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removed a TODO comment line in the generic exception handler; no functional change.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2674,
+    "outputTokens": 203
+  }
+}

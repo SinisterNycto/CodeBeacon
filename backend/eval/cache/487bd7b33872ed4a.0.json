@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The match function now uses a broad substring check for \\\"ls\\\", causing it to match non‑ls commands.\",\"issues\":[{\"line\":2,\"severity\":\"critical\",\"message\":\"Using \\\"'ls' in command.script\\\" matches any occurrence of the letters ls (e.g., \\\"git ls-remote\\\", \\\"sudo ls\\\", \\\"myls\\\"), leading to false positives and incorrect command suggestions.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 755,
+    "outputTokens": 838
+  }
+}

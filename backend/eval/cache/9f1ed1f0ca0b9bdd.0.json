@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates MarkerStyle._recache to set initial _filled based on fillstyle instead of always True.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1179,
+    "outputTokens": 1053
+  }
+}

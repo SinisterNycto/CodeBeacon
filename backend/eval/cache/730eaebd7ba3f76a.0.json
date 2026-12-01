@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces all '%' placeholders in script commands with the ordered package list using a string replace instead of a RegExp.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1655,
+    "outputTokens": 1305
+  }
+}

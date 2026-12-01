@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change alters _partially_consume_prefix to treat tabs as single spaces, removing the previous tab-width handling.\",\"issues\":[{\"line\":134,\"severity\":\"critical\",\"message\":\"Tabs are no longer counted as multiple columns (previously 4); treating them as a single column breaks indentation calculations and can cause incorrect parsing of code that uses tabs.\"},{\"line\":135,\"severity\":\"critical\",\"message\":\"Incrementing current_column by 1 for both spaces and tabs underestimates column position for tabs, leading to wrong column comparisons and potential mis‑parsing of indented blocks.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3015,
+    "outputTokens": 634
+  }
+}

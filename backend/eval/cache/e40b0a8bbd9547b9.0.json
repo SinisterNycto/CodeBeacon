@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removes a comment line about distinguishing network errors vs bugs, with no functional impact.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2535,
+    "outputTokens": 373
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removed the PY2 compatibility flag, which may cause NameError for code importing PY2 from this module\",\"issues\":[{\"line\":10,\"severity\":\"critical\",\"message\":\"The variable PY2 is no longer defined; other modules that import or reference pycompat.PY2 will raise a NameError at import time\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1108,
+    "outputTokens": 642
+  }
+}

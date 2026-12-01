@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change removes the `dependency_overrides_provider` argument when creating an `APIWebSocketRoute`.\", \"issues\": [{\"line\": 501, \"severity\": \"critical\", \"message\": \"Removing `dependency_overrides_provider` from the `APIWebSocketRoute` constructor will prevent dependency overrides from being applied to WebSocket endpoints, breaking a core feature of FastAPI's dependency injection system for these routes.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1250,
+    "outputTokens": 91
+  }
+}

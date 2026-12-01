@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change mistakenly replaces the dynamic cache key with a literal string, breaking request caching.\",\"issues\":[{\"line\":100,\"severity\":\"critical\",\"message\":\"Cache key uses literal 'match[0]' instead of the variable, causing all requests to share the same cache key and disabling proper caching logic.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 2974,
+    "outputTokens": 1682
+  }
+}

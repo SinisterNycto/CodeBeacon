@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change updates the regular expressions for extracting unknown and suggested pip commands to be more general by matching any characters within double quotes instead of only lowercase alphabetic characters.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 752,
+    "outputTokens": 41
+  }
+}

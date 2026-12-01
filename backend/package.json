@@ -2,28 +2,46 @@
   "name": "backend",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "dist/index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node src/index.js",
-    "dev": "node src/index.js"
+    "test": "node --import tsx --test --test-concurrency=1 \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts | pino-pretty",
+    "eval:build": "tsx src/eval/build.ts",
+    "eval": "tsx src/eval/cli.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "dependencies": {
-    "@google/generative-ai": "^0.24.1",
+    "@clerk/backend": "^3.31.4",
+    "@google/genai": "^2.32.0",
     "@octokit/app": "^13.1.8",
-    "@octokit/rest": "^19.0.13",
     "@prisma/client": "^5.22.0",
     "dotenv": "^17.4.2",
     "express": "^4.22.2",
     "express-async-errors": "^3.1.1",
-    "nodemailer": "^9.0.1",
-    "resend": "^6.17.1"
+    "express-rate-limit": "^7.5.1",
+    "pg-boss": "^12.38.2",
+    "picomatch": "^4.0.7",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "prisma": "^5.22.0",
+    "resend": "^6.17.1",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "prisma": "^5.22.0"
+    "@types/express": "^4.17.25",
+    "@types/node": "^22.20.5",
+    "@types/picomatch": "^4.0.3",
+    "pino-pretty": "^13.2.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22.12"
   }
 }

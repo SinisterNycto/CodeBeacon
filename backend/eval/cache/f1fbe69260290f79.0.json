@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"PythonItemExporter now encodes all values to bytes or unicode unconditionally, removing the previous type check\",\"issues\":[{\"line\":276,\"severity\":\"critical\",\"message\":\"Unconditional call to to_bytes on any value when binary=True will raise TypeError for non‑string types (e.g., int, float, dict) breaking serialization\"},{\"line\":278,\"severity\":\"critical\",\"message\":\"Unconditional call to to_unicode on any value when binary=False will raise TypeError for non‑string types, causing exporter failures\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3651,
+    "outputTokens": 614
+  }
+}

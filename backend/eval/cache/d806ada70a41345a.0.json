@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change removes a comment explaining a design decision about versioning and a blank line from the `Schema` constructor.\",\n  \"issues\": [\n    {\n      \"line\": 84,\n      \"severity\": \"suggestion\",\n      \"message\": \"The removed comment explained a design decision regarding versioning not being directly added to the schema for embedded documents. If this design choice is still relevant, removing this context could make the code harder to understand for future maintainers. Consider retaining or updating the comment if the rationale still holds.\"\n    }\n  ]\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1079,
+    "outputTokens": 126
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adjusts install handling to only process save/saveDev options and removes duplicate dependency addition, while simplifying saveExact handling\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1636,
+    "outputTokens": 1106
+  }
+}

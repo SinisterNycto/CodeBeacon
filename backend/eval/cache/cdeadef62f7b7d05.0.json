@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change alters whitespace handling in _partially_consume_prefix, counting tabs as 4 columns instead of the original 1 column.\",\"issues\":[{\"line\":136,\"severity\":\"critical\",\"message\":\"When the prefix contains a tab character, the column count is now increased by 4 instead of 1, breaking the original column tracking logic and potentially causing incorrect indent detection or parse errors for code that uses tabs.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2964,
+    "outputTokens": 631
+  }
+}

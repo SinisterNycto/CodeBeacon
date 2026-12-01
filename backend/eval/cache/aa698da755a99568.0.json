@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a FIXME comment and uses an incorrect range calculation in the fix for removing top padding, which can produce an invalid range.\",\"issues\":[{\"line\":194,\"severity\":\"critical\",\"message\":\"The replaceTextRange call uses 'nextToken.start - nextToken.loc.start.column' instead of a proper end offset, which can make the start index larger than the end index and cause runtime errors or no fix applied.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3010,
+    "outputTokens": 639
+  }
+}

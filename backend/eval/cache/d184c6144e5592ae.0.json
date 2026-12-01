@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change simplifies the `process_params` function by removing the `paramCalled` variable and related error tracking logic.\",\n  \"issues\": [\n    {\n      \"line\": 316,\n      \"severity\": \"critical\",\n      \"message\": \"The modification removes the mechanism for storing and re-propagating errors from previously failed parameter callbacks. If a parameter callback previously resulted in an error, the original code would re-throw that error if the parameter was encountered again. The new logic will now silently skip processing the parameter if its value is the same, effectively swallowing the previous error and potentially leading to inconsistent state or unexpected behavior.\"\n    }\n  ]\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1844,
+    "outputTokens": 149
+  }
+}

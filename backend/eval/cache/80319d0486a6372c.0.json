@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds dependency overrides provider to websocket routes.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1230,
+    "outputTokens": 1668
+  }
+}

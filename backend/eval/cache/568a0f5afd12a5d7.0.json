@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes special attribute handling in ErrorsWithCodes, causing all attribute accesses to be formatted as error messages.\",\"issues\":[{\"line\":10,\"severity\":\"critical\",\"message\":\"__getattribute__ now formats every attribute, including special attributes like __dict__, __class__, etc., breaking introspection and potentially causing errors in code that relies on these attributes.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1226,
+    "outputTokens": 531
+  }
+}

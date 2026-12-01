@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds automatic addition of a version key to schemas during model compilation.\",\"issues\":[{\"line\":1954,\"severity\":\"warning\",\"message\":\"The versioningEnabled flag treats undefined versionKey as enabled, which can unintentionally add a version field when schema.options.versionKey is not set.\"},{\"line\":1956,\"severity\":\"warning\",\"message\":\"If versionKey is undefined or not a string, the condition passes and a path with key undefined is added to the schema, leading to invalid schema definitions.\"},{\"line\":1959,\"severity\":\"warning\",\"message\":\"Adding the version key without validating that versionKey is a proper string may create malformed schema paths and cause runtime errors.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1324,
+    "outputTokens": 1199
+  }
+}

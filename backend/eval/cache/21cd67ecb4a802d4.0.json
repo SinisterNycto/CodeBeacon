@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds comments documenting a known issue with the fix range calculation in the NEVER case of padded-blocks rule.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2938,
+    "outputTokens": 521
+  }
+}

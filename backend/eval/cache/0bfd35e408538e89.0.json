@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a PY2 flag for Python 2 detection.\",\"issues\":[{\"line\":11,\"severity\":\"critical\",\"message\":\"The new line is indented with a leading space at top level, causing an IndentationError when the module is imported.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1119,
+    "outputTokens": 549
+  }
+}

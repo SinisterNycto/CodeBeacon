@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change replaces the file path variable in get_write_function with an undefined variable, causing a NameError.\",\"issues\":[{\"line\":26,\"message\":\"Uses undefined variable 'output_path' instead of 'output', leading to NameError when writing to file.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1245,
+    "outputTokens": 1017
+  }
+}

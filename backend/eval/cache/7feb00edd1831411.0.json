@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The match function now uses strict equality and startswith checks, altering its matching logic.\",\"issues\":[{\"line\":3,\"severity\":\"warning\",\"message\":\"Using command.script.startswith('ls ') fails to match commands with multiple spaces after 'ls' (e.g., 'ls   /tmp'), causing the rule to miss valid cases the previous implementation handled.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 854,
+    "outputTokens": 871
+  }
+}

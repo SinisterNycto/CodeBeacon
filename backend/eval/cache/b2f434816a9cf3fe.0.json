@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Ensures text values are stringified before uppercasing for the \\\"for-the-badge\\\" template.\",\"issues\":[{\"line\":98,\"severity\":\"warning\",\"message\":\"Coercing non-string values to strings before uppercasing can silently convert undefined/null to \\\"UNDEFINED\\\"/\\\"NULL\\\" instead of raising an error, potentially producing incorrect badge text.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2367,
+    "outputTokens": 615
+  }
+}

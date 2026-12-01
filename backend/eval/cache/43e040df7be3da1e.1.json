@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change modifies source decoding to use ASCII and removes explicit UTF-8 encoding when writing files, potentially causing data loss and Unicode errors.\",\"issues\":[{\"line\":87,\"severity\":\"critical\",\"message\":\"Source decoding defaults to ASCII, which will replace non-ASCII characters and may corrupt source representation.\"},{\"line\":133,\"severity\":\"critical\",\"message\":\"FileWriter.write opens files without specifying UTF-8 encoding, which can raise UnicodeEncodeError or write incorrectly encoded data on non-UTF-8 locales.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 2290,
+    "outputTokens": 1093
+  }
+}

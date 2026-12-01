@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces the \\\"sanic.root\\\" logger configuration with \\\"root\\\", causing a mismatch with the logger retrieved later in the file.\",\"issues\":[{\"line\":9,\"severity\":\"warning\",\"message\":\"The LOGGING_CONFIG_DEFAULTS now defines a \\\"root\\\" logger, but the code later calls logging.getLogger(\\\"sanic.root\\\"), so the intended logger is not configured and may not output logs as expected, potentially affecting logging behavior across the application.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1227,
+    "outputTokens": 748
+  }
+}

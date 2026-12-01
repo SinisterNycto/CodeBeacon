@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change incorrectly passes the start argument to tqdm_class instead of enumerate, breaking the intended behavior of tenumerate.\",\"issues\":[{\"line\":41,\"severity\":\"critical\",\"message\":\"Passing 'start' to tqdm_class incorrectly; it should be passed to enumerate, not to tqdm_class, causing wrong total and enumeration start.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1396,
+    "outputTokens": 781
+  }
+}

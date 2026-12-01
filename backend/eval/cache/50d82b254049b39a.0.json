@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change modifies auth handling to invoke callbacks differently and adds an error property in return_error, but introduces incorrect error emission and a potential TypeError.\",\"issues\":[{\"line\":213,\"severity\":\"critical\",\"message\":\"After handling a no‑password‑set case err is cleared to null, yet the code may still emit an \\\"error\\\" event with a null argument, causing unexpected exceptions or spurious error events.\"},{\"line\":512,\"severity\":\"warning\",\"message\":\"Assigning err.command_used assumes command_obj is defined; if the command queue is empty this will throw a TypeError, potentially crashing the client on unexpected error paths.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2278,
+    "outputTokens": 1455
+  }
+}

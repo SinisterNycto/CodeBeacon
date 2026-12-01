@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Simplifies allowed_domains processing but introduces a TypeError when allowed_domains contains None.\",\"issues\":[{\"line\":58,\"severity\":\"critical\",\"message\":\"If spider.allowed_domains contains None, url_pattern.match(domain) raises TypeError because re.match expects a string, causing get_host_regex to crash.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1498,
+    "outputTokens": 1094
+  }
+}

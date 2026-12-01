@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces the original json_encoders lookup with a direct attribute access, altering behavior and potentially raising AttributeError.\",\"issues\":[{\"line\":18,\"message\":\"Directly accessing obj.Config.json_encoders without checking for its existence can raise AttributeError if the Config class does not define json_encoders.\",\"severity\":\"critical\"},{\"line\":18,\"message\":\"When obj.Config.json_encoders is missing or empty, the custom_encoder argument is ignored, changing the intended fallback behavior.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1460,
+    "outputTokens": 1562
+  }
+}

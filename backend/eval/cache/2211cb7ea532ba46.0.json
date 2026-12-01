@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Moves bias addition for LSTMCell from inline addition to conditional K.bias_add, fixing double bias but may break non‑TensorFlow backends\",\"issues\":[{\"line\":1810,\"severity\":\"warning\",\"message\":\"K.bias_add may not be supported or behave differently on non‑TensorFlow backends, potentially causing compatibility regressions\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1669,
+    "outputTokens": 1198
+  }
+}

@@ -1,0 +1,1407 @@
+{
+  "model": "gemini-2.5-flash",
+  "prompt": "default",
+  "complete": true,
+  "cases": [
+    {
+      "id": "bugsinpy-black-10",
+      "findings": [
+        {
+          "file": "blib2to3/pgen2/driver.py",
+          "line": 137,
+          "severity": "critical",
+          "message": "The change on lines 134-137 modifies the `_partially_consume_prefix` method to treat tab characters as 4 spaces for `current_column` calculation. However, the `column` parameter passed to this method (derived from `len(value)` of `INDENT` tokens) represents the raw character length of the indentation. This mismatch between visual column width and raw character length will cause `current_column < column` (line 127) to evaluate incorrectly, leading to improper splitting of the `prefix` string and potential parsing errors for code that uses tabs for indentation. The original behavior of incrementing `current_column` by 1 for both spaces and tabs was consistent with `column` representing raw character length.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 6852,
+        "outputTokens": 312
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-black-21",
+      "findings": [
+        {
+          "file": "black.py",
+          "line": 2328,
+          "severity": "warning",
+          "message": "Removing `encoding=\"utf8\"` can lead to `UnicodeEncodeError` or corrupted log files if the system's default encoding is not UTF-8 and the output (e.g., diffs of source code) contains non-ASCII characters, which would hinder debugging.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2690,
+        "outputTokens": 148
+      },
+      "ms": 2,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-cookiecutter-1",
+      "findings": [
+        {
+          "file": "cookiecutter/generate.py",
+          "line": 85,
+          "severity": "critical",
+          "message": "Removing the explicit 'encoding=\"utf-8\"' can lead to 'UnicodeDecodeError' on systems where the default encoding is not UTF-8, causing the application to fail when parsing JSON context files containing non-ASCII characters. JSON files are typically UTF-8, and other file operations in this module correctly specify UTF-8.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 11476,
+        "outputTokens": 135
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-cookiecutter-3",
+      "findings": [
+        {
+          "file": "cookiecutter/prompt.py",
+          "line": 91,
+          "severity": "warning",
+          "message": "Removing `show_choices=False` will cause `click.prompt` to automatically display the choices, leading to redundant output as the `prompt` string already includes the available options.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 6972,
+        "outputTokens": 125
+      },
+      "ms": 0,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-fastapi-16",
+      "findings": [
+        {
+          "file": "fastapi/encoders.py",
+          "line": 19,
+          "severity": "critical",
+          "message": "The `custom_encoder` passed to the current `jsonable_encoder` call is no longer propagated to nested `BaseModel` instances if `obj.Config` does not define a `json_encoders` attribute. This breaks the intended behavior of applying custom encoders globally or from parent contexts to models that don't specify their own.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 3005,
+        "outputTokens": 375
+      },
+      "ms": 1,
+      "control": {
+        "findings": [
+          {
+            "file": "fastapi/encoders.py",
+            "line": 18,
+            "severity": "critical",
+            "message": "The new logic changes the behavior when `obj.Config.json_encoders` is `None` or an empty dictionary. If `obj.Config.json_encoders` is `None`, the `getattr` call will assign `None` to `encoder`, which is then passed as `custom_encoder` to the recursive call. This will lead to a `TypeError` later in the `jsonable_encoder` function when `custom_encoder` is expected to be a dictionary (e.g., on line 58: `if custom_encoder and type(obj) in custom_encoder:`). The original code correctly handled `None` and empty dictionaries by falling back to the `custom_encoder` provided to the function.",
+            "hit": true
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-fastapi-2",
+      "findings": [
+        {
+          "file": "fastapi/routing.py",
+          "line": 501,
+          "severity": "critical",
+          "message": "Removing `dependency_overrides_provider` from the `APIWebSocketRoute` constructor will prevent dependency overrides from being applied to WebSocket endpoints, breaking a core feature of FastAPI's dependency injection system for these routes.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2562,
+        "outputTokens": 142
+      },
+      "ms": 0,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-httpie-2",
+      "findings": [
+        {
+          "file": "httpie/client.py",
+          "line": 42,
+          "severity": "warning",
+          "message": "The `max_redirects` setting from `args.max_redirects` is no longer applied to the `requests_session`, meaning user-specified redirect limits will be ignored and the default `requests` limit (30) will always be used, which is a functional regression if `args.max_redirects` is a user-facing option.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 10674,
+        "outputTokens": 222
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-httpie-5",
+      "findings": [
+        {
+          "file": "httpie/cli.py",
+          "line": 43,
+          "severity": "critical",
+          "message": "The regular expression `[^\\\\]` + `sep` does not correctly identify a separator if it appears at the very beginning of the string (e.g., `:value`). The `[^\\\\]` part requires a preceding character, causing such cases to be incorrectly rejected as invalid arguments, which is a regression from the previous behavior.",
+          "hit": true
+        },
+        {
+          "file": "httpie/cli.py",
+          "line": 43,
+          "severity": "suggestion",
+          "message": "It is generally safer to use `re.escape(sep)` when constructing a regular expression from a variable `sep` to prevent issues if `sep` contains regex special characters. While the current separators might not cause problems, this improves robustness.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 9175,
+        "outputTokens": 265
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-keras-3",
+      "findings": [
+        {
+          "file": "keras/models.py",
+          "line": 140,
+          "severity": "critical",
+          "message": "This change introduces a bug where, for layers that do not support masking and produce multiple outputs, the `output_masks` list will be `[None]` instead of a list of `None`s matching the number of outputs. This causes `zip` to truncate the mask list, leading to incorrect mask propagation for subsequent outputs.",
+          "hit": true
+        },
+        {
+          "file": "keras/models.py",
+          "line": 153,
+          "severity": "critical",
+          "message": "Similar to line 140, this change introduces a bug where, for layers that do not support masking and produce multiple outputs, the `output_masks` list will be `[None]` instead of a list of `None`s matching the number of outputs. This causes `zip` to truncate the mask list, leading to incorrect mask propagation for subsequent outputs.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 8776,
+        "outputTokens": 293
+      },
+      "ms": 0,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-keras-45",
+      "findings": [
+        {
+          "file": "keras/layers/recurrent.py",
+          "line": 1806,
+          "severity": "critical",
+          "message": "The bias `self.bias_i` is now unconditionally added. If `self.use_bias` is `False`, this will likely cause a runtime error because the bias tensor might not be initialized or might be `None`, unlike the original `K.bias_add` which was conditional.",
+          "hit": true
+        },
+        {
+          "file": "keras/layers/recurrent.py",
+          "line": 1807,
+          "severity": "critical",
+          "message": "The bias `self.bias_f` is now unconditionally added. If `self.use_bias` is `False`, this will likely cause a runtime error because the bias tensor might not be initialized or might be `None`, unlike the original `K.bias_add` which was conditional.",
+          "hit": true
+        },
+        {
+          "file": "keras/layers/recurrent.py",
+          "line": 1808,
+          "severity": "critical",
+          "message": "The bias `self.bias_c` is now unconditionally added. If `self.use_bias` is `False`, this will likely cause a runtime error because the bias tensor might not be initialized or might be `None`, unlike the original `K.bias_add` which was conditional.",
+          "hit": true
+        },
+        {
+          "file": "keras/layers/recurrent.py",
+          "line": 1809,
+          "severity": "critical",
+          "message": "The bias `self.bias_o` is now unconditionally added. If `self.use_bias` is `False`, this will likely cause a runtime error because the bias tensor might not be initialized or might be `None`, unlike the original `K.bias_add` which was conditional.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 3822,
+        "outputTokens": 425
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-luigi-1",
+      "findings": [
+        {
+          "file": "luigi/server.py",
+          "line": 284,
+          "severity": "critical",
+          "message": "The `configure_http_handler` method is called on `metrics`, which is the output of `generate_latest()` (likely metrics data, e.g., a string or bytes). This method should be called on the `_metrics_collector` object itself to set appropriate HTTP headers, as `metrics` will not have this method, leading to an `AttributeError`.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 11452,
+        "outputTokens": 190
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-luigi-33",
+      "findings": [
+        {
+          "file": "luigi/task.py",
+          "line": 334,
+          "severity": "critical",
+          "message": "Changing the condition for positional parameters from `not p.is_global` to `p.significant` will prevent parameters marked as `significant=False` from being passed positionally. This is a breaking change for existing tasks that might pass such parameters (e.g., `workers`, `retries`) positionally, leading to `UnknownParameterException`. Additionally, it could allow global parameters (if `significant=True`) to be passed positionally, which might be unintended behavior for global configurations.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2791,
+        "outputTokens": 342
+      },
+      "ms": 0,
+      "control": {
+        "findings": [
+          {
+            "file": "luigi/task.py",
+            "line": 334,
+            "severity": "critical",
+            "message": "The logic for determining positional parameters has changed from `p.significant` to `not p.is_global`. This is a significant behavioral change that can break existing task definitions: 1. Parameters that are `significant` but also `is_global` will no longer be fillable by positional arguments, leading to `UnknownParameterException` for existing users. 2. Parameters that are `not significant` but also `not is_global` will now be fillable by positional arguments, potentially allowing non-core parameters to be set positionally, which could lead to confusion or unintended task instantiation.",
+            "hit": true
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-matplotlib-29",
+      "findings": [
+        {
+          "file": "lib/matplotlib/axis.py",
+          "line": 1007,
+          "severity": "critical",
+          "message": "The new generic `Axis.set_inverted` method uses `self.set_view_interval`, which, unlike the previously used `self.axes.set_xlim` and `self.axes.set_ylim` in subclasses, does not propagate changes to shared axes, potentially breaking shared axis functionality.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 7869,
+        "outputTokens": 183
+      },
+      "ms": 2,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-matplotlib-3",
+      "findings": [
+        {
+          "file": "lib/matplotlib/markers.py",
+          "line": 235,
+          "severity": "warning",
+          "message": "The `_filled` attribute is now unconditionally set to `True`, ignoring the `_fillstyle` attribute. This means `is_filled()` will incorrectly return `True` when `fillstyle` is 'none', unless `_marker_function` explicitly corrects this state, which contradicts the previous explicit handling of `fillstyle='none'` for the initial guess.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2303,
+        "outputTokens": 191
+      },
+      "ms": 0,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-pandas-1",
+      "findings": [
+        {
+          "file": "pandas/core/dtypes/common.py",
+          "line": 602,
+          "severity": "critical",
+          "message": "Removing `is_categorical_dtype` from the exclusion list will cause `is_string_dtype` to incorrectly return `True` for categorical dtypes. Categorical dtypes are distinct from string dtypes, even if they contain string-like data, and were explicitly excluded for this reason as stated in the comment on line 600.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2416,
+        "outputTokens": 161
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-pandas-168",
+      "findings": [
+        {
+          "file": "pandas/core/groupby/grouper.py",
+          "line": 609,
+          "severity": "critical",
+          "message": "Removing the `axis` argument from `obj._check_label_or_level_ambiguity` can lead to incorrect ambiguity checks, as the method needs the `axis` context to correctly validate labels or levels, especially when grouping on `axis=1` or with multi-level indices/columns.",
+          "hit": true
+        },
+        {
+          "file": "pandas/core/groupby/grouper.py",
+          "line": 612,
+          "severity": "critical",
+          "message": "Removing the `axis` argument from `obj._is_level_reference` can cause the method to incorrectly identify or fail to identify level references, particularly when the grouping `axis` is not the default (e.g., `axis=1`), leading to incorrect grouping logic.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2668,
+        "outputTokens": 262
+      },
+      "ms": 0,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-pysnooper-1",
+      "findings": [
+        {
+          "file": "pysnooper/pycompat.py",
+          "line": 11,
+          "severity": "critical",
+          "message": "The removal of the `PY2` constant is a breaking change for any code that relies on `pycompat.PY2` for Python 2 specific logic. Given that other Python 2 compatibility code (e.g., `basestring`, `unicode` in the `else` block for `string_types`) remains, this suggests Python 2 support is still intended, making the removal inconsistent and potentially causing runtime errors in Python 2 environments.",
+          "hit": true
+        },
+        {
+          "file": "pysnooper/tracer.py",
+          "line": 87,
+          "severity": "critical",
+          "message": "Changing the default encoding for source files from 'utf-8' to 'ascii' is incorrect. Python 3 source files are UTF-8 by default, and using 'ascii' will lead to `UnicodeDecodeError` for files containing non-ASCII characters that do not specify an encoding.",
+          "hit": true
+        },
+        {
+          "file": "pysnooper/tracer.py",
+          "line": 133,
+          "severity": "critical",
+          "message": "Removing `encoding='utf-8'` from the `open` call means the file will be written using the system's default encoding, which is platform-dependent. This can lead to `UnicodeEncodeError` or corrupted output if the content contains characters not representable in the default encoding.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 14081,
+        "outputTokens": 426
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-pysnooper-3",
+      "findings": [
+        {
+          "file": "pysnooper/pysnooper.py",
+          "line": 26,
+          "severity": "critical",
+          "message": "The variable 'output_path' is not defined in this scope, which will cause a NameError. It should likely be 'output'.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2486,
+        "outputTokens": 118
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-sanic-1",
+      "findings": [
+        {
+          "file": "sanic/app.py",
+          "line": 656,
+          "severity": "warning",
+          "message": "Changing `appendleft` to `append` for named response middleware makes its registration order inconsistent with the global response middleware, which still uses `appendleft`. This could lead to an unexpected execution order for named response middleware or a behavioral change from the previous implementation.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2583,
+        "outputTokens": 133
+      },
+      "ms": 0,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-sanic-5",
+      "findings": [
+        {
+          "file": "sanic/log.py",
+          "line": 9,
+          "severity": "critical",
+          "message": "Changing the logger name from \"sanic.root\" to \"root\" in the configuration means that `logging.getLogger(\"sanic.root\")` at line 56 will no longer be configured by these defaults, leading to unconfigured logging for the main Sanic logger. Additionally, configuring the global \"root\" logger directly might have unintended side effects on other parts of the application.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2213,
+        "outputTokens": 178
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-scrapy-1",
+      "findings": [
+        {
+          "file": "scrapy/spidermiddlewares/offsite.py",
+          "line": 62,
+          "severity": "critical",
+          "message": "URLs provided in `allowed_domains` are now included in the generated regular expression, despite a warning being issued. Previously, these URL entries were ignored. This changes the intended behavior of `allowed_domains` which should only contain domains, potentially allowing offsite requests to specific URLs that were meant to be filtered.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2942,
+        "outputTokens": 190
+      },
+      "ms": 0,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-scrapy-40",
+      "findings": [
+        {
+          "file": "scrapy/exporters.py",
+          "line": 276,
+          "severity": "critical",
+          "message": "The new logic converts all values, including non-string primitive types like integers, floats, booleans, and None, into bytes or unicode strings. The original implementation correctly returned these types as-is, which is consistent with the `PythonItemExporter`'s goal of serializing to \"built-in python types\" for consumption by libraries like JSON. This change alters the data type of exported values, potentially leading to unexpected behavior or errors in downstream processing that expects native Python types.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 9319,
+        "outputTokens": 365
+      },
+      "ms": 0,
+      "control": {
+        "findings": [
+          {
+            "file": "scrapy/exporters.py",
+            "line": 283,
+            "severity": "warning",
+            "message": "The `_serialize_dict` method attempts to convert all keys to bytes if `self.binary` is True, which will raise a `TypeError` if a key is not a string (e.g., an integer). This is inconsistent with the updated `_serialize_value` method (lines 276-279) which now correctly passes non-string values through without attempting `to_bytes` or `to_unicode`. For consistency and to preserve native types for non-string keys, `to_bytes` should only be applied if the key is a string type.",
+            "hit": false
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-spacy-1",
+      "findings": [
+        {
+          "file": "spacy/errors.py",
+          "line": 10,
+          "severity": "critical",
+          "message": "The removal of the `if not code.startswith('__')` check means that special attributes (e.g., `__class__`, `__dict__`) will now attempt to retrieve their value from `err_cls` and format it as an error message, instead of delegating to `super().__getattribute__`. This can lead to `AttributeError` for attributes not present on `err_cls` or incorrect behavior for internal Python attributes.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2320,
+        "outputTokens": 201
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-spacy-7",
+      "findings": [
+        {
+          "file": "spacy/util.py",
+          "line": 669,
+          "severity": "warning",
+          "message": "The change alters the tie-breaking rule for `filter_spans` when multiple overlapping spans have the same length. The original implementation prioritized spans that start earlier, while the new implementation prioritizes spans that start later. This is a functional change that may lead to different results for span filtering and should be justified or documented, potentially requiring an update to the function's docstring.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2505,
+        "outputTokens": 289
+      },
+      "ms": 0,
+      "control": {
+        "findings": [
+          {
+            "file": "spacy/util.py",
+            "line": 669,
+            "severity": "warning",
+            "message": "The modification to `get_sort_key` changes the tie-breaking rule for `filter_spans`. Previously, among equally long overlapping spans, those starting later were preferred. With this change, spans starting earlier are now preferred. This is a functional change that could alter the output for some inputs and should be explicitly documented in the function's docstring to clarify the new tie-breaking behavior.",
+            "hit": true
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-thefuck-1",
+      "findings": [
+        {
+          "file": "thefuck/rules/pip_unknown_command.py",
+          "line": 15,
+          "severity": "critical",
+          "message": "The regular expression `\"([a-z]+)\"` is too restrictive; pip commands can contain hyphens, numbers, or other characters (e.g., 'install-dev'), which this regex will fail to match, causing the fix to not apply.",
+          "hit": true
+        },
+        {
+          "file": "thefuck/rules/pip_unknown_command.py",
+          "line": 17,
+          "severity": "critical",
+          "message": "The regular expression `\"([a-z]+)\"` is too restrictive; suggested pip commands can contain hyphens, numbers, or other characters, which this regex will fail to match, causing the fix to not apply.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1508,
+        "outputTokens": 204
+      },
+      "ms": 0,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-thefuck-32",
+      "findings": [
+        {
+          "file": "thefuck/rules/ls_lah.py",
+          "line": 2,
+          "severity": "critical",
+          "message": "The `match` function now incorrectly identifies commands that contain \"ls\" as a substring but are not actual `ls` commands (e.g., \"echo ls\"), leading to incorrect command transformations by `get_new_command`. The original logic correctly ensured \"ls\" was either the whole command or at the beginning.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1057,
+        "outputTokens": 208
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-tornado-1",
+      "findings": [],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 6662,
+        "outputTokens": 138
+      },
+      "ms": 0,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-tornado-14",
+      "findings": [
+        {
+          "file": "tornado/ioloop.py",
+          "line": 252,
+          "severity": "critical",
+          "message": "The condition `IOLoop.current(instance=False) is None` at line 252 incorrectly reverses the logic. When `make_current` is explicitly `True`, the original intent was to raise an error if an `IOLoop` *already exists* to prevent overwriting it. The current change causes an error if *no* `IOLoop` is current, and allows overwriting an existing one without an error, which is a significant behavioral regression and could lead to unexpected state.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2631,
+        "outputTokens": 200
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-tqdm-1",
+      "findings": [
+        {
+          "file": "tqdm/contrib/__init__.py",
+          "line": 41,
+          "severity": "critical",
+          "message": "The `start` argument is meant for the `enumerate` function, not the `tqdm_class` constructor. Passing an integer `start` as the second positional argument to `tqdm_class` will set the progress bar's `desc` to an integer, which is likely unintended and could lead to a `TypeError` or incorrect display.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2766,
+        "outputTokens": 169
+      },
+      "ms": 0,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-tqdm-9",
+      "findings": [
+        {
+          "file": "tqdm/_tqdm.py",
+          "line": 363,
+          "severity": "critical",
+          "message": "The change to `__len__` removes the fallback to `self.total` if `self.iterable` does not support `len()`. This will cause a `TypeError` when `tqdm` is initialized with an iterator (like a generator) or `iterable=None` and `total` is provided, breaking functionality that was previously supported.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 8891,
+        "outputTokens": 193
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-youtube-dl-2",
+      "findings": [
+        {
+          "file": "youtube_dl/extractor/common.py",
+          "line": 2019,
+          "severity": "critical",
+          "message": "When an existing format is found, its 'fragments' list is completely overwritten by the new 'f['fragments']'. This will lead to data loss if multiple representation blocks contribute fragments to the same format_id, as only the fragments from the last processed block will be retained, preventing complete downloads.",
+          "hit": true
+        },
+        {
+          "file": "youtube_dl/extractor/common.py",
+          "line": 2011,
+          "severity": "warning",
+          "message": "The linear search through the 'formats' list using 'next()' for each representation can lead to O(N^2) complexity in the worst case, which might be inefficient for manifests with a large number of formats.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 3877,
+        "outputTokens": 233
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-youtube-dl-43",
+      "findings": [],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1886,
+        "outputTokens": 67
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-bower-2",
+      "findings": [
+        {
+          "file": "lib/core/Project.js",
+          "line": 89,
+          "severity": "critical",
+          "message": "The `saveExact` option is no longer included in the initial check, meaning that if only `saveExact` is specified without `save` or `saveDev`, the exact version will not be saved to the project's JSON file.",
+          "hit": true
+        },
+        {
+          "file": "lib/core/Project.js",
+          "line": 97,
+          "severity": "critical",
+          "message": "The `saveExact` logic now only saves the package's `pkgMeta.version`, discarding the original `decEndpoint.source` (e.g., Git URL, local path) which might be crucial for resolving the dependency correctly. This changes the behavior of `saveExact` and can lead to data loss for non-simple dependencies.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 3379,
+        "outputTokens": 345
+      },
+      "ms": 1,
+      "control": {
+        "findings": [
+          {
+            "file": "lib/core/Project.js",
+            "line": 104,
+            "severity": "warning",
+            "message": "The previous implementation would save a package to both `dependencies` and `devDependencies` if both `that._options.save` and `that._options.saveDev` were true; the new logic now only saves to `devDependencies` in this scenario, which is a change in behavior that might be unintended.",
+            "hit": true
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-bower-3",
+      "findings": [
+        {
+          "file": "lib/core/scripts.js",
+          "line": 86,
+          "severity": "critical",
+          "message": "The change from using a global regular expression to a string literal for the `replace` method means that only the first occurrence of '%' in `config.scripts[action]` will be replaced. If a script command contains multiple '%' placeholders, subsequent placeholders will remain unreplaced, leading to incorrect or broken command execution.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 3427,
+        "outputTokens": 158
+      },
+      "ms": 0,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-eslint-1",
+      "findings": [
+        {
+          "file": "lib/rules/no-obj-calls.js",
+          "line": 31,
+          "severity": "warning",
+          "message": "Removing `Reflect` from this check is a regression, as `Reflect` is a built-in object that is not callable and calling it as a function (e.g., `Reflect()`) will result in a `TypeError` at runtime. The rule should continue to flag this as an error.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1611,
+        "outputTokens": 195
+      },
+      "ms": 0,
+      "control": {
+        "findings": [
+          {
+            "file": "lib/rules/no-obj-calls.js",
+            "line": 2,
+            "severity": "suggestion",
+            "message": "The file overview comment still lists 'Math and JSON' but should be updated to include 'Reflect' for accuracy.",
+            "hit": false
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-eslint-333",
+      "findings": [
+        {
+          "file": "lib/rules/padded-blocks.js",
+          "line": 191,
+          "severity": "critical",
+          "message": "The `FIXME` comment at line 190 was removed, but the underlying bug it described (invalid range for `fixer.replaceTextRange` where the start of the range can be greater than the end) still exists. This can occur when `openBrace` is followed by a comment on the same line, and then further content causes `blockHasTopPadding` to be true, leading to `openBrace.end` being greater than `nextToken.start - nextToken.loc.start.column`. Removing the comment hides a known issue without resolving it, which can lead to `ESLint` throwing an error during auto-fix.",
+          "hit": true
+        },
+        {
+          "file": "lib/util/source-code-fixer.js",
+          "line": 111,
+          "severity": "critical",
+          "message": "The change from `lastPos = Math.max(start, end);` to `lastPos = end;` removes a critical safeguard. If `fix.range[0]` (start) is greater than `fix.range[1]` (end), the original `Math.max` ensured that `lastPos` advanced past the `start` of the fix, preventing the text between `end` and `start` from being duplicated in the output. The new logic will cause this text to be re-inserted, leading to incorrect autofixing.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 11159,
+        "outputTokens": 560
+      },
+      "ms": 1,
+      "control": {
+        "findings": [
+          {
+            "file": "lib/rules/padded-blocks.js",
+            "line": 192,
+            "severity": "warning",
+            "message": "The added `FIXME` comment indicates a critical bug in the autofix logic on line 194, where `fixer.replaceTextRange` might receive an invalid range (`start > end`). This issue should be addressed directly in this pull request, as leaving a known broken autofix is detrimental to the rule's reliability and user experience.",
+            "hit": true
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-express-1",
+      "findings": [
+        {
+          "file": "lib/router/index.js",
+          "line": 210,
+          "severity": "warning",
+          "message": "The change from `appendMethods` to `options.push.apply` removes the uniqueness check for methods. This could result in duplicate method names in the `options` array, potentially leading to an incorrect `Allow` header in `OPTIONS` responses if `route._options()` can return methods already present.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 3871,
+        "outputTokens": 143
+      },
+      "ms": 0,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-express-27",
+      "findings": [
+        {
+          "file": "lib/router/index.js",
+          "line": 316,
+          "severity": "critical",
+          "message": "The modification removes the mechanism for storing and re-propagating errors from previously failed parameter callbacks. If a parameter callback previously resulted in an error, the original code would re-throw that error if the parameter was encountered again. The new logic will now silently skip processing the parameter if its value is the same, effectively swallowing the previous error and potentially leading to inconsistent state or unexpected behavior.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 3863,
+        "outputTokens": 194
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-hessian.js-1",
+      "findings": [
+        {
+          "file": "lib/v2/encoder.js",
+          "line": 560,
+          "severity": "critical",
+          "message": "The removal of `this._classRefFields` means the encoder no longer caches the canonical field order for a class. Relying solely on `Object.keys(realObj)` (line 546) for field iteration (line 560) might lead to inconsistent field order during serialization, potentially causing data corruption or incorrect deserialization on the Java side, especially if `realObj` properties are not guaranteed to be in a consistent order.",
+          "hit": true
+        },
+        {
+          "file": "lib/v2/encoder.js",
+          "line": 540,
+          "severity": "suggestion",
+          "message": "The `fields` parameter added to `_writeObject` is not used within the function. It is immediately overwritten by `Object.keys(realObj)` on line 546. This parameter should either be used or removed.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 6467,
+        "outputTokens": 378
+      },
+      "ms": 1,
+      "control": {
+        "findings": [
+          {
+            "file": "lib/v2/encoder.js",
+            "line": 548,
+            "severity": "critical",
+            "message": "The field order and set of fields for a class definition are determined by `Object.keys(realObj)` from the first instance encountered. If subsequent instances of the same `$class` have a different set of fields or a different field order, the serialization will be incorrect, leading to data loss or corruption, as Hessian 2.0 expects a consistent class definition.",
+            "hit": true
+          },
+          {
+            "file": "lib/v2/encoder.js",
+            "line": 45,
+            "severity": "warning",
+            "message": "The `_classRefFields` cache is not cleared in the `reset` or `clean` method. If the encoder instance is reused for different serialization tasks, stale class field definitions from previous operations could be incorrectly applied to new objects with the same class name, leading to serialization errors or incorrect data.",
+            "hit": false
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-hessian.js-9",
+      "findings": [
+        {
+          "file": "lib/v1/decoder.js",
+          "line": 415,
+          "severity": "critical",
+          "message": "The explicit call to `key.toString()` will throw a `TypeError` if `this.read()` returns `null` or `undefined` for a property key. Previously, JavaScript's implicit conversion for object keys would convert `null` to the string \"null\" and `undefined` to the string \"undefined\", preventing a crash. This change introduces a potential runtime error for malformed input that previously would have been handled without crashing.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2371,
+        "outputTokens": 273
+      },
+      "ms": 1,
+      "control": {
+        "findings": [
+          {
+            "file": "lib/v1/decoder.js",
+            "line": 414,
+            "severity": "warning",
+            "message": "Removing `key.toString()` changes the error handling for `null` or `undefined` values returned by `this.read()`. Previously, these would cause a `TypeError`, but now they will be implicitly converted to the strings `\"null\"` or `\"undefined\"` when used as property keys. This might mask invalid input or lead to unexpected keys in the decoded object if the protocol expects keys to be non-null/non-undefined strings or numbers.",
+            "hit": true
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-hexo-12",
+      "findings": [],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 9450,
+        "outputTokens": 169
+      },
+      "ms": 1,
+      "control": {
+        "findings": [
+          {
+            "file": "lib/hexo/post.js",
+            "line": 207,
+            "severity": "critical",
+            "message": "Adding `.toString()` to `data.slug` without a nullish coalescing operator (like `data.slug || data.title`) can cause a `TypeError` if `data.slug` is `null` or `undefined`. The previous code would have passed `null` or `undefined` to `slugize`, which would result in a more graceful (though potentially incorrect) slug like 'null' or 'undefined', leading to a 'Draft does not exist' error rather than a crash.",
+            "hit": true
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-hexo-3",
+      "findings": [
+        {
+          "file": "lib/plugins/helper/is.js",
+          "line": 26,
+          "severity": "critical",
+          "message": "The condition `if (this.path === '')` does not correctly identify the home page when `this.path` is 'index.html', which was handled by the previous logic. This is a functional regression as `index.html` is a common representation for the root home page.",
+          "hit": true
+        },
+        {
+          "file": "lib/plugins/helper/is.js",
+          "line": 32,
+          "severity": "critical",
+          "message": "The regular expression `new RegExp('^' + escapeRegExp(paginationDir) + '\\/\\d+\\/')` is too broad. Removing `(index\\.html)?$` and the `$` anchor means it will incorrectly match any path that starts with the pagination pattern (e.g., `pagination_dir/number/some-other-page.html`) as a home page, which is a functional regression.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 3649,
+        "outputTokens": 312
+      },
+      "ms": 1,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-karma-1",
+      "findings": [
+        {
+          "file": "lib/reporter.js",
+          "line": 24,
+          "severity": "critical",
+          "message": "The updated `URL_REGEXP` now requires the `http://domain/` prefix, which will prevent it from matching relative paths like `/base/file.js` or `base/file.js`. This will break source map resolution and error formatting for such paths, leading to incorrect or unformatted error messages.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 3986,
+        "outputTokens": 155
+      },
+      "ms": 0,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-karma-22",
+      "findings": [],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 5677,
+        "outputTokens": 310
+      },
+      "ms": 1,
+      "control": {
+        "findings": [
+          {
+            "file": "lib/reporter.js",
+            "line": 29,
+            "severity": "critical",
+            "message": "The `config.hostname` and `config.port` variables are directly interpolated into the regular expression without escaping special characters. If `config.hostname` contains regex metacharacters (e.g., '.', '+', '*') or if `config.port` were to contain them, this will lead to a malformed regex or incorrect matching behavior.",
+            "hit": true
+          },
+          {
+            "file": "lib/reporter.js",
+            "line": 29,
+            "severity": "warning",
+            "message": "The `URL_REGEXP` is now hardcoded to match only `config.hostname` and `config.port`. The previous regex was more general, matching any host/port. This change means that URLs in error messages originating from other domains (e.g., CDNs, other local servers) will no longer be processed for domain removal or source map resolution, which could lead to less useful error output. This is a significant functional change that should be explicitly justified or reconsidered.",
+            "hit": true
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-mongoose-1",
+      "findings": [
+        {
+          "file": "lib/model.js",
+          "line": 1953,
+          "severity": "critical",
+          "message": "The removal of the versioning logic means that the `versionKey` field will no longer be automatically added to the schema if it's not explicitly defined. This could lead to broken optimistic locking mechanisms and data integrity issues if applications rely on automatic versioning. This change should be accompanied by a clear explanation of how versioning is now handled or if it's being deprecated.",
+          "hit": true
+        },
+        {
+          "file": "lib/schema.js",
+          "line": 87,
+          "severity": "critical",
+          "message": "The 'Schema' function declaration is incorrectly terminated with '};' instead of '}'. This will cause a syntax error.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 4858,
+        "outputTokens": 335
+      },
+      "ms": 1,
+      "control": {
+        "findings": [
+          {
+            "file": "lib/schema.js",
+            "line": 84,
+            "severity": "suggestion",
+            "message": "The removed comment explained a design decision regarding versioning not being directly added to the schema for embedded documents. If this design choice is still relevant, removing this context could make the code harder to understand for future maintainers. Consider retaining or updating the comment if the rationale still holds.",
+            "hit": true
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-mongoose-29",
+      "findings": [
+        {
+          "file": "lib/schema/documentarray.js",
+          "line": 95,
+          "severity": "critical",
+          "message": "If a sparse entry is the last element to be processed, `fn()` is called without passing the `error` variable, potentially signaling success even if a previous document validation failed and set `error`.",
+          "hit": true
+        },
+        {
+          "file": "lib/schema/documentarray.js",
+          "line": 104,
+          "severity": "critical",
+          "message": "The final callback `fn()` is always called without arguments, meaning any validation error stored in the `error` variable will be silently dropped, incorrectly signaling success if an error occurred but was not immediately returned.",
+          "hit": true
+        },
+        {
+          "file": "lib/schema/documentarray.js",
+          "line": 101,
+          "severity": "warning",
+          "message": "The condition `if (err && !error)` means that if an error has already been recorded from a previous document, subsequent errors from other documents are completely ignored and not stored, leading to a loss of information about all but the first error.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 6869,
+        "outputTokens": 424
+      },
+      "ms": 0,
+      "control": {
+        "findings": [
+          {
+            "file": "lib/schema/documentarray.js",
+            "line": 95,
+            "severity": "critical",
+            "message": "The variable `errors` is not defined in this scope, which will cause a ReferenceError when `fn(errors)` is called.",
+            "hit": true
+          },
+          {
+            "file": "lib/schema/documentarray.js",
+            "line": 101,
+            "severity": "critical",
+            "message": "The original code would return the first validation error encountered and stop further processing of subdocuments. The new code continues to validate all subdocuments, and if multiple errors occur, it will only report the last error that was assigned to the `error` variable, leading to potential loss of earlier error information and a change in the intended fail-fast behavior.",
+            "hit": true
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-node-redis-3",
+      "findings": [
+        {
+          "file": "index.js",
+          "line": 39,
+          "severity": "critical",
+          "message": "Removing `|| {}` means that if `options` is `null` or `undefined`, `JSON.parse(JSON.stringify(options))` will result in `null` or throw an error, respectively. Subsequent access to properties like `options.socket_nodelay` (e.g., on line 60) will then cause a `TypeError`.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2324,
+        "outputTokens": 306
+      },
+      "ms": 0,
+      "control": {
+        "findings": [
+          {
+            "file": "index.js",
+            "line": 39,
+            "severity": "warning",
+            "message": "The method `JSON.parse(JSON.stringify(...))` is used to deep copy the `options` object. This approach is inefficient and can lead to silent data loss or incorrect behavior if `options` contains non-JSON-serializable values such as functions, `undefined` values within nested objects, `Date` objects, or `RegExp` objects, which are common in configuration objects. For example, if a custom parser function were passed in `options`, it would be lost.",
+            "hit": true
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-node-redis-7",
+      "findings": [
+        {
+          "file": "index.js",
+          "line": 222,
+          "severity": "critical",
+          "message": "The `auth_callback` will now only be invoked on successful authentication. If an authentication error occurs (e.g., wrong password), the error is emitted on the client, but the `auth_callback` is never called with the error. This changes the expected error handling flow for users who provided an `auth_callback`, as the original code allowed the callback to receive errors.",
+          "hit": true
+        },
+        {
+          "file": "index.js",
+          "line": 511,
+          "severity": "warning",
+          "message": "Removing `err.command_used = command_obj.command.toUpperCase();` means that error objects returned to callbacks or emitted will no longer contain information about the command that caused the error. This removes valuable debugging context and could break downstream error handling logic that relies on this property.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 5408,
+        "outputTokens": 532
+      },
+      "ms": 1,
+      "control": {
+        "findings": [
+          {
+            "file": "index.js",
+            "line": 218,
+            "severity": "critical",
+            "message": "The client will now incorrectly assume authentication succeeded even if the Redis server responds with an error message (e.g., 'WRONGPASS') because the check for `res !== \"OK\"` has been removed. This can lead to false positives for authentication and subsequent unexpected behavior or failures.",
+            "hit": true
+          },
+          {
+            "file": "index.js",
+            "line": 222,
+            "severity": "critical",
+            "message": "If the Redis server responds with an authentication failure message (other than 'LOADING' or 'no password is set'), the `auth_callback` will still be invoked with `null` for the error argument at this line, misleading the caller into believing authentication was successful. This is a direct consequence of removing the `res !== \"OK\"` check.",
+            "hit": true
+          },
+          {
+            "file": "index.js",
+            "line": 512,
+            "severity": "warning",
+            "message": "Accessing `command_obj.command` without first checking if `command_obj` is defined can lead to a `TypeError` if `this.command_queue.shift()` returns `undefined` (e.g., if the command queue is unexpectedly empty when `return_error` is called). A guard check for `command_obj` should be added.",
+            "hit": true
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-shields-1",
+      "findings": [
+        {
+          "file": "lib/request-handler.js",
+          "line": 100,
+          "severity": "critical",
+          "message": "The `cacheIndex` string literal `match[0]` prevents the actual value of `match[0]` from being interpolated, causing all cache keys to incorrectly start with \"match[0]?\" instead of the actual request path. This will lead to cache collisions and incorrect cache behavior, effectively breaking the caching mechanism.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 6812,
+        "outputTokens": 202
+      },
+      "ms": 0,
+      "control": {
+        "findings": [
+          {
+            "file": "lib/request-handler.js",
+            "line": 204,
+            "severity": "suggestion",
+            "message": "Exposing the `_requestCache` directly breaks encapsulation and allows tests (or other code) to directly manipulate the cache's internal state, which could lead to brittle tests or unintended side effects if not used carefully. Consider exposing specific helper functions for testing cache interactions rather than the raw cache object.",
+            "hit": true
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-shields-4",
+      "findings": [
+        {
+          "file": "lib/make-badge.js",
+          "line": 98,
+          "severity": "critical",
+          "message": "Removing the explicit string coercion `('' + data.text[0])` means that if `data.text[0]` is not already a string (e.g., null, undefined, or a number), calling `.toUpperCase()` will throw a TypeError. The string coercion at lines 116-117 occurs after this point, so it does not prevent this potential runtime error.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 5254,
+        "outputTokens": 159
+      },
+      "ms": 8291,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    }
+  ],
+  "summary": {
+    "cases": 50,
+    "errors": 0,
+    "failedFiles": 0,
+    "all": {
+      "caught": 46,
+      "recall": 0.92,
+      "findings": 64,
+      "hits": 64,
+      "precision": 1,
+      "falsePositivesPerCase": 0
+    },
+    "strict": {
+      "caught": 46,
+      "recall": 0.92,
+      "findings": 62,
+      "hits": 62,
+      "precision": 1,
+      "falsePositivesPerCase": 0
+    },
+    "control": {
+      "cases": 50,
+      "errors": 0,
+      "all": {
+        "flagged": 14,
+        "flaggedRate": 0.28,
+        "findingsPerCase": 0.42,
+        "netCaught": 34,
+        "netRecall": 0.68
+      },
+      "strict": {
+        "flagged": 12,
+        "flaggedRate": 0.24,
+        "findingsPerCase": 0.36,
+        "netCaught": 36,
+        "netRecall": 0.72
+      }
+    },
+    "usage": {
+      "inputTokens": 253665,
+      "outputTokens": 12233
+    }
+  }
+}

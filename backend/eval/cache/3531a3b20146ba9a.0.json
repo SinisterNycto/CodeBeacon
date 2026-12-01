@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes the root logger configuration key from 'sanic.root' to 'root', but leaves the logger variable pointing to 'sanic.root', causing misconfiguration.\",\"issues\":[{\"line\":56,\"message\":\"logger is configured for 'sanic.root' but LOGGING_CONFIG_DEFAULTS defines 'root', so the logger will not have handlers or level set.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1160,
+    "outputTokens": 993
+  }
+}

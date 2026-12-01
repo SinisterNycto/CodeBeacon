@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds conditional import of io.open for Python 2, changes source decoding default to utf-8, and forces utf-8 encoding when writing files.\",\"issues\":[{\"line\":17,\"severity\":\"critical\",\"message\":\"Top‑level \\\"if pycompat.PY2:\\\" is indented, causing an IndentationError and preventing the module from loading.\"},{\"line\":18,\"severity\":\"critical\",\"message\":\"The indented \\\"from io import open\\\" is part of the same malformed block and also contributes to the syntax error.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2324,
+    "outputTokens": 1020
+  }
+}

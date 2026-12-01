@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change fixes a bug in the cache key generation and exposes the internal request cache for testing purposes.\",\"issues\":[{\"line\":204,\"severity\":\"suggestion\",\"message\":\"Exposing the `_requestCache` directly breaks encapsulation and allows tests (or other code) to directly manipulate the cache's internal state, which could lead to brittle tests or unintended side effects if not used carefully. Consider exposing specific helper functions for testing cache interactions rather than the raw cache object.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 3422,
+    "outputTokens": 99
+  }
+}

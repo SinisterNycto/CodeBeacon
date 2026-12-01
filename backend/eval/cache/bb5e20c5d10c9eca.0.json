@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates isHomeHelper to treat missing or index.html paths as home and adjusts pagination regex to accept optional index.html files.\",\"issues\":[{\"line\":28,\"severity\":\"warning\",\"message\":\"The new condition returns true when this.path is undefined, causing isHomeHelper to incorrectly identify non‑existent pages as home.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1812,
+    "outputTokens": 1359
+  }
+}

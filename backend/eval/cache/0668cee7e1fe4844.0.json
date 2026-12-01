@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the assignment of max_redirects on the requests session, causing the user-specified redirect limit to be ignored.\",\"issues\":[{\"line\":44,\"severity\":\"warning\",\"message\":\"Removing requests_session.max_redirects = args.max_redirects means args.max_redirects is no longer applied, which can allow excessive redirects and potential resource exhaustion or unexpected behavior.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1979,
+    "outputTokens": 761
+  }
+}

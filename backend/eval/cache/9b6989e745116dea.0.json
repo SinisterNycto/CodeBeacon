@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change updates WebSocketHandler.set_nodelay to operate on the underlying stream instead of the ws_connection and removes the now‑unused set_nodelay abstract method from WebSocketProtocol and its implementation in WebSocketProtocol13.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2861,
+    "outputTokens": 894
+  }
+}

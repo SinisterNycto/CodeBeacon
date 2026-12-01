@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change modifies how positional arguments are mapped to task parameters by using the `significant` property instead of the `is_global` property.\", \"issues\": [{\"line\": 334, \"severity\": \"critical\", \"message\": \"Changing the condition for positional parameters from `not p.is_global` to `p.significant` will prevent parameters marked as `significant=False` from being passed positionally. This is a breaking change for existing tasks that might pass such parameters (e.g., `workers`, `retries`) positionally, leading to `UnknownParameterException`. Additionally, it could allow global parameters (if `significant=True`) to be passed positionally, which might be unintended behavior for global configurations.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1394,
+    "outputTokens": 155
+  }
+}

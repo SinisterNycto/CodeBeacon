@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes deduplication of formats with the same format_id, always appending a new format entry for each representation\",\"issues\":[{\"line\":2015,\"severity\":\"warning\",\"message\":\"Always appending a new format (even when a format with the same format_id already exists) can produce duplicate entries, leading to redundant downloads or incorrect format selection\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1797,
+    "outputTokens": 875
+  }
+}

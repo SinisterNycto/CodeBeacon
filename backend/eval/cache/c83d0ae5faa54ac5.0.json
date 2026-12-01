@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change modifies _partially_consume_prefix to treat spaces and tabs the same, counting each as a single column instead of counting tabs as four columns.\",\"issues\":[{\"line\":134,\"severity\":\"critical\",\"message\":\"Tabs are now counted as one column instead of four, breaking column calculations used to determine when to stop consuming the prefix; this can cause incorrect indent handling and parsing failures for inputs containing tabs.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2943,
+    "outputTokens": 464
+  }
+}

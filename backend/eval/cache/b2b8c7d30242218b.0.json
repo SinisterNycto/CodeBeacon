@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change modifies the DASH manifest parsing logic to append all discovered formats, even if they share the same format_id, instead of attempting to update an existing format entry.\",\n  \"issues\": []\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1959,
+    "outputTokens": 49
+  }
+}

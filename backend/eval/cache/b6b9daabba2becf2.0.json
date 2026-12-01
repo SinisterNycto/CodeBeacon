@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change modifies the handling of `custom_encoder` for `BaseModel` objects, preventing its propagation to nested models that do not define their own `json_encoders`.\",\n  \"issues\": [\n    {\n      \"line\": 19,\n      \"severity\": \"critical\",\n      \"message\": \"The `custom_encoder` passed to the current `jsonable_encoder` call is no longer propagated to nested `BaseModel` instances if `obj.Config` does not define a `json_encoders` attribute. This breaks the intended behavior of applying custom encoders globally or from parent contexts to models that don't specify their own.\"\n    }\n  ]\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1538,
+    "outputTokens": 152
+  }
+}

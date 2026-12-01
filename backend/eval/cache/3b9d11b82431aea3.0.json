@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a guard in ErrorsWithCodes.__getattribute__ to delegate dunder attributes to the base class instead of treating them as error codes.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1327,
+    "outputTokens": 1116
+  }
+}

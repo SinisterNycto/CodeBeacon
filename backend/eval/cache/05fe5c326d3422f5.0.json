@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removed setting of max_redirects on the requests session, causing the max_redirects argument to be ignored.\",\"issues\":[{\"line\":42,\"message\":\"requests_session.max_redirects is no longer set, so the max_redirects argument is ignored, potentially allowing unlimited redirects.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1979,
+    "outputTokens": 577
+  }
+}

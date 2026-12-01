@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds saveExact handling and source-prefixed versioning but breaks normal save behavior by not populating dependency entries when only the save option is used\",\"issues\":[{\"line\":96,\"severity\":\"warning\",\"message\":\"jsonEndpoint is only populated inside the saveExact block, so when only --save (or --saveDev) is set the dependency version is never added, resulting in missing entries in package.json\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1614,
+    "outputTokens": 877
+  }
+}

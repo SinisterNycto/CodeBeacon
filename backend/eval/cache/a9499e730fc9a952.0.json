@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes to DocumentArray.doValidate alter error handling, causing the validation callback to be invoked multiple times on error\",\"issues\":[{\"line\":101,\"severity\":\"critical\",\"message\":\"When a subdocument validation error occurs, the code returns fn(error) without decrementing the pending count, so later validations will still decrement and eventually call fn() again, resulting in the callback being invoked twice and potentially crashing or misbehaving\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2977,
+    "outputTokens": 1549
+  }
+}

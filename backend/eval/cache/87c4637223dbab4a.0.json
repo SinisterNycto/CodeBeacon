@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes MarkerStyle._recache to always set markers as filled, ignoring the fillstyle setting.\",\"issues\":[{\"line\":235,\"message\":\"MarkerStyle._recache sets self._filled to True unconditionally, causing markers with fillstyle 'none' to be treated as filled and potentially rendered incorrectly.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1124,
+    "outputTokens": 785
+  }
+}

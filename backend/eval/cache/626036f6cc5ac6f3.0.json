@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The rule no longer flags calls to the global Reflect object, limiting its detection to Math and JSON only.\",\"issues\":[{\"line\":31,\"severity\":\"warning\",\"message\":\"Removing \\\"Reflect\\\" from the check means calls like Reflect() will no longer be reported, causing a regression in the rule's intended behavior.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 905,
+    "outputTokens": 410
+  }
+}

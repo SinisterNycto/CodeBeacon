@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces generic Axis.set_inverted implementation with NotImplementedError and adds concrete set_inverted methods to XAxis and YAxis that use sorted limits.\",\"issues\":[{\"line\":1010,\"severity\":\"warning\",\"message\":\"Base Axis.set_inverted now raises NotImplementedError, removing the previous generic behavior; callers expecting the generic implementation may now encounter runtime errors for Axis subclasses that do not override set_inverted.\"},{\"line\":2161,\"severity\":\"warning\",\"message\":\"XAxis.set_inverted relies on sorted(..., reverse=inverted) without validating that 'inverted' is a boolean, so non‑boolean values could produce incorrect limit ordering.\"},{\"line\":2468,\"severity\":\"warning\",\"message\":\"YAxis.set_inverted similarly uses sorted with reverse=inverted without type checking, risking incorrect behavior for non‑boolean 'inverted' arguments.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3456,
+    "outputTokens": 1056
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the logic that automatically adds a versionKey field to a schema during Model.compile\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1280,
+    "outputTokens": 554
+  }
+}

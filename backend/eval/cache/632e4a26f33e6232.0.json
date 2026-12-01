@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the axis argument from calls to _check_label_or_level_ambiguity and _is_level_reference, potentially causing incorrect behavior when grouping by columns.\",\"issues\":[{\"line\":609,\"message\":\"Missing axis argument in _check_label_or_level_ambiguity call; defaults to axis=0, which is incorrect for column grouping.\",\"severity\":\"critical\"},{\"line\":612,\"message\":\"Missing axis argument in _is_level_reference call; defaults to axis=0, which is incorrect for column grouping.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1249,
+    "outputTokens": 1232
+  }
+}

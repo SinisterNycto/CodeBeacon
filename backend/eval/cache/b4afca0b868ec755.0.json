@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the show_choices=False flag from click.prompt in read_user_choice, causing click to display the list of choices automatically alongside the custom prompt text.\",\"issues\":[{\"line\":91,\"severity\":\"warning\",\"message\":\"Duplicating the list of choices in the prompt may confuse users, as the custom prompt already includes a \\\"Choose from ...\\\" line and click will now also display the choices.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2937,
+    "outputTokens": 480
+  }
+}

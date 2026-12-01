@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"PythonItemExporter._serialize_value now encodes every value instead of only strings/bytes, breaking handling of non‑string types.\",\"issues\":[{\"line\":276,\"severity\":\"critical\",\"message\":\"The new implementation always calls to_bytes/to_unicode on the value, which raises TypeError for non‑string values (e.g., int, None, dict) whereas the previous code returned such values unchanged.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3790,
+    "outputTokens": 830
+  }
+}

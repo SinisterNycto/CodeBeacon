@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds escape‑handling to KeyValueType to ignore separators preceded by a backslash when parsing key/value strings.\",\"issues\":[{\"line\":39,\"severity\":\"warning\",\"message\":\"Escape detection treats any backslash before a separator as an escape, so a double backslash (e.g., \\\"\\\\\\\\:\\\") will incorrectly mark the separator as escaped, leading to wrong parsing of values.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3808,
+    "outputTokens": 1591
+  }
+}

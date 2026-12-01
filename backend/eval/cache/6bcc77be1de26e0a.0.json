@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a guard for reversed fix ranges by setting lastPos to the larger of start and end, but this can drop source text between the original end and start.\",\"issues\":[{\"line\":117,\"severity\":\"warning\",\"message\":\"Using Math.max(start, end) discards the text between end and start when start > end, causing data loss; the code should preserve that text (e.g., use Math.min for slice start or handle reversed ranges differently).\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1978,
+    "outputTokens": 843
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates isHomeHelper to use this.path and a simplified regex, but removes index.html handling and loses end-of-string anchoring, causing incorrect home detection.\",\"issues\":[{\"line\":26,\"message\":\"Missing handling for 'index.html' path; home pages with path 'index.html' will now return false.\",\"severity\":\"critical\"},{\"line\":32,\"message\":\"Regex is no longer anchored to the end, causing any path starting with the pagination directory and number to be considered home, including non-home pages.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1720,
+    "outputTokens": 1534
+  }
+}

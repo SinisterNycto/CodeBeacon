@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Fixes cache key generation and adds testing export of the request cache\",\"issues\":[{\"line\":100,\"severity\":\"warning\",\"message\":\"The new cacheIndex assumes match[0] is defined; if undefined it creates a key starting with \\\"undefined?\\\" which may cause cache collisions or incorrect caching\"},{\"line\":204,\"severity\":\"warning\",\"message\":\"Exporting the internal request cache as _requestCache exposes mutable state, allowing external code to tamper with the cache and potentially cause cache poisoning or denial‑of‑service\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2998,
+    "outputTokens": 803
+  }
+}

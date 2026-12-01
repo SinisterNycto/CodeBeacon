@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change adds explicit string coercion before converting badge text to uppercase for the 'for-the-badge' template.\",\n  \"issues\": []\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 2630,
+    "outputTokens": 38
+  }
+}

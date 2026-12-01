@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the conditional handling of layers that do not support masking, always calling compute_mask and potentially producing incorrect mask lists for multi-output layers.\",\"issues\":[{\"line\":140,\"message\":\"Unconditionally calling compute_mask may return None for layers that do not support masking, resulting in a single None mask instead of a list of None masks for layers with multiple outputs, which can cause mismatched mask mapping.\",\"severity\":\"warning\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 3548,
+    "outputTokens": 1519
+  }
+}

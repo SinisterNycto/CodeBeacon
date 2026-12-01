@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change coerces badge text to strings before uppercasing for the \\\"for-the-badge\\\" template.\",\"issues\":[{\"line\":98,\"severity\":\"warning\",\"message\":\"Coercing null/undefined to the string \\\"null\\\"/\\\"undefined\\\" may hide errors and produce unintended badge text; a null/undefined check is missing.\"},{\"line\":99,\"severity\":\"warning\",\"message\":\"Same issue for the second text element: converting null/undefined to a string masks potential bugs and changes previous error‑throwing behavior.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2506,
+    "outputTokens": 640
+  }
+}

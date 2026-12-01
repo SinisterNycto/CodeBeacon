@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change always adds bias via direct addition, removing the use_bias check, which breaks LSTMCell when use_bias=False.\",\"issues\":[{\"line\":1806,\"severity\":\"critical\",\"message\":\"If use_bias is False, self.bias_i (and others) are None, so adding them with '+' causes a TypeError at runtime.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1669,
+    "outputTokens": 677
+  }
+}

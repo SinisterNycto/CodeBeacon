@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Converts object property keys to strings using key.toString(), which can throw if the key is null or undefined, potentially breaking object decoding.\",\"issues\":[{\"line\":415,\"severity\":\"critical\",\"message\":\"Calling toString() on a null or undefined key will raise a TypeError, causing the decoder to crash for such keys.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1163,
+    "outputTokens": 314
+  }
+}

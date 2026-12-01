@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes \\\"Reflect\\\" from the list of global objects that are reported as being called as functions.\",\"issues\":[{\"line\":31,\"severity\":\"warning\",\"message\":\"Reflect calls are no longer reported, causing false negatives where the rule should flag them.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 972,
+    "outputTokens": 568
+  }
+}

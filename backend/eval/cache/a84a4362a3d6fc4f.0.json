@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates MetricsHandler to use a local variable for the metrics collector instead of accessing it directly.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 4462,
+    "outputTokens": 423
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Fixes initialize() logic by raising an error when a current IOLoop already exists instead of when it does not\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1306,
+    "outputTokens": 509
+  }
+}

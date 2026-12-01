@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds None checks and URL warnings in get_host_regex but introduces an indentation error\",\"issues\":[{\"line\":57,\"severity\":\"critical\",\"message\":\"Inconsistent indentation on the added 'domains = []' line causes a SyntaxError\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1590,
+    "outputTokens": 1532
+  }
+}

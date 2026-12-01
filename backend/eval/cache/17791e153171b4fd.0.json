@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes default filled flag to depend on fillstyle instead of always True\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1318,
+    "outputTokens": 785
+  }
+}

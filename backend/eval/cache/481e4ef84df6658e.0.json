@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces script placeholder using a global RegExp, causing all '%' characters to be substituted instead of only the first occurrence\",\"issues\":[{\"line\":87,\"severity\":\"critical\",\"message\":\"Using a global RegExp replaces every '%' in the script, which can unintentionally alter URLs, format strings or other percent signs and produce an incorrect command\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1738,
+    "outputTokens": 854
+  }
+}

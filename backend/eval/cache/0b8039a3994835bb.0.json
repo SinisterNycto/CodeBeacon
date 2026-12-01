@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds show_choices=False to click.prompt in read_user_choice to suppress displaying the list of choices.\",\"issues\":[{\"line\":91,\"severity\":\"warning\",\"message\":\"The show_choices parameter may not be supported in older versions of Click, potentially causing a TypeError and breaking compatibility.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2941,
+    "outputTokens": 374
+  }
+}

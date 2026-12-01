@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change removes the explicit `show_choices=False` argument from the `click.prompt` call in the `read_user_choice` function.\", \"issues\": [{\"line\": 91, \"severity\": \"warning\", \"message\": \"Removing `show_choices=False` will cause `click.prompt` to automatically display the choices, leading to redundant output as the `prompt` string already includes the available options.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 3483,
+    "outputTokens": 94
+  }
+}

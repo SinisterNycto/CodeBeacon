@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Flips the condition in IOLoop.initialize when make_current is True, causing RuntimeError to be raised when no current IOLoop exists instead of when one already exists.\",\"issues\":[{\"line\":252,\"severity\":\"critical\",\"message\":\"Condition inverted: raises RuntimeError when IOLoop.current() is None, breaking make_current functionality and causing unintended crashes.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1305,
+    "outputTokens": 423
+  }
+}

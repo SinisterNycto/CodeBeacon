@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes special attribute handling in ErrorsWithCodes, causing dunder attributes to be incorrectly formatted and potentially raising AttributeError.\",\"issues\":[{\"line\":10,\"severity\":\"critical\",\"message\":\"Removing the check for dunder attributes in ErrorsWithCodes causes special attributes like __class__, __dict__, etc. to be formatted as error messages, breaking introspection and potentially raising AttributeError for missing attributes.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1226,
+    "outputTokens": 795
+  }
+}

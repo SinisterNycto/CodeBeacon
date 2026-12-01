@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change automatically adds the version key field to the top-level schema if versioning is enabled and the field is not already defined.\",\"issues\":[]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1407,
+    "outputTokens": 34
+  }
+}

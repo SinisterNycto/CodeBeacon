@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds show_choices=False to click.prompt in read_user_choice to hide the list of choices from the prompt display.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 2941,
+    "outputTokens": 539
+  }
+}

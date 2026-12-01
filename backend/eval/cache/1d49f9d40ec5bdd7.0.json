@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change refactors the `get_host_regex` method to separate the warning logic for URLs from the domain list construction.\",\n  \"issues\": [\n    {\n      \"line\": 62,\n      \"severity\": \"critical\",\n      \"message\": \"URLs provided in `allowed_domains` are now included in the generated regular expression, despite a warning being issued. Previously, these URL entries were ignored. This changes the intended behavior of `allowed_domains` which should only contain domains, potentially allowing offsite requests to specific URLs that were meant to be filtered.\"\n    }\n  ]\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1457,
+    "outputTokens": 136
+  }
+}

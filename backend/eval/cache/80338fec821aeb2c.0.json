@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds paramCalled tracking object to avoid re-running param callbacks and store errors, but changes the type of entries in the called map from primitive values to objects\",\"issues\":[{\"line\":293,\"severity\":\"warning\",\"message\":\"Changing the shape of the `called` map entries from a primitive value to an object may break other code that expects `called[name]` to be a simple value, leading to incorrect param handling elsewhere in the router\"},{\"line\":327,\"severity\":\"warning\",\"message\":\"The new logic replaces `called[name] = paramVal` with an object, altering the contract of the `called` argument passed from other parts of the system\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1915,
+    "outputTokens": 1276
+  }
+}

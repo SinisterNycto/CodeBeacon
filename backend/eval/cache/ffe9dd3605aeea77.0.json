@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds an appendMethods helper to deduplicate method entries when building automatic OPTIONS responses and replaces a direct push.apply call with this helper.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1722,
+    "outputTokens": 714
+  }
+}

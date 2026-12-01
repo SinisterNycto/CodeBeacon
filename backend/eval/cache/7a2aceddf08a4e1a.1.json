@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates tab handling in _partially_consume_prefix to treat tabs as single column instead of four.\",\"issues\":[{\"line\":134,\"severity\":\"critical\",\"message\":\"Tab characters are now counted as a single column, which may break indentation handling and cause incorrect parsing of code that uses tabs for indentation.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 2876,
+    "outputTokens": 884
+  }
+}

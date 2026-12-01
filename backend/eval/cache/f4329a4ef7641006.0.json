@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change adds a `PY2` constant to `pycompat.py` which is the logical negation of the existing `PY3` constant.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 953,
+    "outputTokens": 39
+  }
+}

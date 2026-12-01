@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes named response middleware registration to prepend middleware instead of appending.\",\"issues\":[{\"line\":656,\"severity\":\"warning\",\"message\":\"Switching from append to appendleft alters the execution order of named response middleware, which may break expected FIFO semantics and cause subtle bugs for existing applications.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1246,
+    "outputTokens": 389
+  }
+}

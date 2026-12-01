@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces single placeholder replacement with global RegExp to replace all '%' placeholders in script commands.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1671,
+    "outputTokens": 1790
+  }
+}

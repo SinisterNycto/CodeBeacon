@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Fixes initialize() to raise an error only when a current IOLoop already exists when make_current=True\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1373,
+    "outputTokens": 644
+  }
+}

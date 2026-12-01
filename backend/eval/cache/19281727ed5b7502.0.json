@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change updates the `is_string_dtype` function to correctly exclude categorical dtypes from being identified as string dtypes.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1211,
+    "outputTokens": 35
+  }
+}

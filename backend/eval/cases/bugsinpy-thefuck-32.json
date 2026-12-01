@@ -1,0 +1,19 @@
+{
+  "id": "bugsinpy-thefuck-32",
+  "source": "bugsinpy",
+  "project": "thefuck",
+  "bug": 32,
+  "repoUrl": "https://github.com/nvbn/thefuck",
+  "fixCommit": "25cc98a21a3450a046caf418f08713c82a290805",
+  "language": "python",
+  "files": [
+    {
+      "filename": "thefuck/rules/ls_lah.py",
+      "buggyContent": "def match(command, settings):\n    return 'ls' in command.script and not ('ls -' in command.script)\n\n\ndef get_new_command(command, settings):\n    command = command.script.split(' ')\n    command[0] = 'ls -lah'\n    return ' '.join(command)\n",
+      "patch": "@@ -1,7 +1,5 @@\n def match(command, settings):\n-    return (command.script == 'ls'\n-            or command.script.startswith('ls ')\n-            and not ('ls -' in command.script))\n+    return 'ls' in command.script and not ('ls -' in command.script)\n \n \n def get_new_command(command, settings):",
+      "groundTruth": [
+        2
+      ]
+    }
+  ]
+}

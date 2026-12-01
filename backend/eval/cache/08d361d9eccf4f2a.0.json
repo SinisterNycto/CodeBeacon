@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds dependency_overrides_provider argument to APIWebSocketRoute construction in add_api_websocket_route\",\"issues\":[{\"line\":505,\"severity\":\"critical\",\"message\":\"APIWebSocketRoute may not accept a dependency_overrides_provider keyword, causing a TypeError when registering a websocket route and breaking the router.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1297,
+    "outputTokens": 899
+  }
+}

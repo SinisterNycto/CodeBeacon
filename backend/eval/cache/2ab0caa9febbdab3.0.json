@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds comments about versioning and fixes a stray closing brace in the Schema constructor, ending with a semicolon after the function definition.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1297,
+    "outputTokens": 870
+  }
+}

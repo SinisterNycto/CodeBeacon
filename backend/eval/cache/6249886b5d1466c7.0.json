@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds conditional mask computation based on layer.supports_masking when cloning functional models.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 3620,
+    "outputTokens": 1828
+  }
+}

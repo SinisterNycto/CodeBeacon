@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes the sorting key for filtering spans, altering tie-breaking for equal-length spans.\",\"issues\":[{\"line\":669,\"message\":\"The sorting key now prefers later start positions for equal-length spans, which changes the filtering semantics and may lead to incorrect span selection when overlaps occur.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1195,
+    "outputTokens": 667
+  }
+}

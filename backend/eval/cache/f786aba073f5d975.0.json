@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds Reflect to the list of global objects that the rule flags when called as a function.\",\"issues\":[{\"line\":15,\"severity\":\"warning\",\"message\":\"Rule documentation still only mentions Math and JSON, but the implementation now also flags Reflect.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 911,
+    "outputTokens": 580
+  }
+}

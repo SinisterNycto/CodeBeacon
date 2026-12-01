@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removed categorical dtype from excluded checks in is_string_dtype, causing categorical dtypes to be incorrectly identified as string dtypes.\",\"issues\":[{\"line\":602,\"severity\":\"critical\",\"message\":\"is_string_dtype now returns True for CategoricalDtype because is_categorical_dtype was removed from excluded checks, breaking expected behavior.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1162,
+    "outputTokens": 822
+  }
+}

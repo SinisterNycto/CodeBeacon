@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change adjusts size formatting thresholds and removes the fallback in __len__, causing incorrect SI formatting near 1000 and a TypeError when iterable is None.\",\"issues\":[{\"line\":41,\"severity\":\"critical\",\"message\":\"Thresholds in format_sizeof are changed to 1000/100/10, causing numbers like 999.96 to be rounded to '1000' instead of being scaled to the next unit (e.g., '1.00K'), an off‑by‑one formatting error.\"},{\"line\":363,\"severity\":\"critical\",\"message\":\"__len__ now unconditionally returns len(self.iterable); if iterable is None (common when only total is provided) this raises TypeError, breaking backward compatibility.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3838,
+    "outputTokens": 842
+  }
+}
