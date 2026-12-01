@@ -17,6 +17,14 @@ export interface EngineInput {
   concurrency: number;
   /** Cap on the file context per call; small-TPM providers need a smaller one. Default 60 000. */
   contextMaxChars?: number;
+  /** A second look at each finding about to be reported; false drops it. */
+  verify?: (finding: Finding, about: FindingContext) => Promise<boolean>;
+}
+
+export interface FindingContext {
+  numberedPatch: string;
+  /** Numbered lines of the head version around the finding. */
+  context: string | null;
 }
 
 export interface EngineResult {
@@ -28,6 +36,8 @@ export interface EngineResult {
   belowThreshold: number;
   /** The model's answer for these couldn't be read, even after a second try. */
   failedFiles: string[];
+  /** Dropped by the verify step. */
+  rejected: Finding[];
 }
 
 /** Run `fn` over `items`, at most `limit` at a time; the first error rejects. */
@@ -60,12 +70,14 @@ type FileOutcome =
  * file, not the whole review.
  */
 export async function reviewFiles(input: EngineInput): Promise<EngineResult> {
-  const { files, contentFor, prTitle, repoConfig, earlier, reviewer, concurrency, contextMaxChars } = input;
+  const { files, contentFor, prTitle, repoConfig, earlier, reviewer, concurrency, contextMaxChars, verify } = input;
+  const about = new Map<string, { patch: string; content: string | null }>();
 
   const outcomes = await mapLimit(files, concurrency, async (file): Promise<FileOutcome> => {
     const patch = file.patch ?? '';
     const content = await contentFor(file.filename);
     const contentLines = content?.split('\n');
+    about.set(file.filename, { patch, content });
     const patchLines = patchLineText(patch);
     try {
       const answer = await reviewer.reviewFile({
@@ -98,9 +110,26 @@ export async function reviewFiles(input: EngineInput): Promise<EngineResult> {
   const kept = filterBySeverity(all, repoConfig.severityThreshold);
   const fresh = kept.filter((issue) => !isRepeat(issue, earlier));
 
+  // One at a time: verifying is several model calls, and small rate limits
+  // don't leave room for bursts.
+  const issues: Finding[] = [];
+  const rejected: Finding[] = [];
+  for (const issue of fresh) {
+    if (!verify) {
+      issues.push(issue);
+      continue;
+    }
+    const { patch, content } = about.get(issue.file)!;
+    const context = content === null
+      ? null
+      : contextExcerpt(content, [[issue.line, issue.line]], { radius: 30, wholeFileUnder: 80, maxChars: 5000 });
+    ((await verify(issue, { numberedPatch: numberPatch(patch), context })) ? issues : rejected).push(issue);
+  }
+
   return {
     fileSummaries: reviewed.map((o) => ({ filename: o.filename, summary: o.summary })),
-    issues: fresh,
+    issues,
+    rejected,
     repeats: kept.length - fresh.length,
     belowThreshold: all.length - kept.length,
     failedFiles,

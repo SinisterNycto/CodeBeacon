@@ -69,12 +69,12 @@ Three cases is the smallest step taken as more than run-to-run noise. The verifi
 
 ### Task 3: engine hook and eval snapshots
 
-**Files:** modify `backend/src/review/engine.ts` and test; create `backend/src/eval/repos.ts`, `repos.test.ts`, `repos.build.ts`; add `buggyRef` to the cases; modify `.gitignore`, `backend/package.json`.
+**Files:** modify `backend/src/review/engine.ts` and test; create `backend/src/eval/repos.ts`, `repos.test.ts`, `fetchRepos.ts`; modify `.gitignore`, `backend/.dockerignore`, `backend/package.json`.
 
 **Interfaces:**
 - `reviewFiles` takes `verify?: (finding, file) => Promise<boolean>`; the result gains `rejected`.
 - `npm run eval:repos` downloads `https://codeload.github.com/<owner>/<repo>/tar.gz/<buggyRef>` for every case into `backend/eval/repos/<case id>/`, skipping ones already there. `dirSnapshot(dir)` reads it.
-- `buggyRef`: BugsInPy `buggy_commit_id`, BugsJS tag `Bug-N`. Written by `eval:build`; it is not part of any model request.
+- The ref is BugsInPy's `buggy_commit_id` or the BugsJS tag `Bug-N`, looked up at download time, so the case files don't change.
 
 - [ ] Failing tests, implement, commit `feat: eval repository snapshots and a verify step in the engine`
 

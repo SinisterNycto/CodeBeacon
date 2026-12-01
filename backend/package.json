@@ -10,7 +10,8 @@
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts | pino-pretty",
     "eval:build": "tsx src/eval/build.ts",
-    "eval": "tsx src/eval/cli.ts"
+    "eval": "tsx src/eval/cli.ts",
+    "eval:repos": "tsx src/eval/fetchRepos.ts"
   },
   "keywords": [],
   "author": "",

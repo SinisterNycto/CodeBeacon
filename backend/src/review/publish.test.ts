@@ -35,7 +35,7 @@ function fakeGithub({ inline = 'posted' as 'posted' | 'already_posted' | 'none' 
 }
 
 const result = (issues: Finding[]): EngineResult => ({
-  fileSummaries: [{ filename: 'src/a.ts', summary: 'x' }], issues, repeats: 0, belowThreshold: 0, failedFiles: [],
+  fileSummaries: [{ filename: 'src/a.ts', summary: 'x' }], issues, repeats: 0, belowThreshold: 0, failedFiles: [], rejected: [],
 });
 
 const run = { id: 'run_1', repoName: 'acme/api', prNumber: 7, commitSha: 'head', trigger: 'push' as const, checkRunId: 42n };

@@ -123,3 +123,32 @@ test('contextMaxChars caps the file context sent to the model', async () => {
   assert.ok((inputs[0].context ?? '').length <= 4_100);
   assert.ok(inputs[0].context?.includes('line 1 '));
 });
+
+test('a verify step drops rejected findings and sees the lines around each one', async () => {
+  const { reviewer } = fakeReviewer(() => ({ summary: 's', issues: [
+    { file: 'a.ts', line: 1, severity: 'warning', message: 'keep me' },
+    { file: 'a.ts', line: 2, severity: 'warning', message: 'drop me' },
+  ] }));
+  const seen: Array<{ context: string | null; numberedPatch: string }> = [];
+  const result = await reviewFiles({
+    ...base,
+    files: [file('a.ts')],
+    reviewer,
+    contentFor: async () => 'const x = 1;\nkeep',
+    verify: async (finding, about) => {
+      seen.push(about);
+      return finding.message === 'keep me';
+    },
+  });
+  assert.deepEqual(result.issues.map((i) => i.message), ['keep me']);
+  assert.deepEqual(result.rejected.map((i) => i.message), ['drop me']);
+  assert.equal(seen[0].context, '1 | const x = 1;\n2 | keep');
+  assert.match(seen[0].numberedPatch, /1 \+ const x = 1;/);
+});
+
+test('without a verify step nothing is rejected', async () => {
+  const { reviewer } = fakeReviewer(() => ({ summary: 's', issues: [{ file: 'a.ts', line: 1, severity: 'warning', message: 'x' }] }));
+  const result = await reviewFiles({ ...base, files: [file('a.ts')], reviewer });
+  assert.equal(result.issues.length, 1);
+  assert.deepEqual(result.rejected, []);
+});
