@@ -1,211 +1,221 @@
 "use client";
 
-import { motion } from 'framer-motion';
-import { CheckCircle2, ArrowRight, Terminal, Radio } from 'lucide-react';
-import Link from 'next/link';
-import { useAuth, SignInButton } from '@clerk/nextjs';
-import { ThemeToggle } from '@/components/ThemeToggle';
+import Link from "next/link";
+import { SignInButton, useAuth } from "@clerk/nextjs";
+import { ThemeToggle } from "@/components/ThemeToggle";
+
+const INSTALL =
+  process.env.NEXT_PUBLIC_GITHUB_APP_URL || "https://github.com/apps/codebeacon-by-swastik";
+
+function Mark() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+      <circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="11" cy="11" r="2" fill="currentColor" />
+    </svg>
+  );
+}
+
+function InstallButton({ className = "" }: { className?: string }) {
+  return (
+    <a className={`btn btn-primary ${className}`} href={INSTALL} target="_blank" rel="noreferrer">
+      Install the GitHub App
+    </a>
+  );
+}
 
 export default function LandingPage() {
   const { userId, isLoaded } = useAuth();
+  const signedIn = Boolean(isLoaded && userId);
 
   return (
-    <main className="min-h-screen bg-[#F4F4F0] text-slate-900 font-sans dark:bg-slate-950 dark:text-slate-50 transition-colors duration-300 overflow-x-hidden">
-      <nav className="max-w-7xl mx-auto px-6 py-8 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-[#2A4D3E] to-emerald-600 shadow-[0_0_15px_rgba(16,185,129,0.3)] dark:shadow-[0_0_20px_rgba(52,211,153,0.4)]">
-            <Radio className="w-5 h-5 text-white animate-pulse" />
-            <div className="absolute inset-0 rounded-xl bg-emerald-400/30 animate-ping" style={{ animationDuration: '3s' }}></div>
-          </div>
-          <span className="font-[family-name:var(--font-outfit)] font-extrabold text-2xl tracking-tight text-slate-900 dark:text-white transition-all">
-            Code<span className="text-[#2A4D3E] dark:text-emerald-400">Beacon</span>
-          </span>
-        </Link>
-        
-        <div className="hidden md:flex items-center gap-8">
-          <ThemeToggle />
-          {isLoaded && userId ? (
-            <Link href="/dashboard" className="text-sm font-semibold border-b-2 border-[#2A4D3E] dark:border-emerald-400 pb-1">Dashboard</Link>
-          ) : (
-            <span className="text-sm font-semibold text-slate-400 cursor-not-allowed">Dashboard</span>
-          )}
-          <a href="https://github.com/SinisterNycto/ReviewPilot" target="_blank" rel="noreferrer" className="text-sm font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors flex items-center gap-2">
-            Source Code
-          </a>
-        </div>
-
-        {isLoaded && userId ? (
-          <Link href="/dashboard" className="bg-[#2A4D3E] text-white px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-[#1f3a2f] transition-all shadow-md flex items-center gap-2">
-            Go to Dashboard <ArrowRight className="w-4 h-4" />
+    <div className="bg-[var(--bg)] text-[var(--ink)]">
+      <a href="#top" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-[var(--bg)] focus:px-3 focus:py-2">
+        Skip to content
+      </a>
+      <header className="fixed inset-x-0 top-0 z-10 h-[72px] border-b border-[var(--line)] bg-[var(--bg)]">
+        <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between px-6">
+          <Link href="/" className="flex items-center gap-2 text-[20px] font-medium tracking-[-0.03em]">
+            <Mark />
+            CodeBeacon
           </Link>
-        ) : (
-          <SignInButton mode="modal" signUpFallbackRedirectUrl="/dashboard" forceRedirectUrl="/dashboard">
-            <button className="bg-[#2A4D3E] text-white px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-[#1f3a2f] transition-all shadow-md flex items-center gap-2">
-              Sign In
-            </button>
-          </SignInButton>
-        )}
-      </nav>
-
-      <section className="max-w-4xl mx-auto px-6 mt-20 text-center">
-        <motion.h1 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-5xl md:text-7xl font-[family-name:var(--font-outfit)] font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.1]"
-        >
-          Ship cleaner code, faster. <br />
-          Let AI <span className="font-[family-name:var(--font-playfair)] italic font-normal text-[#2A4D3E] dark:text-emerald-400">handle the review.</span>
-        </motion.h1>
-        
-        <motion.p 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="mt-8 text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed"
-        >
-          CodeBeacon autonomously intercepts your pull requests via webhooks, using Gemini 2.5 Flash to instantly identify security flaws and architectural anti-patterns directly on GitHub.
-        </motion.p>
-
-        {/* Action Buttons */}
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4"
-        >
-          {isLoaded && userId ? (
-            <Link href="/dashboard" className="bg-[#2A4D3E] text-white px-8 py-4 rounded-full text-sm font-bold hover:bg-[#1f3a2f] transition-all shadow-lg flex items-center gap-2">
-              View Analytics Dashboard <ArrowRight className="w-4 h-4" />
-            </Link>
-          ) : (
-            <SignInButton mode="modal" signUpFallbackRedirectUrl="/dashboard" forceRedirectUrl="/dashboard">
-              <button className="bg-[#2A4D3E] text-white px-8 py-4 rounded-full text-sm font-bold hover:bg-[#1f3a2f] transition-all shadow-lg flex items-center gap-2">
-                Access Dashboard
-              </button>
-            </SignInButton>
-          )}
-          <a href={process.env.NEXT_PUBLIC_GITHUB_APP_URL || "https://github.com/apps/codebeacon-by-swastik"} target="_blank" rel="noreferrer" className="bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 px-8 py-4 rounded-full text-sm font-bold hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm">
-            Install GitHub App
-          </a>
-        </motion.div>
-
-        {/* Live Webhook Interceptor Mockup */}
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="mt-16 max-w-3xl mx-auto text-left"
-        >
-          <div className="bg-white dark:bg-[#0f172a] rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-            {/* Mock Window Header */}
-            <div className="bg-slate-50 dark:bg-[#1e293b] px-4 py-3 flex items-center gap-2 border-b border-slate-200 dark:border-slate-800/50">
-              <div className="flex gap-1.5">
-                <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
-                <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
-                <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
-              </div>
-              <div className="mx-auto text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2">
-                <Terminal className="w-3 h-3" /> codebeacon-worker
-              </div>
-            </div>
-            {/* Terminal Content */}
-            <div className="p-6 font-mono text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-              <div className="text-emerald-600 dark:text-emerald-400">➜ <span className="text-blue-600 dark:text-blue-400 font-semibold">[CodeBeacon]</span> Listening for GitHub Webhooks on /api/webhook...</div>
-              <div className="mt-2 text-slate-500 dark:text-slate-400">2026-07-06T14:32:01.002Z - Event received: pull_request.opened</div>
-              <div className="mt-2 text-emerald-600 dark:text-emerald-400">➜ <span className="text-blue-600 dark:text-blue-400 font-semibold">[CodeBeacon]</span> Repository: SinisterNycto/upi-offline-mesh</div>
-              <div className="mt-1">Extracting diff (3 files changed, +142 -12 lines)...</div>
-              <div className="mt-2 flex items-center gap-2 text-purple-600 dark:text-purple-400">
-                <span className="animate-pulse">[SYSTEM]</span> Sending payload to Gemini 2.5 Flash API...
-              </div>
-              <div className="mt-4 border-l-2 border-orange-500 pl-4 py-1 text-orange-800 dark:text-orange-200 bg-orange-50 dark:bg-orange-500/10 rounded-r-md">
-                <span className="font-bold text-orange-600 dark:text-orange-400">CRITICAL ALERT:</span> Zero-trust encryption payload vulnerability detected in `Encryption.ts` (Line 42). Missing authentication tag verification.
-              </div>
-              <div className="mt-4 text-emerald-600 dark:text-emerald-400">➜ <span className="text-blue-600 dark:text-blue-400 font-semibold">[CodeBeacon]</span> Injecting inline review comment into GitHub PR...</div>
-              <div className="mt-1 text-green-600 dark:text-green-400 font-semibold">[SUCCESS] Review successfully posted in 1.4s. Analysis complete.</div>
-            </div>
-          </div>
-        </motion.div>
-      </section>
-
-      <motion.section 
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-        className="max-w-4xl mx-auto px-6 mt-32 pb-24"
-      >
-        <div className="text-center mb-16">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-[#2A4D3E] dark:text-emerald-400">System Architecture</span>
-          <h2 className="text-3xl md:text-4xl font-[family-name:var(--font-outfit)] font-extrabold text-slate-900 dark:text-white mt-2">Data Flow Pipeline</h2>
-        </div>
-        
-        <div className="relative">
-          {/* Vertical Line */}
-          <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-[#2A4D3E]/30 dark:via-emerald-500/30 to-transparent -translate-x-1/2"></div>
-          
-          <div className="flex flex-col gap-12">
-            {/* Step 1 */}
-            <div className="relative flex flex-col md:flex-row items-center w-full group">
-              <div className="absolute left-8 md:left-1/2 w-4 h-4 rounded-full bg-[#2A4D3E] dark:bg-emerald-400 border-4 border-[#F4F4F0] dark:border-slate-950 -translate-x-1/2 z-10 shadow-[0_0_10px_rgba(16,185,129,0.5)]"></div>
-              <div className="md:w-1/2 md:pr-12 pl-16 md:pl-0 w-full md:text-right">
-                <div className="bg-white dark:bg-[#0f172a] p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 transition-transform group-hover:-translate-y-1 relative">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2 block">Step 1</span>
-                  <h3 className="font-[family-name:var(--font-outfit)] font-bold text-xl mb-2 text-slate-900 dark:text-white">Webhook Interception</h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400">Securely verifies HMAC-SHA256 signatures and extracts PR metadata in real-time from GitHub.</p>
-                </div>
-              </div>
-              <div className="md:w-1/2 hidden md:block"></div>
-            </div>
-
-            {/* Step 2 */}
-            <div className="relative flex flex-col md:flex-row-reverse items-center w-full group">
-              <div className="absolute left-8 md:left-1/2 w-4 h-4 rounded-full bg-orange-500 border-4 border-[#F4F4F0] dark:border-slate-950 -translate-x-1/2 z-10 shadow-[0_0_10px_rgba(249,115,22,0.5)]"></div>
-              <div className="md:w-1/2 md:pl-12 pl-16 md:pr-0 w-full text-left">
-                <div className="bg-white dark:bg-[#0f172a] p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 transition-transform group-hover:-translate-y-1 relative">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-orange-500 mb-2 block">Step 2</span>
-                  <h3 className="font-[family-name:var(--font-outfit)] font-bold text-xl mb-2 text-slate-900 dark:text-white">Semantic Analysis</h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400">Streams diff chunks to Gemini 2.5 Flash for deep context-aware code review and vulnerability detection.</p>
-                </div>
-              </div>
-              <div className="md:w-1/2 hidden md:block"></div>
-            </div>
-
-            {/* Step 3 */}
-            <div className="relative flex flex-col md:flex-row items-center w-full group">
-              <div className="absolute left-8 md:left-1/2 w-4 h-4 rounded-full bg-blue-500 border-4 border-[#F4F4F0] dark:border-slate-950 -translate-x-1/2 z-10 shadow-[0_0_10px_rgba(59,130,246,0.5)]"></div>
-              <div className="md:w-1/2 md:pr-12 pl-16 md:pl-0 w-full md:text-right">
-                <div className="bg-white dark:bg-[#0f172a] p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 transition-transform group-hover:-translate-y-1 relative">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-blue-500 mb-2 block">Step 3</span>
-                  <h3 className="font-[family-name:var(--font-outfit)] font-bold text-xl mb-2 text-slate-900 dark:text-white">Action & Integration</h3>
-                  <p className="text-sm text-slate-600 dark:text-slate-400">Posts formatted inline comments back to GitHub, dispatches email alerts via Resend, and commits history to Postgres.</p>
-                </div>
-              </div>
-              <div className="md:w-1/2 hidden md:block"></div>
-            </div>
+          <nav className="hidden items-center gap-8 text-[15px] md:flex">
+            <a className="link" href="#runs">Runs</a>
+            <a className="link" href="#files">Files</a>
+            <a className="link" href="#questions">Questions</a>
+            {!isLoaded ? (
+              <span className="text-[15px] text-[var(--muted)]">Sign in</span>
+            ) : signedIn ? (
+              <Link className="link" href="/dashboard">Dashboard</Link>
+            ) : (
+              <SignInButton mode="modal" forceRedirectUrl="/dashboard" signUpFallbackRedirectUrl="/dashboard">
+                <button className="link bg-transparent" type="button">Sign in</button>
+              </SignInButton>
+            )}
+          </nav>
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <InstallButton />
           </div>
         </div>
-      </motion.section>
+      </header>
 
-      {/* Footer */}
-      <footer className="mt-12 py-16 bg-white dark:bg-[#0b1121] border-t border-slate-200 dark:border-slate-800 text-center rounded-t-[3rem] shadow-[0_-10px_40px_rgba(0,0,0,0.02)] transition-colors">
-        <div className="max-w-4xl mx-auto px-6 flex flex-col items-center">
-          <div className="flex items-center gap-2 mb-8 opacity-80 hover:opacity-100 transition-opacity">
-            <Radio className="w-5 h-5 text-[#2A4D3E] dark:text-emerald-400" />
-            <span className="font-[family-name:var(--font-outfit)] font-extrabold text-xl tracking-tight text-slate-900 dark:text-white">
-              Code<span className="text-[#2A4D3E] dark:text-emerald-400">Beacon</span>
-            </span>
-          </div>
-          
-          <div className="flex flex-wrap justify-center gap-8 text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 mb-8">
-            <a href="https://github.com/SinisterNycto/ReviewPilot" target="_blank" rel="noreferrer" className="hover:text-slate-900 dark:hover:text-white transition-colors">Documentation</a>
-            <a href="mailto:swastik.negi2005@gmail.com" className="hover:text-slate-900 dark:hover:text-white transition-colors">Support</a>
-            <a href="https://www.linkedin.com/in/swastik-negi/" target="_blank" rel="noreferrer" className="hover:text-slate-900 dark:hover:text-white transition-colors">Social</a>
+      <main id="top">
+        <section className="flex flex-col px-6 pb-20 pt-[120px]">
+          <div className="mx-auto flex w-full max-w-[880px] flex-col items-center text-center">
+            <p className="text-[14px] text-[var(--muted)]">Draft pull requests are skipped.</p>
+            <h1 className="mt-4 max-w-[16ch] text-[40px] font-medium leading-[1.02] tracking-[-0.04em] md:text-[72px]">
+              Code review on GitHub
+            </h1>
+            <p className="mt-4 max-w-[52ch] text-[18px] leading-[1.5] text-[var(--muted)] md:text-[20px]">
+              CodeBeacon reviews each changed file and posts the finding on that line in the pull request.
+            </p>
+            <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row">
+              <InstallButton />
+              {signedIn ? (
+                <Link className="btn btn-secondary" href="/dashboard">See the reviews</Link>
+              ) : null}
+            </div>
           </div>
 
-          <p className="text-[10px] font-medium tracking-wider uppercase text-slate-400 dark:text-slate-500">
-            © 2026 CodeBeacon AI. Autonomous & Sophisticated Reviewing.
+          <div className="mx-auto mt-10 w-full max-w-[880px]">
+            <ReviewWindow />
+          </div>
+        </section>
+
+        <section id="runs" className="px-6 py-24">
+          <div className="mx-auto grid max-w-[1200px] gap-12 md:grid-cols-[0.8fr_1.2fr]">
+            <div>
+              <h2 className="text-[32px] font-medium tracking-[-0.03em] md:text-[40px]">How a run works</h2>
+              <p className="mt-4 max-w-[36ch] text-[16px] leading-[1.6] text-[var(--muted)]">
+                GitHub calls the app. The review is queued, then posted back on the pull request.
+              </p>
+            </div>
+            <ol className="grid gap-8">
+              <li>
+                <p className="font-mono text-[14px] text-[var(--muted)]">01</p>
+                <h3 className="mt-2 text-[20px] font-medium">Check the webhook</h3>
+                <p className="mt-2 max-w-[48ch] text-[16px] leading-[1.6]">
+                  The signature is verified. A duplicate delivery or a commit already reviewed is not queued again.
+                </p>
+              </li>
+              <li>
+                <p className="font-mono text-[14px] text-[var(--muted)]">02</p>
+                <h3 className="mt-2 text-[20px] font-medium">Review one file at a time</h3>
+                <p className="mt-2 max-w-[48ch] text-[16px] leading-[1.6]">
+                  Each file gets the patch and the surrounding lines. Lockfiles, generated files, and vendored code are left out.
+                </p>
+              </li>
+              <li>
+                <p className="font-mono text-[14px] text-[var(--muted)]">03</p>
+                <h3 className="mt-2 text-[20px] font-medium">Post the comment and the check</h3>
+                <p className="mt-2 max-w-[48ch] text-[16px] leading-[1.6]">
+                  The bot posts a comment review and a check run. On the next push it edits the same summary comment.
+                </p>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <section id="files" className="bg-[var(--surface)] px-6 py-24">
+          <div className="mx-auto max-w-[1200px]">
+            <h2 className="text-[32px] font-medium tracking-[-0.03em] md:text-[40px]">Files a review skips</h2>
+            <p className="mt-4 max-w-[52ch] text-[16px] leading-[1.6] text-[var(--muted)]">
+              The summary comment names every skipped file and the reason.
+            </p>
+            <div className="mt-12 grid gap-6 md:grid-cols-3">
+              <article className="rounded-[8px] bg-[var(--bg)] p-6">
+                <h3 className="text-[20px] font-medium">Drops lockfiles</h3>
+                <p className="mt-3 text-[16px] leading-[1.6]">npm, Cargo, Go, Poetry, and the other lockfiles are not sent to the model.</p>
+              </article>
+              <article className="rounded-[8px] bg-[var(--bg)] p-6">
+                <h3 className="text-[20px] font-medium">Drops generated output</h3>
+                <p className="mt-3 text-[16px] leading-[1.6]">Build folders, minified files, and protobuf output stay out of the review.</p>
+              </article>
+              <article className="rounded-[8px] bg-[var(--bg)] p-6">
+                <h3 className="text-[20px] font-medium">Reads a repo config</h3>
+                <p className="mt-3 text-[16px] leading-[1.6]">A `.codebeacon.yml` file on the base commit can ignore paths and set a severity threshold.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[var(--ink)] px-6 py-28 text-[var(--bg)]">
+          <div className="mx-auto max-w-[1200px]">
+            <p className="max-w-[18ch] text-[40px] font-medium leading-[1.05] tracking-[-0.04em] md:text-[64px]">
+              It posts a comment. It never posts an approval.
+            </p>
+            <p className="mt-6 max-w-[42ch] text-[18px] leading-[1.5] text-[var(--surface)]">
+              The check run ends as success or neutral. A failed model call posts nothing.
+            </p>
+          </div>
+        </section>
+
+        <section id="questions" className="px-6 py-24">
+          <div className="mx-auto grid max-w-[1200px] gap-10 md:grid-cols-[0.7fr_1.3fr]">
+            <h2 className="text-[32px] font-medium tracking-[-0.03em] md:text-[40px]">Questions</h2>
+            <dl className="divide-y divide-[var(--line)]">
+              <div className="py-6">
+                <dt className="text-[20px] font-medium">Who can open the dashboard?</dt>
+                <dd className="mt-2 max-w-[58ch] text-[16px] leading-[1.6] text-[var(--muted)]">
+                  Someone signed in with GitHub. They see reviews only for repositories GitHub says they can read.
+                </dd>
+              </div>
+              <div className="py-6">
+                <dt className="text-[20px] font-medium">What starts a review?</dt>
+                <dd className="mt-2 max-w-[58ch] text-[16px] leading-[1.6] text-[var(--muted)]">
+                  A pull request opened, updated, or marked ready. A write-access comment of @codebeacon review asks for a full pass.
+                </dd>
+              </div>
+              <div className="py-6">
+                <dt className="text-[20px] font-medium">Where do findings go?</dt>
+                <dd className="mt-2 max-w-[58ch] text-[16px] leading-[1.6] text-[var(--muted)]">
+                  On the pull request, as an inline comment and a check run. The dashboard lists the same reviews.
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-[var(--line)] px-6 py-16">
+        <div className="mx-auto flex max-w-[1200px] flex-col items-start gap-8">
+          <p className="max-w-[16ch] text-[40px] font-medium leading-[1.05] tracking-[-0.04em]">
+            Install it on a repository.
           </p>
+          <InstallButton />
+          <div className="flex w-full flex-wrap items-center justify-between gap-4 text-[14px] text-[var(--muted)]">
+            <span className="flex items-center gap-2 text-[var(--ink)]">
+              <Mark /> CodeBeacon
+            </span>
+            <span>© 2026 CodeBeacon</span>
+          </div>
         </div>
       </footer>
-    </main>
+    </div>
+  );
+}
+
+function ReviewWindow() {
+  return (
+    <div className="w-full rounded-[12px] border border-[var(--line)] bg-white text-left text-[14px] text-[#0b0c0e] dark:bg-[#17181a] dark:text-[#eef0f3]">
+      <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
+        <p className="font-mono text-[13px]">src/auth/session.ts</p>
+        <p className="text-[13px] text-[var(--muted)]">Comment</p>
+      </div>
+      <div className="grid md:grid-cols-[1.2fr_0.8fr]">
+        <pre className="overflow-hidden px-4 py-4 font-mono text-[13px] leading-7">
+          <div className="px-2 text-[var(--muted)]">  const token = readCookie(req);</div>
+          <div className="bg-[var(--removed)] px-2">- if (!token) return null;</div>
+          <div className="bg-[var(--added)] px-2">+ if (!token || token.length &lt; 20) return null;</div>
+          <div className="px-2 text-[var(--muted)]">  return verify(token);</div>
+          <div className="px-2 text-[var(--muted)]">{"}"}</div>
+        </pre>
+        <div className="border-t border-[var(--line)] px-4 py-4 md:border-t-0 md:border-l">
+          <p className="text-[13px] text-[var(--muted)]">codebeacon</p>
+          <p className="mt-2 leading-6">A cookie shorter than 20 characters still reaches verify.</p>
+        </div>
+      </div>
+    </div>
   );
 }

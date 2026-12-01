@@ -1,44 +1,131 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-outfit: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-playfair), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: var(--font-reddit), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --bg: #eef0f3;
+  --surface: #e2e5ea;
+  --ink: #0b0c0e;
+  --muted: #5d6470;
+  --line: rgba(11, 12, 14, 0.12);
+  --accent: #1f2de6;
+  --accent-ink: #ffffff;
+  --added: #e5f3e8;
+  --removed: #f8e4e2;
+}
+
+.dark {
+  --bg: #0b0c0e;
+  --surface: #17181a;
+  --ink: #eef0f3;
+  --muted: #8e8f92;
+  --line: rgba(238, 240, 243, 0.14);
+  --accent: #eef0f3;
+  --accent-ink: #0b0c0e;
+  --added: #16301c;
+  --removed: #3a1816;
+}
+
 body {
-  background-color: #f8fafc;
-  background-image: 
-    radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.08), transparent 35%),
-    radial-gradient(circle at 85% 30%, rgba(99, 102, 241, 0.08), transparent 35%);
-  background-attachment: fixed;
+  background: var(--bg);
+  color: var(--ink);
 }
 
-.dark body {
-  background-color: #020617;
-  background-image: 
-    radial-gradient(circle at 15% 50%, rgba(20, 30, 90, 0.35), transparent 35%),
-    radial-gradient(circle at 85% 30%, rgba(30, 10, 60, 0.35), transparent 35%);
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  border: 1px solid transparent;
 }
 
-.glass-panel {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+.btn:focus-visible,
+.icon-btn:focus-visible,
+.link:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
-.dark .glass-panel {
-  background: rgba(10, 15, 30, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
-.text-gradient {
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.btn-secondary:hover {
+  background: var(--surface);
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+
+.icon-btn:hover {
+  background: var(--surface);
+}
+
+.panel {
+  background: var(--surface);
+  border-radius: 8px;
+}
+
+.link {
+  color: var(--ink);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.field {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  padding: 10px 12px;
+  font-size: 16px;
 }

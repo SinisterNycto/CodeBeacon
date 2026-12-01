@@ -1,78 +1,63 @@
-import { Review } from '@/types';
-import { formatDistanceToNow } from 'date-fns';
+import { Review } from "@/types";
+import { formatDistanceToNow } from "date-fns";
 
-export default function ReviewsTable({ 
-  reviews, 
-  onSelectReview 
-}: { 
-  reviews: Review[], 
-  onSelectReview: (r: Review) => void 
+export default function ReviewsTable({
+  reviews,
+  onSelectReview,
+  empty,
+}: {
+  reviews: Review[];
+  onSelectReview: (r: Review) => void;
+  empty: string;
 }) {
   return (
-    <div className="glass-panel rounded-2xl overflow-hidden shadow-xl">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="bg-slate-50 dark:bg-white/5 text-slate-500 dark:text-slate-400 text-sm border-b border-slate-200 dark:border-white/10 uppercase tracking-wider font-semibold">
-              <th className="py-4 px-6 font-medium">PR Title</th>
-              <th className="py-4 px-6 font-medium">Repository</th>
-              <th className="py-4 px-6 font-medium">Author</th>
-              <th className="py-4 px-6 font-medium">Verdict</th>
-              <th className="py-4 px-6 font-medium">Issues</th>
-              <th className="py-4 px-6 font-medium">Reviewed</th>
+    <div className="overflow-x-auto rounded-[8px] bg-[var(--surface)]">
+      <table className="w-full text-left">
+        <thead>
+          <tr className="border-b border-[var(--line)] text-[14px] text-[var(--muted)]">
+            <th className="px-5 py-3 font-medium">Pull request</th>
+            <th className="px-5 py-3 font-medium">Repository</th>
+            <th className="px-5 py-3 font-medium">Author</th>
+            <th className="px-5 py-3 font-medium">Verdict</th>
+            <th className="px-5 py-3 font-medium">Findings</th>
+            <th className="px-5 py-3 font-medium">Reviewed</th>
+          </tr>
+        </thead>
+        <tbody>
+          {reviews.map((review) => (
+            <tr
+              key={review.id}
+              onClick={() => onSelectReview(review)}
+              className="cursor-pointer border-b border-[var(--line)] last:border-0 hover:bg-[var(--bg)]"
+            >
+              <td className="max-w-[280px] truncate px-5 py-4 font-medium">
+                #{review.prNumber} {review.prTitle}
+              </td>
+              <td className="px-5 py-4 text-[var(--muted)]">{review.repoName}</td>
+              <td className="px-5 py-4 text-[var(--muted)]">{review.prAuthor}</td>
+              <td className="px-5 py-4">{verdictLabel(review.verdict)}</td>
+              <td className="px-5 py-4 font-mono">{review.issueCount}</td>
+              <td className="whitespace-nowrap px-5 py-4 text-[var(--muted)]">
+                {formatDistanceToNow(new Date(review.createdAt), { addSuffix: true })}
+              </td>
             </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-200 dark:divide-white/5">
-            {reviews.map((review) => (
-              <tr 
-                key={review.id} 
-                onClick={() => onSelectReview(review)}
-                className="hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer transition-all duration-200 group"
-              >
-                <td className="py-4 px-6 text-slate-800 dark:text-white font-medium truncate max-w-[250px] group-hover:text-blue-600 dark:group-hover:text-blue-300 transition-colors" title={review.prTitle}>
-                  #{review.prNumber} {review.prTitle}
-                </td>
-                <td className="py-4 px-6 text-slate-600 dark:text-slate-400">{review.repoName}</td>
-                <td className="py-4 px-6 text-slate-600 dark:text-slate-400">{review.prAuthor}</td>
-                <td className="py-4 px-6">
-                  <VerdictBadge verdict={review.verdict} />
-                </td>
-                <td className="py-4 px-6 text-slate-600 dark:text-slate-400">
-                  {review.issueCount}
-                </td>
-                <td className="py-4 px-6 text-slate-600 dark:text-slate-400 whitespace-nowrap text-sm">
-                  {formatDistanceToNow(new Date(review.createdAt), { addSuffix: true })}
-                </td>
-              </tr>
-            ))}
-            {reviews.length === 0 && (
-              <tr>
-                <td colSpan={6} className="py-8 text-center text-slate-500">
-                  No PR reviews found yet. Waiting for webhooks...
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+          ))}
+          {reviews.length === 0 && (
+            <tr>
+              <td colSpan={6} className="px-5 py-10 text-[var(--muted)]">
+                {empty}
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
     </div>
   );
 }
 
-function VerdictBadge({ verdict }: { verdict: string }) {
-  let color = 'bg-gray-500/10 text-gray-400 border-gray-500/30 shadow-[0_0_10px_rgba(107,114,128,0.2)]';
-  
-  if (verdict === 'APPROVE') {
-    color = 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.2)]';
-  } else if (verdict === 'REQUEST_CHANGES') {
-    color = 'bg-rose-500/10 text-rose-400 border-rose-500/30 shadow-[0_0_15px_rgba(244,63,94,0.2)]';
-  } else if (verdict === 'COMMENT') {
-    color = 'bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-[0_0_15px_rgba(245,158,11,0.2)]';
-  }
-
-  return (
-    <span className={`px-3 py-1.5 text-xs font-bold tracking-wide rounded-full border backdrop-blur-md transition-all ${color}`}>
-      {verdict.replace('_', ' ')}
-    </span>
-  );
+function verdictLabel(verdict: string) {
+  if (verdict === "APPROVE") return "Approved";
+  if (verdict === "REQUEST_CHANGES") return "Changes requested";
+  if (verdict === "COMMENT") return "Comment";
+  return verdict;
 }

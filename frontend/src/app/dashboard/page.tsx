@@ -1,34 +1,33 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import StatsRow from '@/components/StatsRow';
-import ReviewsTable from '@/components/ReviewsTable';
-import ReviewDetail from '@/components/ReviewDetail';
-import SeverityChart from '@/components/SeverityChart';
-import { Review, Stats } from '@/types';
-import { RefreshCw, Filter, Settings, Radio, Link2 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { SignInButton, UserButton, useClerk, useUser } from '@clerk/nextjs';
-import SettingsPanel from '@/components/SettingsPanel';
-import { ThemeToggle } from '@/components/ThemeToggle';
-import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { RefreshCw, Settings } from "lucide-react";
+import { SignInButton, UserButton, useClerk, useUser } from "@clerk/nextjs";
+import StatsRow from "@/components/StatsRow";
+import ReviewsTable from "@/components/ReviewsTable";
+import ReviewDetail from "@/components/ReviewDetail";
+import SeverityChart from "@/components/SeverityChart";
+import SettingsPanel from "@/components/SettingsPanel";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { Review, Stats } from "@/types";
 
 type Account =
-  | { status: 'loading' }
-  | { status: 'not_linked' }
-  | { status: 'linked'; githubLogin: string }
-  | { status: 'error' };
+  | { status: "loading" }
+  | { status: "not_linked" }
+  | { status: "linked"; githubLogin: string }
+  | { status: "error" };
 
 async function loadAccount(): Promise<Account> {
   try {
-    const res = await fetch('/api/me', { cache: 'no-store' });
+    const res = await fetch("/api/me", { cache: "no-store" });
     const body = await res.json().catch(() => null);
-    if (res.status === 403 && body?.error === 'github_not_linked') return { status: 'not_linked' };
-    if (res.ok && body?.githubLogin) return { status: 'linked', githubLogin: body.githubLogin };
+    if (res.status === 403 && body?.error === "github_not_linked") return { status: "not_linked" };
+    if (res.ok && body?.githubLogin) return { status: "linked", githubLogin: body.githubLogin };
   } catch (error) {
     console.error("Failed to load account:", error);
   }
-  return { status: 'error' };
+  return { status: "error" };
 }
 
 export default function Dashboard() {
@@ -39,12 +38,10 @@ export default function Dashboard() {
   const [showSettings, setShowSettings] = useState(false);
   const { isSignedIn, user, isLoaded } = useUser();
   const { openUserProfile } = useClerk();
-  const [account, setAccount] = useState<Account>({ status: 'loading' });
+  const [account, setAccount] = useState<Account>({ status: "loading" });
+  const [verdictFilter, setVerdictFilter] = useState("ALL");
+  const [repoFilter, setRepoFilter] = useState("ALL");
 
-  const [verdictFilter, setVerdictFilter] = useState('ALL');
-  const [repoFilter, setRepoFilter] = useState('ALL');
-
-  // Re-check when the user links or unlinks an account in their Clerk profile.
   const linkedAccountCount = user?.externalAccounts?.length ?? 0;
   useEffect(() => {
     if (!isLoaded || !isSignedIn) return;
@@ -57,14 +54,14 @@ export default function Dashboard() {
     };
   }, [isLoaded, isSignedIn, linkedAccountCount]);
 
-  const isLinked = Boolean(isSignedIn) && account.status === 'linked';
+  const isLinked = Boolean(isSignedIn) && account.status === "linked";
 
   const fetchData = useCallback(async () => {
     setIsRefreshing(true);
     try {
       const [reviewsRes, statsRes] = await Promise.all([
-        fetch('/api/reviews', { cache: 'no-store' }),
-        fetch('/api/stats', { cache: 'no-store' }),
+        fetch("/api/reviews", { cache: "no-store" }),
+        fetch("/api/stats", { cache: "no-store" }),
       ]);
       if (reviewsRes.ok) setReviews(await reviewsRes.json());
       if (statsRes.ok) setStats(await statsRes.json());
@@ -78,7 +75,7 @@ export default function Dashboard() {
   useEffect(() => {
     if (!isLinked) return;
     const initial = setTimeout(fetchData, 0);
-    const interval = setInterval(fetchData, 30000); // 30 seconds auto-refresh
+    const interval = setInterval(fetchData, 30000);
     return () => {
       clearTimeout(initial);
       clearInterval(interval);
@@ -86,16 +83,12 @@ export default function Dashboard() {
   }, [isLinked, fetchData]);
 
   const visibleReviews = useMemo(() => (isLinked ? reviews : []), [isLinked, reviews]);
-
-  const uniqueRepos = useMemo(() => {
-    const repos = new Set(visibleReviews.map(r => r.repoName));
-    return Array.from(repos);
-  }, [visibleReviews]);
+  const uniqueRepos = useMemo(() => Array.from(new Set(visibleReviews.map((review) => review.repoName))), [visibleReviews]);
 
   const filteredReviews = useMemo(() => {
-    return visibleReviews.filter(r => {
-      const matchVerdict = verdictFilter === 'ALL' || r.verdict === verdictFilter;
-      const matchRepo = repoFilter === 'ALL' || r.repoName === repoFilter;
+    return visibleReviews.filter((review) => {
+      const matchVerdict = verdictFilter === "ALL" || review.verdict === verdictFilter;
+      const matchRepo = repoFilter === "ALL" || review.repoName === repoFilter;
       return matchVerdict && matchRepo;
     });
   }, [visibleReviews, verdictFilter, repoFilter]);
@@ -103,173 +96,122 @@ export default function Dashboard() {
   const filteredStats = useMemo(() => {
     return {
       totalReviews: filteredReviews.length,
-      totalIssues: filteredReviews.reduce((acc, r) => acc + (r.issueCount || 0), 0),
-      critical: filteredReviews.reduce((acc, r) => acc + (r.issues?.filter(i => i.severity?.toLowerCase() === 'critical').length || 0), 0),
-      warning: filteredReviews.reduce((acc, r) => acc + (r.issues?.filter(i => i.severity?.toLowerCase() === 'warning').length || 0), 0),
-      suggestion: filteredReviews.reduce((acc, r) => acc + (r.issues?.filter(i => i.severity?.toLowerCase() === 'suggestion').length || 0), 0)
+      totalIssues: filteredReviews.reduce((acc, review) => acc + (review.issueCount || 0), 0),
+      critical: filteredReviews.reduce((acc, review) => acc + (review.issues?.filter((issue) => issue.severity?.toLowerCase() === "critical").length || 0), 0),
+      warning: filteredReviews.reduce((acc, review) => acc + (review.issues?.filter((issue) => issue.severity?.toLowerCase() === "warning").length || 0), 0),
+      suggestion: filteredReviews.reduce((acc, review) => acc + (review.issues?.filter((issue) => issue.severity?.toLowerCase() === "suggestion").length || 0), 0),
     };
   }, [filteredReviews]);
 
-  // The table only holds the latest 50 reviews; without filters, show the
-  // server's all-time totals instead.
-  const noFilters = verdictFilter === 'ALL' && repoFilter === 'ALL';
+  const noFilters = verdictFilter === "ALL" && repoFilter === "ALL";
   const shownStats = isLinked && noFilters && stats ? stats : filteredStats;
+  const empty = noFilters
+    ? "No reviews yet. They appear here after a pull request is reviewed."
+    : "No reviews match this filter.";
 
   return (
-    <main className="min-h-screen bg-transparent p-6 md:p-12 font-sans selection:bg-blue-500/30">
-      <div className="max-w-6xl mx-auto flex flex-col gap-8">
-        <motion.header 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
-          className="flex flex-col md:flex-row items-start md:items-center justify-between glass-panel px-8 py-6 rounded-3xl mb-2 gap-4"
-        >
-          <div className="flex items-center gap-5">
-            <Link href="/" className="flex items-center gap-5 group cursor-pointer hover:opacity-80 transition-opacity">
-              <div className="relative flex items-center justify-center w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl shadow-[0_0_20px_rgba(59,130,246,0.4)] dark:shadow-[0_0_30px_rgba(59,130,246,0.6)] z-10">
-                <Radio className="w-6 h-6 text-white animate-pulse" />
-                <div className="absolute inset-0 rounded-2xl bg-blue-400/40 animate-ping" style={{ animationDuration: '3s' }}></div>
-              </div>
-              <div className="flex flex-col justify-center">
-                <h1 className="text-4xl font-outfit font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">Code<span className="text-blue-600 dark:text-blue-400">Beacon</span></h1>
-                <p className="text-slate-500 dark:text-blue-200 font-bold tracking-widest text-[10px] uppercase opacity-90 mt-0.5">Autonomous Code Review Agent</p>
-              </div>
-            </Link>
-          </div>
-          
-          <div className="flex items-center gap-4">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      <header className="border-b border-[var(--line)]">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-4">
+          <Link href="/" className="text-[20px] font-medium tracking-[-0.03em]">
+            CodeBeacon
+          </Link>
+          <div className="flex items-center gap-3">
             {!isSignedIn && (
               <SignInButton mode="modal">
-                <button className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 rounded-xl text-white font-semibold transition-all shadow-[0_0_15px_rgba(59,130,246,0.5)]">
-                  Sign In
-                </button>
+                <button className="btn btn-primary" type="button">Sign in</button>
               </SignInButton>
             )}
-            
             {isSignedIn && (
               <>
                 <ThemeToggle />
-                <button 
-                  onClick={() => setShowSettings(true)}
-                  className="p-2.5 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/10 rounded-xl transition-all shadow-sm active:scale-95"
-                  title="Settings"
-                >
-                  <Settings className="w-5 h-5 text-slate-500 dark:text-blue-300" />
+                <button type="button" onClick={() => setShowSettings(true)} className="icon-btn" aria-label="Open alert settings">
+                  <Settings className="h-4 w-4" />
                 </button>
-                <button 
-                  onClick={fetchData}
-                  disabled={isRefreshing || !isLinked}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/10 dark:hover:border-white/20 rounded-xl transition-all text-sm font-semibold tracking-wide disabled:opacity-50 shadow-sm active:scale-95 text-slate-700 dark:text-white"
-                >
-                  <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-blue-500 dark:text-blue-400' : 'text-slate-500 dark:text-blue-300'}`} />
+                <button type="button" onClick={fetchData} disabled={isRefreshing || !isLinked} className="btn btn-secondary disabled:opacity-50">
+                  <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
                   Refresh
                 </button>
-                <div className="bg-white dark:bg-white/5 p-1.5 rounded-full border border-slate-200 dark:border-white/10 shadow-sm">
-                  <UserButton appearance={{ elements: { userButtonAvatarBox: "w-9 h-9" } }} />
-                </div>
+                <UserButton />
               </>
             )}
           </div>
-        </motion.header>
+        </div>
+      </header>
 
-        {isSignedIn && account.status === 'not_linked' && (
-          <div className="glass-panel p-8 rounded-3xl flex flex-col items-start gap-4">
-            <h2 className="text-xl font-outfit font-bold text-slate-800 dark:text-white flex items-center gap-2">
-              <Link2 className="w-5 h-5" /> Connect your GitHub account
-            </h2>
-            <p className="text-slate-600 dark:text-slate-300">
-              Connect your GitHub account to see reviews for your repositories.
+      <main className="mx-auto flex max-w-[1200px] flex-col gap-8 px-6 py-10">
+        <div>
+          <h1 className="text-[40px] font-medium tracking-[-0.04em]">Reviews</h1>
+          <p className="mt-2 max-w-[52ch] text-[16px] leading-[1.5] text-[var(--muted)]">
+            {isLinked && account.status === "linked"
+              ? `Pull requests reviewed for @${account.githubLogin}. Totals cover every saved review until you filter.`
+              : "Totals, severity, and the latest reviews for repositories you can read."}
+          </p>
+        </div>
+
+        {isLoaded && !isSignedIn && (
+          <p className="text-[16px]">Sign in with GitHub to load reviews.</p>
+        )}
+
+        {isSignedIn && account.status === "loading" && <p className="text-[16px] text-[var(--muted)]">Loading your account.</p>}
+
+        {isSignedIn && account.status === "not_linked" && (
+          <section className="rounded-[8px] bg-[var(--surface)] p-6">
+            <h2 className="text-[24px] font-medium">Connect GitHub</h2>
+            <p className="mt-2 max-w-[48ch] text-[16px] leading-[1.5]">
+              Connect the GitHub account on your sign-in to see reviews for repositories you can read.
             </p>
-            <button
-              onClick={() => openUserProfile()}
-              className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 rounded-xl text-white font-semibold transition-all"
-            >
+            <button type="button" onClick={() => openUserProfile()} className="btn btn-primary mt-5">
               Connect GitHub
             </button>
-          </div>
+          </section>
         )}
 
-        {isSignedIn && account.status === 'error' && (
-          <div className="glass-panel p-6 rounded-3xl text-rose-500">
-            Could not load your account. Refresh the page to try again.
-          </div>
+        {isSignedIn && account.status === "error" && (
+          <p className="text-[16px]">The account did not load. Refresh the page.</p>
         )}
 
-        <StatsRow stats={shownStats} />
-        
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
-          className="grid grid-cols-1 lg:grid-cols-3 gap-6"
-        >
-          {/* Filters Panel */}
-          <div className="glass-panel p-6 rounded-3xl flex flex-col justify-center">
-            <h3 className="text-lg font-outfit font-bold mb-4 flex items-center gap-2 text-slate-800 dark:text-white">
-              <Filter className="w-5 h-5 text-blue-500 dark:text-blue-400" /> Filters
-            </h3>
-            <div className="flex flex-col gap-4">
-              <div>
-                <label className="text-sm text-slate-500 dark:text-slate-400 mb-1 block">Verdict</label>
-                <select 
-                  value={verdictFilter}
-                  onChange={(e) => setVerdictFilter(e.target.value)}
-                  className="w-full bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none shadow-sm"
-                >
-                  <option value="ALL">All Verdicts</option>
+        {isLinked && (
+          <>
+            <StatsRow stats={shownStats} />
+            <section className="grid gap-6 lg:grid-cols-[280px_1fr]">
+              <form className="rounded-[8px] bg-[var(--surface)] p-5">
+                <h2 className="text-[20px] font-medium">Filters</h2>
+                <label className="mt-4 block text-[14px] text-[var(--muted)]" htmlFor="verdict">
+                  Verdict
+                </label>
+                <select id="verdict" value={verdictFilter} onChange={(event) => setVerdictFilter(event.target.value)} className="field mt-2">
+                  <option value="ALL">All verdicts</option>
                   <option value="APPROVE">Approved</option>
-                  <option value="REQUEST_CHANGES">Request Changes</option>
-                  <option value="COMMENT">Comment Only</option>
+                  <option value="REQUEST_CHANGES">Changes requested</option>
+                  <option value="COMMENT">Comment</option>
                 </select>
-              </div>
-              <div>
-                <label className="text-sm text-slate-500 dark:text-slate-400 mb-1 block">Repository</label>
-                <select 
-                  value={repoFilter}
-                  onChange={(e) => setRepoFilter(e.target.value)}
-                  className="w-full bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none shadow-sm"
-                >
-                  <option value="ALL">All Repositories</option>
-                  {uniqueRepos.map(repo => (
+                <label className="mt-4 block text-[14px] text-[var(--muted)]" htmlFor="repo">
+                  Repository
+                </label>
+                <select id="repo" value={repoFilter} onChange={(event) => setRepoFilter(event.target.value)} className="field mt-2">
+                  <option value="ALL">All repositories</option>
+                  {uniqueRepos.map((repo) => (
                     <option key={repo} value={repo}>{repo}</option>
                   ))}
                 </select>
+              </form>
+              <div className="rounded-[8px] bg-[var(--surface)] p-5">
+                <h2 className="text-[20px] font-medium">Findings by severity</h2>
+                <p className="mt-1 text-[14px] text-[var(--muted)]">Counted from the reviews in this list.</p>
+                <SeverityChart reviews={filteredReviews} />
               </div>
-            </div>
-          </div>
-
-          {/* Chart Panel */}
-          <div className="glass-panel p-6 rounded-3xl lg:col-span-2">
-            <h3 className="text-lg font-outfit font-bold mb-4 text-slate-800 dark:text-white">Issue Severity Trends</h3>
-            <SeverityChart reviews={filteredReviews} />
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
-        >
-          <h2 className="text-xl font-outfit font-bold mb-5 flex items-center gap-3 text-slate-800 dark:text-white/90">
-            Recent Reviews
-            <span className="h-px flex-1 bg-gradient-to-r from-slate-200 dark:from-white/10 to-transparent"></span>
-          </h2>
-          <ReviewsTable reviews={filteredReviews} onSelectReview={setSelectedReview} />
-        </motion.div>
-      </div>
-
-      <AnimatePresence>
-        {selectedReview && (
-          <ReviewDetail 
-            review={selectedReview} 
-            onClose={() => setSelectedReview(null)} 
-          />
+            </section>
+            <section>
+              <h2 className="mb-4 text-[24px] font-medium">Recent reviews</h2>
+              <ReviewsTable reviews={filteredReviews} onSelectReview={setSelectedReview} empty={empty} />
+            </section>
+          </>
         )}
-        
-        {showSettings && (
-          <SettingsPanel onClose={() => setShowSettings(false)} />
-        )}
-      </AnimatePresence>
-    </main>
+      </main>
+
+      {selectedReview && <ReviewDetail review={selectedReview} onClose={() => setSelectedReview(null)} />}
+      {showSettings && <SettingsPanel onClose={() => setShowSettings(false)} />}
+    </div>
   );
 }
