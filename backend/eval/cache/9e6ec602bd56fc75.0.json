@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removed automatic addition of a version key to schemas, disabling versioning support.\",\"issues\":[{\"line\":1954,\"severity\":\"critical\",\"message\":\"Versioning support has been removed; schemas will no longer automatically include the version key (e.g., __v), potentially breaking optimistic concurrency control and leading to data loss or race conditions.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1213,
+    "outputTokens": 1137
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removed explicit string conversion of object property keys in readObject, relying on JavaScript's implicit conversion.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1168,
+    "outputTokens": 1398
+  }
+}

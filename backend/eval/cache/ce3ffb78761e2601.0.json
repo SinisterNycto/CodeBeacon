@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds comments about versioning to the Schema constructor without changing functionality.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1158,
+    "outputTokens": 1043
+  }
+}

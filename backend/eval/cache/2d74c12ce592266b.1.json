@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds string coercion before uppercasing badge text for 'for-the-badge' template to avoid errors when text is not a string.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 2367,
+    "outputTokens": 1840
+  }
+}

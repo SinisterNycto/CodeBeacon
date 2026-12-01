@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the fallback for undefined options, causing a crash when options is omitted.\",\"issues\":[{\"line\":39,\"severity\":\"critical\",\"message\":\"options may be undefined, causing JSON.parse to throw a SyntaxError; the original code handled undefined by defaulting to an empty object.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1224,
+    "outputTokens": 516
+  }
+}
