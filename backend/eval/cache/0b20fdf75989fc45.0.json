@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"_partially_consume_prefix\",\"start_line\":1,\"reason\":\"Need to see callers to determine if column counting expects tabs as single column\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1345,
+    "outputTokens": 393
+  }
+}
