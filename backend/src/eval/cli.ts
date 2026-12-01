@@ -1,7 +1,7 @@
 /**
  * npm run eval -- --model <id>[,<id>] [--prompt default|focused|checklist|all]
  *                 [--provider groq|gemini] [--cases <id>,<id>] [--limit n]
- *                 [--rpm n] [--replay] [--control]
+ *                 [--rpm n] [--replay] [--control] [--verify tools|no-tools]
  * npm run eval -- --smoke [--update]   replay the CI smoke set (no key, no network)
  * npm run eval -- --readme             rewrite the README table from eval/results
  *
@@ -12,6 +12,9 @@
  * --control also reviews each case's original fix as a PR. A finding on the
  * lines the fix wrote is a false alarm, and "net recall" counts cases where
  * the bug was caught and the fix left alone. It doubles the calls.
+ *
+ * --verify sends every finding to the verifier before scoring it. With "tools"
+ * it reads the repository in eval/repos (npm run eval:repos first).
  */
 import 'dotenv/config';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -23,10 +26,12 @@ import { createModelProvider } from '../model/index.js';
 import { MODEL_PROVIDERS, contextMaxCharsFor, type ModelProviderName } from '../config.js';
 import { isPromptId, PROMPT_IDS, type PromptId } from '../review/prompts.js';
 import type { ModelProvider } from '../model/provider.js';
-import { loadCases } from './cases.js';
+import { loadCases, type EvalCase } from './cases.js';
+import { dirSnapshot } from './repos.js';
+import { memorySnapshot } from '../review/tools.js';
 import { CacheMissError, withCache } from './cache.js';
 import { withThrottle } from './throttle.js';
-import { runEval, type RunResult } from './run.js';
+import { runEval, type RunResult, type VerifyOptions } from './run.js';
 import { compareRuns, markdownTable, readResults, replaceBetweenMarkers, writeResult } from './report.js';
 
 const EVAL_DIR = fileURLToPath(new URL('../../eval/', import.meta.url));
@@ -34,6 +39,7 @@ const README = fileURLToPath(new URL('../../../README.md', import.meta.url));
 const CASES_DIR = join(EVAL_DIR, 'cases');
 const CACHE_DIR = join(EVAL_DIR, 'cache');
 const RESULTS_DIR = join(EVAL_DIR, 'results');
+const REPOS_DIR = join(EVAL_DIR, 'repos');
 const SMOKE_FILE = join(EVAL_DIR, 'smoke.json');
 const SMOKE_BASELINE = join(RESULTS_DIR, 'smoke.json');
 
@@ -47,6 +53,7 @@ const { values } = parseArgs({
     rpm: { type: 'string', default: '4' },
     replay: { type: 'boolean', default: false },
     control: { type: 'boolean', default: false },
+    verify: { type: 'string' },
     smoke: { type: 'boolean', default: false },
     update: { type: 'boolean', default: false },
     readme: { type: 'boolean', default: false },
@@ -107,21 +114,32 @@ function printCase(result: RunResult['cases'][number], index: number, total: num
   console.log(`[${index + 1}/${total}] ${mark} ${result.id}  ${detail}${unreadable}${control}`);
 }
 
+function verifyOptions(cases: EvalCase[]): VerifyOptions | undefined {
+  const mode = values.verify;
+  if (mode === undefined) return undefined;
+  if (mode !== 'tools' && mode !== 'no-tools') fail('--verify is "tools" or "no-tools"');
+  if (mode === 'no-tools') return { mode, snapshotFor: () => memorySnapshot({}) };
+  const missing = cases.filter((c) => !existsSync(join(REPOS_DIR, c.id)));
+  if (missing.length) fail(`no repository for ${missing.length} cases (${missing[0].id}, ...); run npm run eval:repos`);
+  return { mode, snapshotFor: (c) => dirSnapshot(join(REPOS_DIR, c.id)) };
+}
+
 async function evaluate(model: string, prompt: PromptId, caseIds: string[] | undefined, replay: boolean, control: boolean): Promise<RunResult> {
   let cases = loadCases(CASES_DIR, { ids: caseIds });
   if (values.limit) cases = cases.slice(0, Number(values.limit));
+  const verify = verifyOptions(cases);
   const provider = withCache(replay ? offline : liveProvider(), { dir: CACHE_DIR, mode: replay ? 'replay' : 'record' });
   console.log(`\n${model} / ${prompt}: ${cases.length} cases${control ? ' with the clean-fix control' : ''}${replay ? ' (replay)' : ''}`);
   try {
     return await runEval({
-      cases, provider, model, prompt, logger, control,
+      cases, provider, model, prompt, logger, control, verify,
       // The production cap for the provider, so the eval sends what a real review would.
       contextMaxChars: contextMaxCharsFor(providerName()),
       onCase: (r, i) => printCase(r, i, cases.length),
     });
   } catch (error) {
     if (error instanceof CacheMissError) {
-      fail(`${error.message}\nThe prompt or the engine changed since this was recorded. Re-record with a live run:\n  npm run eval -- --model ${model} --prompt ${prompt}${caseIds ? ` --cases ${caseIds.join(',')}` : ''}`);
+      fail(`${error.message}\nThe prompt or the engine changed since this was recorded. Re-record with a live run:\n  npm run eval -- --model ${model} --prompt ${prompt}${values.verify ? ` --verify ${values.verify}` : ''}${caseIds ? ` --cases ${caseIds.join(',')}` : ''}`);
     }
     throw error;
   }

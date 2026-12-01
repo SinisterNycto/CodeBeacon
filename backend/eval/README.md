@@ -76,6 +76,17 @@ A model whose answer can't be parsed, even after the reviewer's second try,
 misses that file; a case that fails for another reason (a network error) is
 left out and counted separately.
 
+### Verifying findings
+
+With `--verify`, every finding is checked once more before it is scored, and
+only an explicit rejection drops it. `--verify no-tools` is one extra call per
+finding; `--verify tools` lets the checker read and search the repository for
+up to three calls first. `npm run eval:repos` downloads each project at its
+buggy commit into `eval/repos/` (not committed) for those tools; the files the
+case changes are replaced by the version under review. Rejected findings are
+kept in the result file with the reason. A replay of a tools run needs the same
+repositories, so the CI smoke set does not use it.
+
 ## Limits
 
 - These are well-known projects, so a model may have seen the fixes in training.

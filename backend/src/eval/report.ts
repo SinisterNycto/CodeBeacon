@@ -1,7 +1,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ControlMetrics, Metrics } from './score.js';
-import type { RunResult } from './run.js';
+import type { RunResult, VerifyMode } from './run.js';
 
 const START = '<!-- eval:start -->';
 const END = '<!-- eval:end -->';
@@ -12,6 +12,11 @@ function pct(part: number, whole: number, ratio: number | null): string {
 
 function fp(m: Metrics): string {
   return m.falsePositivesPerCase === null ? 'n/a' : m.falsePositivesPerCase.toFixed(1);
+}
+
+function label({ prompt, verify }: Pick<RunResult, 'prompt' | 'verify'>): string {
+  if (!verify) return prompt;
+  return `${prompt} + ${verify === 'tools' ? 'agent' : 'verify'}`;
 }
 
 function k(tokens: number): string {
@@ -38,7 +43,7 @@ export function markdownTable(results: RunResult[]): string {
     const flagged = (m: ControlMetrics | undefined) => (m ? pct(m.flagged, n, m.flaggedRate) : 'n/a');
     const net = (m: ControlMetrics | undefined) => (m ? pct(m.netCaught, n, m.netRecall) : 'n/a');
     rows.push(
-      `| \`${r.model}\` | ${r.prompt} | ${cases}${r.complete ? '' : ' (incomplete)'} | ` +
+      `| \`${r.model}\` | ${label(r)} | ${cases}${r.complete ? '' : ' (incomplete)'} | ` +
         `${pct(all.caught, cases, all.recall)} | ${flagged(control?.all)} | ${net(control?.all)} | ` +
         `${pct(all.hits, all.findings, all.precision)} | ${fp(all)} | ` +
         `${pct(strict.caught, cases, strict.recall)} | ${flagged(control?.strict)} | ${net(control?.strict)} | ` +
@@ -48,14 +53,15 @@ export function markdownTable(results: RunResult[]): string {
   return rows.join('\n');
 }
 
-export function resultFileName(model: string, prompt: string): string {
-  return `${model.replace(/[^A-Za-z0-9.-]+/g, '_')}__${prompt}.json`;
+export function resultFileName(model: string, prompt: string, verify?: VerifyMode): string {
+  const suffix = verify ? `__verify-${verify}` : '';
+  return `${model.replace(/[^A-Za-z0-9.-]+/g, '_')}__${prompt}${suffix}.json`;
 }
 
 /** A newer run of the same model and prompt replaces the older file. */
 export function writeResult(dir: string, result: RunResult): string {
   mkdirSync(dir, { recursive: true });
-  const file = join(dir, resultFileName(result.model, result.prompt));
+  const file = join(dir, resultFileName(result.model, result.prompt, result.verify));
   writeFileSync(file, JSON.stringify(result, null, 2) + '\n');
   return file;
 }

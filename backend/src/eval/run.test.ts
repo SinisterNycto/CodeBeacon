@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runEval } from './run.js';
 import { QuotaExhaustedError } from './throttle.js';
+import { memorySnapshot } from '../review/tools.js';
 import { CacheMissError } from './cache.js';
 import { silentLogger } from '../testing/logger.js';
 import type { EvalCase } from './cases.js';
@@ -138,4 +139,61 @@ test('a quota used up during the control drops that case so pairs stay whole', a
   const result = await runEval({ cases: [makeCase('a'), makeCase('b')], provider: p, model: 'm', prompt: 'default', logger: silentLogger, control: true });
   assert.equal(result.complete, false);
   assert.deepEqual(result.cases.map((c) => c.id), ['a']);
+});
+
+/** The reviewer flags line 2 on both versions; the verifier rejects it only when it can read the fixed code. */
+function verifyingProvider(error?: Error) {
+  const verifierPrompts: string[] = [];
+  const p: ModelProvider = {
+    async generate(request) {
+      if (!request.system.startsWith('You are checking')) return { text: hit, model: request.model, usage: null };
+      if (error) throw error;
+      verifierPrompts.push(request.prompt);
+      const first = !request.prompt.includes('Result of');
+      const action = first ? 'search_code' : request.prompt.includes('demo/core.py:2: if x >= 0:') ? 'reject' : 'confirm';
+      const text = JSON.stringify({ action, argument: first ? 'if x' : '', start_line: 1, reason: 'looked' });
+      return { text, model: request.model, usage: { inputTokens: 5, outputTokens: 1 } };
+    },
+  };
+  return { provider: p, verifierPrompts };
+}
+
+const snapshotFor = () => memorySnapshot({ 'demo/other.py': 'f(0)' });
+
+test('with verify, rejected findings leave the score and each side reads its own version of the file', async () => {
+  const { provider: p } = verifyingProvider();
+  const result = await runEval({
+    cases: [makeCase('a')], provider: p, model: 'm', prompt: 'focused', logger: silentLogger, control: true,
+    verify: { mode: 'tools', snapshotFor },
+  });
+  assert.equal(result.verify, 'tools');
+  const [c] = result.cases;
+  // Buggy side: the file says `x > 0`, so both findings are confirmed.
+  assert.deepEqual(c.findings.map((f) => f.line), [2, 9]);
+  assert.deepEqual(c.rejected, []);
+  // Clean side: the file says `x >= 0`, so they are rejected and recorded.
+  assert.deepEqual(c.control!.findings, []);
+  assert.deepEqual(c.control!.rejected!.map((f) => [f.line, f.hit, f.reason, f.calls]), [
+    [2, true, 'looked', ['search_code if x']],
+    [9, false, 'looked', ['search_code if x']],
+  ]);
+  assert.equal(result.summary.control!.all.netRecall, 1);
+  assert.equal(result.cases[0].usage.inputTokens, 40);
+});
+
+test('without verify the result has no verify mode', async () => {
+  const { provider: p, calls } = provider(() => hit);
+  const result = await runEval({ cases: [makeCase('a')], provider: p, model: 'm', prompt: 'focused', logger: silentLogger });
+  assert.equal(result.verify, undefined);
+  assert.equal(calls.length, 1);
+});
+
+test('a quota hit while verifying stops the run without saving the case', async () => {
+  const { provider: p } = verifyingProvider(new QuotaExhaustedError('daily'));
+  const result = await runEval({
+    cases: [makeCase('a')], provider: p, model: 'm', prompt: 'focused', logger: silentLogger,
+    verify: { mode: 'tools', snapshotFor },
+  });
+  assert.equal(result.complete, false);
+  assert.equal(result.cases.length, 0);
 });

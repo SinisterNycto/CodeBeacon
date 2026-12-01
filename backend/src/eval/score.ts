@@ -26,10 +26,14 @@ export function scoreCase(c: Pick<EvalCase, 'files'>, findings: Array<Pick<Findi
   return { caught: hits > 0, findings: findings.length, hits, falsePositives: findings.length - hits };
 }
 
+/** A finding the verify step dropped, kept so a run can be read afterwards. */
+export type RejectedFinding = Finding & { hit: boolean; reason: string; calls: string[] };
+
 /** What the original fix, reviewed as a PR, produced. A hit here is a false alarm on correct code. */
 export interface ControlResult {
   findings: Array<Finding & { hit: boolean }>;
   failedFiles: string[];
+  rejected?: RejectedFinding[];
   /** The clean fix could not be reviewed; the case is left out of the control metrics. */
   error?: string;
 }
@@ -40,6 +44,8 @@ export interface CaseResult {
   findings: Array<Finding & { hit: boolean }>;
   /** Files whose model answer could not be read, even after a second try. */
   failedFiles: string[];
+  /** Present when the run verified findings; not counted in any metric. */
+  rejected?: RejectedFinding[];
   usage: TokenUsage;
   ms: number;
   /** The case could not be run (network, provider error); it is left out of the metrics. */

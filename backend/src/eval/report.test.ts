@@ -79,3 +79,12 @@ test('compareRuns sees a change in the control findings', async () => {
   b.cases[0] = { ...b.cases[0], control: { findings: [], failedFiles: ['f'] } };
   assert.ok(compareRuns(a, b).some((p) => p.startsWith('a:')));
 });
+
+test('a verify run has its own row label and result file', () => {
+  const run = { ...result('vendor/m', 'focused', true), verify: 'tools' as const };
+  assert.match(markdownTable([run]).split('\n')[2], /^\| `vendor\/m` \| focused \+ agent \|/);
+  assert.match(markdownTable([{ ...run, verify: 'no-tools' }]), /\| focused \+ verify \|/);
+  assert.equal(resultFileName('vendor/m', 'focused', 'tools'), 'vendor_m__focused__verify-tools.json');
+  const dir = mkdtempSync(join(tmpdir(), 'results-'));
+  assert.ok(writeResult(dir, run).endsWith('vendor_m__focused__verify-tools.json'));
+});
