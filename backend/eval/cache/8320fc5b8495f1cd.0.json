@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_file\",\"argument\":\"httpie/core.py\",\"start_line\":150,\"reason\":\"Need to see how args.max_redirects is used and whether redirects respect it without setting Session.max_redirects.\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1618,
+    "outputTokens": 237
+  }
+}

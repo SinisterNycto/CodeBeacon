@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"start_line\":1,\"reason\":\"getattr always returns the model's json_encoders (empty dict) overriding the caller's custom_encoder, so custom encodings can be ignored\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1581,
+    "outputTokens": 371
+  }
+}

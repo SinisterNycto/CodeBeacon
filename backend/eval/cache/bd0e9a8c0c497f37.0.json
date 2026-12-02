@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_file\",\"argument\":\"requirements.txt\",\"start_line\":1,\"reason\":\"Need to see required click version to know if show_choices is supported\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1347,
+    "outputTokens": 155
+  }
+}

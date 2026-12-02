@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_file\",\"argument\":\"luigi/contrib/prometheus_metric.py\",\"start_line\":1,\"reason\":\"Need to see PrometheusMetricsCollector.generate_latest and configure_http_handler implementations to verify claim.\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1995,
+    "outputTokens": 414
+  }
+}

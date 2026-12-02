@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"start_line\":284,\"reason\":\"metrics.configure_http_handler(self) is invoked on the bytes returned by generate_latest, which lacks that method, causing an AttributeError when metrics are non‑empty.\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2636,
+    "outputTokens": 445
+  }
+}

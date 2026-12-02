@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"start_line\":1,\"reason\":\"The change makes tabs count as one column instead of four, altering the column calculations in _partially_consume_prefix and can break indent handling for inputs with tabs.\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3311,
+    "outputTokens": 1062
+  }
+}

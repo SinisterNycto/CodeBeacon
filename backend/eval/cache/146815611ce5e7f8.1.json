@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_file\",\"argument\":\"httpie/argparser.py\",\"start_line\":1,\"reason\":\"Need to see default/allowed values for args.max_redirects and its type\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1317,
+    "outputTokens": 449
+  }
+}

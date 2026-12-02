@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"reject\",\"argument\":\"\",\"start_line\":1,\"reason\":\"The original code also ignores the passed custom_encoder when Config.json_encoders exists (even empty), so the claim about missing custom encoding is incorrect.\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1591,
+    "outputTokens": 607
+  }
+}

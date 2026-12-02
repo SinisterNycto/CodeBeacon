@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"reject\",\"argument\":\"\",\"start_line\":1,\"reason\":\"The code builds escape patterns as '\\\\\\\\' + sep, which correctly matches a backslash‑separator sequence, so separators are not mistakenly treated as escaped\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1710,
+    "outputTokens": 674
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"start_line\":1,\"reason\":\"The new regex \\\"[^\\\\\\\\]\\\"+sep does not match a separator at the start of the string, so inputs like \\\"=value\\\" trigger a ParseError.\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1666,
+    "outputTokens": 486
+  }
+}

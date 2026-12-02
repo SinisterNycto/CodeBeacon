@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_file\",\"argument\":\"keras/layers/base_layer.py\",\"start_line\":1,\"reason\":\"To verify the default implementation of compute_mask and whether it raises NotImplementedError for layers that don't override it.\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1592,
+    "outputTokens": 388
+  }
+}

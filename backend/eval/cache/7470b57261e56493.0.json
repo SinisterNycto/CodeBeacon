@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"dump_to_file(\",\"start_line\":1,\"reason\":\"Need to see all usages of dump_to_file to assess if non-ASCII data may be written\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1476,
+    "outputTokens": 503
+  }
+}

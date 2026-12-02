@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_file\",\"argument\":\"tests/test_black.py\",\"start_line\":140,\"reason\":\"Need to see if dump_to_file is called with non-ASCII data\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1640,
+    "outputTokens": 438
+  }
+}

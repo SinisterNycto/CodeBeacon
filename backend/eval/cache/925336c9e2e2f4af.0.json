@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"start_line\":1,\"reason\":\"compute_mask can return a single mask or None for multi-output layers, and to_list will produce a list of length 1 (or empty), causing zip to miss masks and break propagation.\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1637,
+    "outputTokens": 1600
+  }
+}

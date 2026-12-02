@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_file\",\"argument\":\"pandas/core/generic.py\",\"start_line\":1,\"reason\":\"Need definition of _check_label_or_level_ambiguity to see if axis argument is required\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1404,
+    "outputTokens": 220
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"start_line\":1,\"reason\":\"Older click versions lack the show_choices argument, so the added keyword can raise a TypeError and break prompting\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1544,
+    "outputTokens": 1401
+  }
+}
