@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"_partially_consume_prefix\",\"start_line\":1,\"reason\":\"Need to see where _partially_consume_prefix is called to understand column usage\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1344,
+    "outputTokens": 230
+  }
+}

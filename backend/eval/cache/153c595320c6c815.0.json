@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"output_path\",\"start_line\":1,\"reason\":\"Check if output_path is defined elsewhere in the repo\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1380,
+    "outputTokens": 288
+  }
+}

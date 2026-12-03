@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_search\",\n  \"argument\": \"dump_to_file(\",\n  \"start_line\": 1\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1348,
+    "outputTokens": 580
+  }
+}

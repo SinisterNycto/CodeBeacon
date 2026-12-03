@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"reject\",\"argument\":\"\",\"start_line\":1,\"reason\":\"The file shows PY2 = not PY3 without leading indentation, so no IndentationError will occur.\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1630,
+    "outputTokens": 444
+  }
+}

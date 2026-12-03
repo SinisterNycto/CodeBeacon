@@ -41,6 +41,10 @@ Three cases is the smallest step taken as more than run-to-run noise. The verifi
 - Mechanism fix: asked to pick `read_file` or `search_code`, gpt-oss tried a native function call and Groq answered 400 `tool_use_failed`. The actions are now `need_file`, `need_search` and `need_references`, and that error counts as unreadable output.
 - The one prompt revision: with the choice left open the model gave verdicts from the diff and never looked anything up, so the tools run would have measured nothing. The first turn must now be a lookup. This was decided from whether tools were used, on a handful of cases, not from scores.
 
+**Changes after 16 cases of the tools run (2026-12-03), restarting it:**
+- Mechanism fix: 39 of the 101 verifier calls were unreadable (none of 90 in the no-tools run), and an unreadable answer keeps the finding, so the run was measuring a broken verifier. Two causes, both seen in Groq's error bodies: gpt-oss left `reason` out of lookup requests and the strict schema check rejected the whole answer; and on later turns it sometimes wrote its JSON at the end of its reasoning and left the content empty. The verifier now sends no response format (`strict: false`), its own parser checks the action and defaults the other fields, and an empty content takes a JSON object that ends the reasoning. A trial gave 0 unreadable answers in 14 calls. The prompt is unchanged.
+- The verifier requests changed, so every tools-run answer is asked again; the first pass still replays from cache. The 16 earlier cases' answers are kept in the cache history but no longer read; prune unread cache files once the run finishes.
+
 ## Review Focus
 
 - A model that never gives a verdict must not loop or silently drop the finding. (Task 2 test)

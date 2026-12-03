@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_file\",\"argument\":\"pysnooper/tracer.py\",\"start_line\":140,\"reason\":\"Need to see how FileWriter.write is used and what data is written to the file.\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1593,
+    "outputTokens": 424
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"jsonable_encoder(\",\"start_line\":1,\"reason\":\"Need to see other calls to jsonable_encoder to verify handling of custom_encoder argument.\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1306,
+    "outputTokens": 816
+  }
+}

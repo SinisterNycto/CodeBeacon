@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_references\",\"argument\":\"BaseModel\",\"start_line\":0,\"reason\":\"Need to see BaseModel.Config definition to confirm json_encoders attribute presence\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1300,
+    "outputTokens": 338
+  }
+}

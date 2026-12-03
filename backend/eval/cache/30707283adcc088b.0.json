@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"PY2\",\"start_line\":1,\"reason\":\"Check if any module imports or references pycompat.PY2\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1137,
+    "outputTokens": 1067
+  }
+}

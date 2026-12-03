@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"start_line\":1,\"reason\":\"Changing the default decoding from utf-8 to ascii will replace non‑ASCII characters, corrupting source display.\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2080,
+    "outputTokens": 314
+  }
+}

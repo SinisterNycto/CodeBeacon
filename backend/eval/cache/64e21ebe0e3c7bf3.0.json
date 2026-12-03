@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"reject\",\"argument\":\"\",\"start_line\":1,\"reason\":\"The removal of PY2 means imports will fail, but they raise ImportError/AttributeError, not a NameError as claimed.\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1161,
+    "outputTokens": 509
+  }
+}

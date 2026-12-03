@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"The diff clearly changes tab handling to count as one column, but the surrounding code and its callers expect tabs to be treated as four columns for correct indent parsing, so the claim is valid.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1286,
+    "outputTokens": 384
+  }
+}

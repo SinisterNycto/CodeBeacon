@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"named_response_middleware\",\"start_line\":1,\"reason\":\"Need to see how named_response_middleware deque is consumed to determine order significance\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1394,
+    "outputTokens": 254
+  }
+}

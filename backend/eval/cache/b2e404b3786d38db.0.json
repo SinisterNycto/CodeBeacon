@@ -1,0 +1,8 @@
+{
+  "text": "{\n    \"action\": \"need_references\",\n    \"argument\": \"_partially_consume_prefix\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1217,
+    "outputTokens": 513
+  }
+}

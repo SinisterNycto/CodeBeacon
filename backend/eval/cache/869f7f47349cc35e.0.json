@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_file\",\"argument\":\"sanic/app.py\",\"start_line\":1280,\"reason\":\"Need to see how named_response_middleware deque is consumed to verify order expectations\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1514,
+    "outputTokens": 181
+  }
+}

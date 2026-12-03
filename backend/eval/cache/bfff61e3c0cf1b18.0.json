@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"PY2\",\"start_line\":1,\"reason\":\"Check if any code references pycompat.PY2 after its removal\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1151,
+    "outputTokens": 141
+  }
+}
