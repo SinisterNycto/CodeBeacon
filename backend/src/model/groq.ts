@@ -35,7 +35,7 @@ export function createGroqProvider(
   { fetch: fetchImpl = globalThis.fetch }: { fetch?: typeof globalThis.fetch } = {},
 ): ModelProvider {
   return {
-    async generate({ model, system, prompt, schema, temperature }) {
+    async generate({ model, system, prompt, schema, temperature, strict = true }) {
       const response = await fetchImpl(`${baseUrl}/chat/completions`, {
         method: 'POST',
         headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
@@ -47,7 +47,7 @@ export function createGroqProvider(
           ],
           ...(temperature === undefined ? {} : { temperature }),
           response_format: schema
-            ? { type: 'json_schema', json_schema: { name: 'review', strict: true, schema } }
+            ? { type: 'json_schema', json_schema: { name: 'review', strict, schema } }
             : { type: 'json_object' },
         }),
         signal: AbortSignal.timeout(TIMEOUT_MS),

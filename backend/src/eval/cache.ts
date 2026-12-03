@@ -8,10 +8,10 @@ export class CacheMissError extends Error {
   override name = 'CacheMissError';
 }
 
-function requestKey({ model, system, prompt, schema, temperature }: GenerateRequest): string {
-  return createHash('sha256')
-    .update(JSON.stringify({ model, system, prompt, schema: schema ?? null, temperature: temperature ?? null }))
-    .digest('hex');
+function requestKey({ model, system, prompt, schema, temperature, strict }: GenerateRequest): string {
+  // `strict` joins the key only when false, so earlier recorded answers keep their keys.
+  const keyed = { model, system, prompt, schema: schema ?? null, temperature: temperature ?? null, ...(strict === false ? { strict } : {}) };
+  return createHash('sha256').update(JSON.stringify(keyed)).digest('hex');
 }
 
 /**

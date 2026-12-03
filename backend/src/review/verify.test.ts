@@ -49,6 +49,15 @@ test('with tools, the first turn must be a lookup and later turns may decide', a
   assert.deepEqual(actions[1], ['need_file', 'need_search', 'need_references', 'confirm', 'reject']);
 });
 
+test('the verifier asks for loose json and checks the answer itself', async () => {
+  // Groq's strict check rejected whole answers when gpt-oss left out "reason"
+  // on a lookup; parse() already checks the action and defaults the rest.
+  const model = scripted(action('need_search', 'x'), JSON.stringify({ action: 'reject', argument: '', start_line: 1 }));
+  const verdict = await verifier(model.provider).verify(input);
+  assert.equal(verdict.keep, false);
+  assert.ok(model.requests.every((r) => r.strict === false));
+});
+
 test('a tool call is run and its result sent back', async () => {
   const model = scripted(action('need_references', 'add'), action('reject', '', 'only numbers'));
   const verdict = await verifier(model.provider).verify(input);

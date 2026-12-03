@@ -84,6 +84,13 @@ test('output that fails the schema (json_validate_failed) is an unreadable answe
   );
 });
 
+test('a request that is not strict sends the schema as a guide only', async () => {
+  const { fetch, calls } = fakeFetch(() => ({ body: ok }));
+  const schema = { type: 'object' };
+  await createGroqProvider({ apiKey: 'k' }, { fetch }).generate({ ...ask, schema, strict: false });
+  assert.deepEqual(calls[0].body.response_format, { type: 'json_schema', json_schema: { name: 'review', strict: false, schema } });
+});
+
 test('an unreadable answer keeps the start of what the model generated, for diagnosis', async () => {
   const generated = 'x'.repeat(1000);
   const { fetch } = fakeFetch(() => ({

@@ -68,6 +68,16 @@ test('the key depends on model, prompts, schema and temperature', async () => {
   assert.equal(live.calls.length, 5);
 });
 
+test('a strict request keeps the key it had before strict existed; a loose one gets its own', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cache-'));
+  const live = counting(['a', 'b']);
+  await withCache(live.provider, { dir, mode: 'record' }).generate(req);
+  const nextRun = withCache(live.provider, { dir, mode: 'record' });
+  assert.equal((await nextRun.generate({ ...req, strict: true })).text, 'a');
+  assert.equal((await nextRun.generate({ ...req, strict: false })).text, 'b');
+  assert.equal(live.calls.length, 2);
+});
+
 test('entries hold the answer, not the prompt', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'cache-'));
   await withCache(counting(['ans']).provider, { dir, mode: 'record' }).generate({ ...req, prompt: 'SECRET-PROMPT-TEXT' });

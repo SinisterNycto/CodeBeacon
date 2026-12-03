@@ -11,6 +11,12 @@ export interface GenerateRequest {
   prompt: string;
   /** JSON Schema the answer must follow. */
   schema?: object;
+  /**
+   * Defaults to true. When false the vendor gets the schema only as a guide
+   * and the caller checks the answer itself (Groq's strict check rejects a
+   * whole answer over one missing field).
+   */
+  strict?: boolean;
   /** Left to the vendor's default when unset. */
   temperature?: number;
 }

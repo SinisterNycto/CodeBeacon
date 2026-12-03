@@ -149,7 +149,7 @@ export function createVerifier(
   /** One readable answer, asking a second time if the first can't be read. */
   async function ask(prompt: string, actions: readonly string[]): Promise<Answer> {
     const schema = actionSchema(actions);
-    const once = async () => parse((await provider.generate({ model, system, prompt, schema, temperature: 0 })).text, actions);
+    const once = async () => parse((await provider.generate({ model, system, prompt, schema, strict: false, temperature: 0 })).text, actions);
     try {
       return await once();
     } catch (error) {
