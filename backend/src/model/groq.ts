@@ -5,9 +5,28 @@ const DEFAULT_BASE_URL = 'https://api.groq.com/openai/v1';
 const TIMEOUT_MS = 120_000;
 
 interface ChatResponse {
-  choices?: Array<{ message?: { content?: string | null } }>;
+  choices?: Array<{ message?: { content?: string | null; reasoning?: string | null } }>;
   usage?: { prompt_tokens?: number; completion_tokens?: number };
   error?: { code?: string; message?: string; failed_generation?: string };
+}
+
+/**
+ * gpt-oss sometimes ends its reasoning with the answer and leaves the content
+ * empty. Take a JSON object only if it is the very end of the reasoning.
+ */
+function answerFromReasoning(reasoning: string): string {
+  const text = reasoning.trimEnd();
+  if (!text.endsWith('}')) return '';
+  for (let at = text.lastIndexOf('{'); at >= 0; at = text.lastIndexOf('{', at - 1)) {
+    const candidate = text.slice(at);
+    try {
+      const value: unknown = JSON.parse(candidate);
+      if (value && typeof value === 'object' && !Array.isArray(value)) return candidate;
+    } catch {
+      // not the start of the object yet; try an earlier brace
+    }
+  }
+  return '';
 }
 
 function retryAfter(response: Response): number | null {
@@ -46,9 +65,11 @@ export function createGroqProvider(
             { role: 'user', content: prompt },
           ],
           ...(temperature === undefined ? {} : { temperature }),
-          response_format: schema
-            ? { type: 'json_schema', json_schema: { name: 'review', strict, schema } }
-            : { type: 'json_object' },
+          // Loose requests send no format: Groq would reject an empty content
+          // before we could read the answer out of the reasoning.
+          ...(strict
+            ? { response_format: schema ? { type: 'json_schema', json_schema: { name: 'review', strict: true, schema } } : { type: 'json_object' } }
+            : {}),
         }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
@@ -69,8 +90,10 @@ export function createGroqProvider(
       }
 
       const usage = body?.usage;
+      const message = body?.choices?.[0]?.message;
+      const content = message?.content ?? '';
       return {
-        text: body?.choices?.[0]?.message?.content ?? '',
+        text: content || (strict ? '' : answerFromReasoning(message?.reasoning ?? '')),
         model,
         usage: usage ? { inputTokens: usage.prompt_tokens ?? 0, outputTokens: usage.completion_tokens ?? 0 } : null,
       };

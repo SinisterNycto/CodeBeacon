@@ -84,11 +84,24 @@ test('output that fails the schema (json_validate_failed) is an unreadable answe
   );
 });
 
-test('a request that is not strict sends the schema as a guide only', async () => {
+test('a request that is not strict sends no response format; the caller checks the answer', async () => {
   const { fetch, calls } = fakeFetch(() => ({ body: ok }));
-  const schema = { type: 'object' };
-  await createGroqProvider({ apiKey: 'k' }, { fetch }).generate({ ...ask, schema, strict: false });
-  assert.deepEqual(calls[0].body.response_format, { type: 'json_schema', json_schema: { name: 'review', strict: false, schema } });
+  await createGroqProvider({ apiKey: 'k' }, { fetch }).generate({ ...ask, schema: { type: 'object' }, strict: false });
+  assert.equal(calls[0].body.response_format, undefined);
+});
+
+test('an empty answer whose reasoning ends in a json object uses that object', async () => {
+  // gpt-oss sometimes writes its final answer at the end of its reasoning.
+  const reasoning = 'Need the caller. Let\'s request it.{"action":"need_file","argument":"a.py","start_line":70}';
+  const { fetch } = fakeFetch(() => ({ body: { choices: [{ message: { content: '', reasoning } }] } }));
+  const answer = await createGroqProvider({ apiKey: 'k' }, { fetch }).generate({ ...ask, strict: false });
+  assert.equal(answer.text, '{"action":"need_file","argument":"a.py","start_line":70}');
+});
+
+test('an empty answer with reasoning that does not end in json stays empty', async () => {
+  const { fetch } = fakeFetch(() => ({ body: { choices: [{ message: { content: '', reasoning: 'thinking {"a": 1} more thinking' } }] } }));
+  const answer = await createGroqProvider({ apiKey: 'k' }, { fetch }).generate({ ...ask, strict: false });
+  assert.equal(answer.text, '');
 });
 
 test('an unreadable answer keeps the start of what the model generated, for diagnosis', async () => {

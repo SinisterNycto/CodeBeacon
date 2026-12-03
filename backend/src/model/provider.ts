@@ -12,9 +12,9 @@ export interface GenerateRequest {
   /** JSON Schema the answer must follow. */
   schema?: object;
   /**
-   * Defaults to true. When false the vendor gets the schema only as a guide
-   * and the caller checks the answer itself (Groq's strict check rejects a
-   * whole answer over one missing field).
+   * Defaults to true. When false the vendor need not enforce the schema and
+   * the caller checks the answer itself: Groq's check rejects a whole answer
+   * over one missing field, or when gpt-oss puts the answer in its reasoning.
    */
   strict?: boolean;
   /** Left to the vendor's default when unset. */
