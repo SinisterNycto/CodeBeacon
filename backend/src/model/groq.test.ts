@@ -84,6 +84,18 @@ test('output that fails the schema (json_validate_failed) is an unreadable answe
   );
 });
 
+test('an unreadable answer keeps the start of what the model generated, for diagnosis', async () => {
+  const generated = 'x'.repeat(1000);
+  const { fetch } = fakeFetch(() => ({
+    status: 400,
+    body: { error: { message: 'Failed to validate JSON.', code: 'json_validate_failed', failed_generation: generated } },
+  }));
+  await assert.rejects(
+    createGroqProvider({ apiKey: 'k' }, { fetch }).generate(ask),
+    (error) => error instanceof ReviewParseError && error.message.includes('generated: ' + 'x'.repeat(300)) && !error.message.includes('x'.repeat(301)),
+  );
+});
+
 test('a model that tries to call a tool it was not given is an unreadable answer', async () => {
   const { fetch } = fakeFetch(() => ({
     status: 400,

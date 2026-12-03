@@ -7,7 +7,7 @@ const TIMEOUT_MS = 120_000;
 interface ChatResponse {
   choices?: Array<{ message?: { content?: string | null } }>;
   usage?: { prompt_tokens?: number; completion_tokens?: number };
-  error?: { code?: string; message?: string };
+  error?: { code?: string; message?: string; failed_generation?: string };
 }
 
 function retryAfter(response: Response): number | null {
@@ -60,7 +60,10 @@ export function createGroqProvider(
         // JSON, so the reviewer asks once more and then skips the file.
         // gpt-oss sometimes reaches for a function call of its own instead.
         const code = body?.error?.code;
-        if (code === 'json_validate_failed' || code === 'tool_use_failed') throw new ReviewParseError(`groq: ${message}`);
+        if (code === 'json_validate_failed' || code === 'tool_use_failed') {
+          const generated = body?.error?.failed_generation;
+          throw new ReviewParseError(`groq: ${message}${generated ? ` generated: ${generated.slice(0, 300)}` : ''}`);
+        }
         const status = response.ok ? 502 : response.status;
         throw new ModelHttpError(`groq ${status}: ${message}`, status, retryAfter(response));
       }
