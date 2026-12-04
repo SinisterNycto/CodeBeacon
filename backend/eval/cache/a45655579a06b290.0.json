@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"Using not p.is_global includes insignificant parameters in positional_params, breaking expected behavior demonstrated by the insignificant parameter test.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 4021,
+    "outputTokens": 1901
+  }
+}

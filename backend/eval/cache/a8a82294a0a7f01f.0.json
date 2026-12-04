@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"The claim assumes args.max_redirects is None when omitted, but HTTPie's argparser defaults this option to an integer, so assigning None cannot occur in normal usage.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1281,
+    "outputTokens": 1113
+  }
+}

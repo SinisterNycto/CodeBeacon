@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"In Keras, Layer.compute_mask defaults to returning None rather than raising NotImplementedError, so always calling it will not crash even for layers that don't override it.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1557,
+    "outputTokens": 1195
+  }
+}

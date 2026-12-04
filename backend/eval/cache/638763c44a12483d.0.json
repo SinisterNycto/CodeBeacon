@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"The repository defines APIWebSocketRoute to accept a dependency_overrides_provider argument, so the claim of a TypeError is unfounded.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1197,
+    "outputTokens": 372
+  }
+}

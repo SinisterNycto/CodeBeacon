@@ -1,0 +1,8 @@
+{
+  "text": "{\n    \"action\": \"reject\",\n    \"reason\": \"All layers inherit a default compute_mask that never raises NotImplementedError, so the unconditional call cannot cause a crash.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3464,
+    "outputTokens": 651
+  }
+}

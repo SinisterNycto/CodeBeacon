@@ -1,0 +1,8 @@
+{
+  "text": "{\n    \"action\": \"reject\",\n    \"reason\": \"The change correctly switches positional handling to use the documented 'significant' flag, and global parameters are deprecated; the claim about breaking behavior is unfounded.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3354,
+    "outputTokens": 707
+  }
+}

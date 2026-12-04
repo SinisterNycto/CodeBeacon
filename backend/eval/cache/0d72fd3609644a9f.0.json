@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_file\",\"argument\":\"keras/layers/merge.py\",\"start_line\":150}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1773,
+    "outputTokens": 191
+  }
+}
