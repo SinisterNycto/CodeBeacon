@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"The claim is correct: removing the explicit UTF‑8 encoding can cause UnicodeEncodeError when writing Unicode data on non‑UTF‑8 locales.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2003,
+    "outputTokens": 775
+  }
+}

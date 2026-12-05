@@ -1,0 +1,8 @@
+{
+  "text": "{\n    \"action\": \"reject\",\n    \"reason\": \"The change intentionally allows multiple formats with the same format_id because representation IDs are not guaranteed unique, and later processing deduplicates by URL, so the claim of harmful duplicate entries is unfounded.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3418,
+    "outputTokens": 1105
+  }
+}

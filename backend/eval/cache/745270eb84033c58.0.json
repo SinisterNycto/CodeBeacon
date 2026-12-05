@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_file\",\n  \"argument\": \"spacy/tests/doc/test_span.py\",\n  \"start_line\": 230\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1376,
+    "outputTokens": 384
+  }
+}

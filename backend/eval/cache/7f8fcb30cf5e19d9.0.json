@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"Decoding source bytes with a default ASCII fallback will replace non‑ASCII characters when no coding comment is present, leading to corrupted source display.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2618,
+    "outputTokens": 300
+  }
+}

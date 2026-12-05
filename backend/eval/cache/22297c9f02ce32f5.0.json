@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"_check_label_or_level_ambiguity\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1245,
+    "outputTokens": 165
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n    \"action\": \"reject\",\n    \"reason\": \"The method _check_label_or_level_ambiguity provides a default for the axis argument, so omitting it does not cause a TypeError.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1723,
+    "outputTokens": 538
+  }
+}

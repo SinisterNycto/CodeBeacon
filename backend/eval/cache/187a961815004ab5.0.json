@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_file\",\n  \"argument\": \"youtube_dl/extractor/common.py\",\n  \"start_line\": 1900\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2648,
+    "outputTokens": 256
+  }
+}

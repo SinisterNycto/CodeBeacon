@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"Changing the logger name from \\\"sanic.root\\\" to \\\"root\\\" means the configured logger no longer matches the logger retrieved with logging.getLogger(\\\"sanic.root\\\"), so logs may not be emitted as intended.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2461,
+    "outputTokens": 770
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"Removing PY2 definition causes imports like `from .pycompat import PY2` in other modules to fail, raising an error at import time.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1029,
+    "outputTokens": 1157
+  }
+}

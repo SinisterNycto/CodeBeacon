@@ -1,0 +1,8 @@
+{
+  "text": "{\n    \"action\": \"reject\",\n    \"reason\": \"The added axis argument correctly scopes the ambiguity check to the specified axis, preventing ambiguous label acceptance rather than causing it.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1688,
+    "outputTokens": 605
+  }
+}

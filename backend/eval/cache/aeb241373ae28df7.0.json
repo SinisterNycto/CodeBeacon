@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_file\",\"argument\":\"test/commands/install.js\",\"start_line\":250}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1167,
+    "outputTokens": 174
+  }
+}
