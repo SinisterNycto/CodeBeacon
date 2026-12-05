@@ -20,6 +20,8 @@ export interface SummaryInput {
   /** The subset that could not go inline, listed in full here. */
   notInline: Finding[];
   repeats: number;
+  /** Dropped because the second check (REVIEW_VERIFY) could not confirm them. */
+  unconfirmed: number;
   belowThreshold: number;
   failedFiles: string[];
   skipped: Array<{ filename: string; reason: SkipReason }>;
@@ -109,6 +111,9 @@ export function summaryComment(input: SummaryInput): string {
 
   const notes: string[] = [];
   if (input.repeats) notes.push(`${plural(input.repeats, 'finding')} already reported earlier were not repeated.`);
+  if (input.unconfirmed) {
+    notes.push(`${plural(input.unconfirmed, 'finding')} ${input.unconfirmed === 1 ? 'was' : 'were'} dropped because a second check could not confirm ${input.unconfirmed === 1 ? 'it' : 'them'}.`);
+  }
   if (input.belowThreshold) notes.push(`${plural(input.belowThreshold, 'finding')} below the severity threshold were dropped.`);
   if (notes.length) lines.push('', `<sub>${notes.join(' ')}</sub>`);
 

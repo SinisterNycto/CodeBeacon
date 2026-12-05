@@ -15,6 +15,7 @@ const input = (over: Partial<SummaryInput> = {}): SummaryInput => ({
   issues: [],
   notInline: [],
   repeats: 0,
+  unconfirmed: 0,
   belowThreshold: 0,
   failedFiles: [],
   skipped: [],
@@ -48,6 +49,12 @@ test('counts, findings that are not inline, repeats and threshold drops are list
   assert.match(text, /\*\*\[SUGGESTION\]\*\* `b\.ts` Missing await\./);
   assert.match(text, /2 findings already reported earlier were not repeated/);
   assert.match(text, /1 finding below the severity threshold/);
+});
+
+test('findings the second check could not confirm are counted, not listed', () => {
+  const text = summaryComment(input({ unconfirmed: 2 }));
+  assert.match(text, /2 findings were dropped because a second check could not confirm them/);
+  assert.doesNotMatch(summaryComment(input()), /second check/);
 });
 
 test('files that were not reviewed are listed with the reason', () => {

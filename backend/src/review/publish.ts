@@ -61,6 +61,7 @@ export async function publishReview(
     issues: result.issues,
     notInline,
     repeats: result.repeats,
+    unconfirmed: result.rejected.length,
     belowThreshold: result.belowThreshold,
     failedFiles: result.failedFiles,
     skipped: selection.skipped,

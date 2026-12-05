@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createReviewWorker, type ReviewJobData } from './worker.js';
+import { createReviewWorker, type ReviewJobData, type WorkerDeps } from './worker.js';
 import { createFakeStore, type FakeStore } from '../testing/fakeStore.js';
 import { createFakeGithub, prFile, type FakeGithubOptions } from '../testing/fakeGithub.js';
 import { createTestLogger } from '../testing/logger.js';
@@ -25,7 +25,7 @@ const runInput = (overrides: Partial<RunInput> = {}): RunInput => ({
 });
 
 async function setup(
-  { store = createFakeStore(), gh = {} as FakeGithubOptions, answers = [critical as (input: FileReviewInput) => FileReview | Error], input = runInput() } = {},
+  { store = createFakeStore(), gh = {} as FakeGithubOptions, answers = [critical as (input: FileReviewInput) => FileReview | Error], input = runInput(), verifier = undefined as WorkerDeps['verifier'] } = {},
 ) {
   const calls = { model: [] as string[], emails: [] as string[], htmls: [] as string[], wakes: [] as number[] };
   const queue = { wakeAfter: (ms: number) => { calls.wakes.push(ms); } };
@@ -41,7 +41,7 @@ async function setup(
   };
   const mailer = { async sendAlertEmail(subject: string, text: string, html: string, to: string | null | undefined) { if (to) { calls.emails.push(to); calls.htmls.push(html); } } };
   const { logger, lines } = createTestLogger();
-  const worker = createReviewWorker({ store, github, reviewer, mailer, queue, config, logger });
+  const worker = createReviewWorker({ store, github, reviewer, mailer, queue, config, logger, verifier });
   const { run } = await store.admitRun(input, { dailyLimit: 50, since: new Date(0) }, async () => {});
   const next = () => { attempt += 1; };
   return { store: store as FakeStore, worker, calls, githubCalls, runId: run.id, lines, next };
@@ -120,6 +120,32 @@ test('a comment run reviews the whole PR even after earlier reviews', async () =
   assert.deepEqual(githubCalls.compares, []);
   assert.equal(calls.model.length, 2);
   assert.match(githubCalls.summaries[0].body, /requested in a comment/);
+});
+
+test('with a verifier, unconfirmed findings are dropped and counted in the summary', async () => {
+  const seen: string[] = [];
+  const verifier = {
+    async verify(input: { filename: string; message: string; numberedPatch: string }) {
+      seen.push(input.filename);
+      assert.ok(input.numberedPatch.length > 0);
+      return { keep: input.filename === 'src/a.ts', reason: 'r', turns: 1, calls: [] };
+    },
+  };
+  const { store, worker, githubCalls, runId } = await setup({ gh: { files: [prFile('src/a.ts'), prFile('src/b.ts')] }, verifier });
+  await worker([job(runId)]);
+  assert.deepEqual(seen.sort(), ['src/a.ts', 'src/b.ts']);
+  assert.deepEqual(githubCalls.inline[0].comments.map((c: { path: string }) => c.path), ['src/a.ts']);
+  assert.match(githubCalls.summaries[0].body, /1 finding was dropped because a second check could not confirm it/);
+  assert.equal(store.state.reviews[0].issues.length, 1);
+});
+
+test('a verifier that fails keeps the finding and the review still completes', async () => {
+  const verifier = { async verify(): Promise<never> { throw httpError(429); } };
+  const { store, worker, githubCalls, runId, lines } = await setup({ gh: { files: [prFile('src/a.ts')] }, verifier });
+  await worker([job(runId)]);
+  assert.equal(runOf(store, runId).status, 'done');
+  assert.equal(githubCalls.inline[0].comments.length, 1);
+  assert.ok(lines.some((l) => l.msg === 'verification failed; keeping the finding'));
 });
 
 test('repeated findings from earlier reviews are not posted again', async () => {

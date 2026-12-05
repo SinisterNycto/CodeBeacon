@@ -10,6 +10,7 @@ import { createApiRouter } from './routes/api.js';
 import { createGithub } from './github.js';
 import { createWebhookHandler } from './webhook.js';
 import { createReviewer } from './reviewer.js';
+import { createVerifier } from './review/verify.js';
 import { createModelProvider } from './model/index.js';
 import { createMailer } from './mailer.js';
 import { createSessionVerifier } from './auth/session.js';
@@ -35,17 +36,21 @@ async function start(): Promise<Server> {
   await boss.start();
   await ensureQueue(boss, config);
 
+  const provider = createModelProvider(config);
   const worker = createReviewWorker({
     store,
     github,
     reviewer: createReviewer(config, {
       logger,
-      provider: createModelProvider(config),
+      provider,
       fallbackProvider: config.reviewFallbackProvider === config.modelProvider
         ? undefined
         : createModelProvider({ ...config, modelProvider: config.reviewFallbackProvider }),
     }),
     mailer: createMailer(config, { logger }),
+    verifier: config.reviewVerify === 'single'
+      ? createVerifier({ model: config.reviewModel, tools: false }, { provider, logger })
+      : undefined,
     queue,
     config,
     logger,

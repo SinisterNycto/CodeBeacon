@@ -101,6 +101,12 @@ test('loadConfig reads REVIEW_PROMPT and rejects an unknown one', () => {
   assert.throws(() => loadConfig({ ...fullEnv, REVIEW_PROMPT: 'clever' }), /REVIEW_PROMPT/);
 });
 
+test('REVIEW_VERIFY is off by default, can be single, and rejects anything else', () => {
+  assert.equal(loadConfig(fullEnv).reviewVerify, 'off');
+  assert.equal(loadConfig({ ...fullEnv, REVIEW_VERIFY: 'single' }).reviewVerify, 'single');
+  assert.throws(() => loadConfig({ ...fullEnv, REVIEW_VERIFY: 'agent' }), /REVIEW_VERIFY/);
+});
+
 test('the context cap per call is small on groq, large on gemini, and can be set', () => {
   const withoutGemini = { ...fullEnv, GEMINI_API_KEY: '' };
   assert.equal(loadConfig(fullEnv).reviewContextChars, 60_000);

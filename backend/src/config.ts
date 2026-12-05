@@ -83,6 +83,16 @@ function models(env: Env, provider: ModelProviderName, fallback: ModelProviderNa
   };
 }
 
+export const VERIFY_MODES = ['off', 'single'] as const;
+export type VerifyMode = (typeof VERIFY_MODES)[number];
+
+/** A second model call per finding that drops what it can't confirm (see docs/design.md). */
+function verifyMode(env: Env): VerifyMode {
+  const raw = value(env, 'REVIEW_VERIFY') || 'off';
+  if (!(VERIFY_MODES as readonly string[]).includes(raw)) throw new Error(`REVIEW_VERIFY must be one of ${VERIFY_MODES.join(', ')}, got "${raw}"`);
+  return raw as VerifyMode;
+}
+
 function prompt(env: Env): PromptId {
   const raw = value(env, 'REVIEW_PROMPT') || 'default';
   if (!isPromptId(raw)) throw new Error(`REVIEW_PROMPT must be one of ${PROMPT_IDS.join(', ')}, got "${raw}"`);
@@ -128,6 +138,7 @@ export function loadConfig(env: Env = process.env) {
     groqApiKey: value(env, 'GROQ_API_KEY'),
     ...models(env, provider, fallback),
     reviewPrompt: prompt(env),
+    reviewVerify: verifyMode(env),
     // The smaller cap of the two, so a request can go to either provider.
     reviewContextChars: positiveInt(env, 'REVIEW_CONTEXT_CHARS', Math.min(contextMaxCharsFor(provider), contextMaxCharsFor(fallback))),
     clerkSecretKey: value(env, 'CLERK_SECRET_KEY'),

@@ -6,6 +6,8 @@ import { parseRepoConfig } from '../review/repoConfig.js';
 import { reviewFiles, type Finding } from '../review/engine.js';
 import { verdictFor } from '../review/findings.js';
 import { publishReview } from '../review/publish.js';
+import { memorySnapshot } from '../review/tools.js';
+import type { Verifier } from '../review/verify.js';
 import type { Config } from '../config.js';
 import type { Logger } from '../logger.js';
 import type { Github, Mailer, OctokitLike, PullRequestFile, ReviewRun, Reviewer, Store } from '../types.js';
@@ -28,7 +30,12 @@ export interface WorkerDeps {
   config: Pick<Config, 'queueRetryLimit' | 'queueRetryDelaySeconds' | 'maxFilesPerReview' | 'reviewFileConcurrency'> &
     Partial<Pick<Config, 'reviewContextChars'>>;
   logger: Logger;
+  /** Set when REVIEW_VERIFY is on: each finding gets a second check before it is posted. */
+  verifier?: Pick<Verifier, 'verify'>;
 }
+
+// The single check reads no repository files.
+const NO_REPOSITORY = memorySnapshot({});
 
 function escapeHtml(value: unknown): string {
   return String(value ?? '')
@@ -99,7 +106,7 @@ const FAILED_CHECK = {
  * - any other failure, or the last retry: the run is `failed`, the check run
  *   (if any) ends `neutral`, and nothing else is posted or saved.
  */
-export function createReviewWorker({ store, github, reviewer, mailer, queue, config, logger }: WorkerDeps) {
+export function createReviewWorker({ store, github, reviewer, mailer, queue, config, logger, verifier }: WorkerDeps) {
   // pg-boss delays retry n by up to retryDelay * 2^(n + 1) seconds (with jitter).
   const retryDueMs = (retryCount: number) => config.queueRetryDelaySeconds * 2 ** (retryCount + 1) * 1000 + 1000;
 
@@ -188,6 +195,19 @@ export function createReviewWorker({ store, github, reviewer, mailer, queue, con
         reviewer,
         concurrency: config.reviewFileConcurrency,
         contextMaxChars: config.reviewContextChars,
+        verify: verifier && (async (finding, about) => {
+          try {
+            const verdict = await verifier.verify({
+              filename: finding.file, line: finding.line, severity: finding.severity, message: finding.message,
+              ...about, snapshot: NO_REPOSITORY,
+            });
+            return verdict.keep;
+          } catch (err) {
+            // Fails open: a used-up quota must not retry the whole review.
+            log.warn({ err, file: finding.file, line: finding.line }, 'verification failed; keeping the finding');
+            return true;
+          }
+        }),
       });
 
       const published = await publishReview({ github, store, logger: log }, {
@@ -207,7 +227,7 @@ export function createReviewWorker({ store, github, reviewer, mailer, queue, con
       const saved = await store.completeRun(runId, { verdict, summary, baseSha, issues: result.issues });
       log.info({
         reviewId: saved.id, files: selection.review.length, issues: saved.issueCount, inline: published.inline,
-        repeats: result.repeats, failedFiles: result.failedFiles.length, incremental: baseSha !== null,
+        repeats: result.repeats, unconfirmed: result.rejected.length, failedFiles: result.failedFiles.length, incremental: baseSha !== null,
       }, 'review done');
 
       await sendAlerts(run, verdict, summary, result.issues);
