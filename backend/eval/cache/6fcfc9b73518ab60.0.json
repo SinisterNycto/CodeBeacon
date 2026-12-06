@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"The code now sets lastPos to end, which can cause duplicated output when a fix has a reversed range, confirming the claim.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1109,
+    "outputTokens": 554
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_search\",\n  \"argument\": \"called[\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1435,
+    "outputTokens": 86
+  }
+}

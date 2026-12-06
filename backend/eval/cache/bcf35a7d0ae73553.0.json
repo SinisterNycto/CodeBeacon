@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_file\",\n  \"argument\": \"lib/reporter.js\",\n  \"start_line\": 56\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1359,
+    "outputTokens": 386
+  }
+}

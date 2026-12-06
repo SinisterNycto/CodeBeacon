@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"replaceTextRange\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1139,
+    "outputTokens": 209
+  }
+}

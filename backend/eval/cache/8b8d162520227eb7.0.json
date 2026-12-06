@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_search\",\n  \"argument\": \"return_error(\",\n  \"start_line\": 1\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2612,
+    "outputTokens": 261
+  }
+}

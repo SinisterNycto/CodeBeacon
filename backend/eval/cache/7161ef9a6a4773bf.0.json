@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"isHomeHelper\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1344,
+    "outputTokens": 245
+  }
+}

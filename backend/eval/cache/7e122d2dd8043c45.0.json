@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"The updated isHomeHelper now only returns true for an empty string, removing the previous checks for falsy values and 'index.html', so home detection for those cases is broken.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1308,
+    "outputTokens": 358
+  }
+}

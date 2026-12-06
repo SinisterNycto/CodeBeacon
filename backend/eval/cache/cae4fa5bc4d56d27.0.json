@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"The new RegExp now matches any hostname, so external URLs with \\\"base/\\\" or \\\"absolute\\\" will be rewritten as internal paths, leading to incorrect error messages.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3631,
+    "outputTokens": 497
+  }
+}

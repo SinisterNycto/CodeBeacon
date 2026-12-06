@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"The computed range can have start > end because subtracting the column from nextToken.start can produce a value smaller than openBrace.end, causing an invalid fixer range.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3465,
+    "outputTokens": 665
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"The removal of _classRefFields means field order is recomputed with Object.keys each time, allowing differing orders for the same class and violating Hessian’s required field order.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2909,
+    "outputTokens": 294
+  }
+}

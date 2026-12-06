@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"The router consistently treats called[name] as an object after this change, and all usages (including equality checks) have been updated to reference .val, so the claim is unfounded\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1515,
+    "outputTokens": 153
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"The computed range can have start > end, which violates fixer.replaceTextRange expectations and can cause an exception.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1156,
+    "outputTokens": 873
+  }
+}

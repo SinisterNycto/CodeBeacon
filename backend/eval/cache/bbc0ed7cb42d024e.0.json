@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"The claim cannot be verified because the repository does not expose a configurable hostname that could contain unescaped regex characters; the config object is internal and validated, so the RegExp construction is safe.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1363,
+    "outputTokens": 414
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"proto.reset clears buffers and class/type refs but forgets to reset _classRefFields, leaving stale field definitions that can corrupt later encodings.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 4178,
+    "outputTokens": 269
+  }
+}
