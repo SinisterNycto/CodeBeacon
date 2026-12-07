@@ -58,6 +58,12 @@ test('the verifier asks for loose json and checks the answer itself', async () =
   assert.ok(model.requests.every((r) => r.strict === false));
 });
 
+test('without tools the request stays strict: the one the eval measured', async () => {
+  const model = scripted(action('reject'));
+  await verifier(model.provider, false).verify(input);
+  assert.equal(model.requests[0].strict, true);
+});
+
 test('a tool call is run and its result sent back', async () => {
   const model = scripted(action('need_references', 'add'), action('reject', '', 'only numbers'));
   const verdict = await verifier(model.provider).verify(input);
