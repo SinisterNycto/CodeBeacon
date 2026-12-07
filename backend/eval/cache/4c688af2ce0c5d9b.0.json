@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change removes the explicit conversion of object property keys to strings in decoder.js.\",\n  \"issues\": [\n    {\n      \"line\": 417,\n      \"severity\": \"critical\",\n      \"message\": \"When `this.read()` returns a non-string type for `key` (such as a number or a complex object), using `key` directly as an object property in `result.$[key]` will cause JavaScript to implicitly coerce it to a string, potentially resulting in prototype pollution, incorrect property lookups, or unintended object key collisions when multiple distinct keys coerce to the same string representation.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1256,
+    "outputTokens": 145
+  }
+}

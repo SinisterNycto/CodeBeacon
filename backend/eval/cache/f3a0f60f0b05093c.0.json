@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"Removed Reflect from the list of global objects checked by the no-obj-calls rule.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 870,
+    "outputTokens": 33
+  }
+}

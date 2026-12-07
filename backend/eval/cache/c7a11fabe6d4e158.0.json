@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change fixes an undefined variable error by using the `output` parameter directly instead of `output_path` when opening a file for writing.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1310,
+    "outputTokens": 44
+  }
+}

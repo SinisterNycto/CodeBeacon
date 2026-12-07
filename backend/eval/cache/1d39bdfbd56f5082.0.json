@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change refactors LSTMCell to add biases directly using the + operator instead of checking self.use_bias and calling K.bias_add.\",\n  \"issues\": [\n    {\n      \"line\": 1806,\n      \"severity\": \"critical\",\n      \"message\": \"Directly adding self.bias_i using '+' when self.use_bias is False will cause a failure or incorrect broadcasting if self.bias_i is None or uninitialized.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1920,
+    "outputTokens": 116
+  }
+}

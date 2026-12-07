@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the `__getattribute__` method in `add_codes` to delegate dunder attributes to `super()` instead of attempting to look them up as error codes.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1249,
+    "outputTokens": 52
+  }
+}

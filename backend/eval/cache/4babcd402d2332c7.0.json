@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change removes the explicit .toString() call when computing slugs for posts and drafts.\",\n  \"issues\": [\n    {\n      \"line\": 50,\n      \"severity\": \"critical\",\n      \"message\": \"When input data.slug or data.title is a number or boolean, removing .toString() could cause slugize to receive a non-string or fail if it expects a string, depending on slugize implementation, or if data.slug is undefined and data.title is a number like 0, data.slug becomes falsy and evaluates incorrectly.\"\n    },\n    {\n      \"line\": 207,\n      \"severity\": \"critical\",\n      \"message\": \"When data.slug is not a string (e.g. passed as a number from an external API), removing .toString() can cause slugize or subsequent string methods like regex/path manipulation to fail or behave incorrectly.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 4791,
+    "outputTokens": 210
+  }
+}

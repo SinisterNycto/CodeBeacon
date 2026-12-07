@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"Replaced direct pushing of route options with a helper function that filters out duplicate methods.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 2077,
+    "outputTokens": 32
+  }
+}

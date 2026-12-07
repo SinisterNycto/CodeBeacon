@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change updates the regular expression in url_basename to allow path segments containing slashes.\", \"issues\": []}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1011,
+    "outputTokens": 27
+  }
+}

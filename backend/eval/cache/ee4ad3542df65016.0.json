@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change adds \\\"Reflect\\\" to the list of global objects whose properties cannot be called as functions.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 877,
+    "outputTokens": 36
+  }
+}

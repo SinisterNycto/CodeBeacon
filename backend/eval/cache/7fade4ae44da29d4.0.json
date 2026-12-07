@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"Update _clone_functional_model to only compute masks when layers explicitly support masking.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 4508,
+    "outputTokens": 32
+  }
+}

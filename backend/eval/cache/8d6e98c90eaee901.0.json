@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change handles undefined options in RedisClient by defaulting to an empty object.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1231,
+    "outputTokens": 30
+  }
+}

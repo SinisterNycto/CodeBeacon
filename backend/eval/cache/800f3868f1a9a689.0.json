@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"Update the isHomeHelper function to correctly handle path checks for home and paginated pages.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1908,
+    "outputTokens": 33
+  }
+}

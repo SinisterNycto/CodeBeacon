@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change removes a trailing brace and commented out versioning logic from the Schema constructor.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1147,
+    "outputTokens": 32
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change adds explicit UTF-8 encoding when opening the context JSON file.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 5809,
+    "outputTokens": 30
+  }
+}

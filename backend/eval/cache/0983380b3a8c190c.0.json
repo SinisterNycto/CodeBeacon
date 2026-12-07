@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the `format_sizeof` rounding thresholds, refines `__len__` to fall back to `self.total` if `self.iterable` is falsy, and standardizes comment spacing.\",\n  \"issues\": [\n    {\n      \"line\": 363,\n      \"severity\": \"critical\",\n      \"message\": \"When `self.iterable` is None (e.g. when tqdm is used purely via manual `.update()` calls without an iterable), `len(self.iterable)` raises a TypeError before the conditional check can evaluate it.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 4520,
+    "outputTokens": 138
+  }
+}

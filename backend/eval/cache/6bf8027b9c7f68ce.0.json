@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change automatically adds the versionKey field to a schema when compiling a model if versioning is enabled and the path is missing.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1475,
+    "outputTokens": 41
+  }
+}

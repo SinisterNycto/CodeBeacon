@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change replaces the global regular expression placeholder replacement with a single character replacement when constructing script command strings.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1773,
+    "outputTokens": 35
+  }
+}

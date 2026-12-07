@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change adds is_categorical_dtype to the excluded checks in is_string_dtype.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1279,
+    "outputTokens": 34
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change in tornado/ioloop.py inverts the condition for raising a RuntimeError when make_current is explicitly requested and a current IOLoop already exists, causing the check to trigger incorrectly when no current IOLoop exists.\",\n  \"issues\": [\n    {\n      \"line\": 252,\n      \"severity\": \"critical\",\n      \"message\": \"When make_current is True and no current IOLoop exists (IOLoop.current(instance=False) is None), line 252 incorrectly triggers the conditional and raises RuntimeError('current IOLoop already exists'), preventing an IOLoop from being initialized with make_current=True when none currently exists.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1383,
+    "outputTokens": 162
+  }
+}

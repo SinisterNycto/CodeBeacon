@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"Removed a FIXME comment regarding a text range calculation in the padded-blocks rule.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 3482,
+    "outputTokens": 31
+  }
+}

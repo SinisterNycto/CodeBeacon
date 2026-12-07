@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates _partially_consume_prefix to increment the column count by 1 for both spaces and tabs.\",\n  \"issues\": [\n    {\n      \"line\": 134,\n      \"severity\": \"warning\",\n      \"message\": \"Treating tabs as taking 1 column instead of expanding to tab stops (e.g., 4 or 8 columns) will result in incorrect column tracking when mixing tabs and spaces or when tab characters are used for indentation.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 3480,
+    "outputTokens": 118
+  }
+}

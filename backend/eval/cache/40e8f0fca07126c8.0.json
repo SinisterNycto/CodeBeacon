@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the default logging configuration dictionary by renaming the logger key from 'sanic.root' to 'root', while leaving the logger instantiation referencing 'sanic.root'.\",\n  \"issues\": [\n    {\n      \"line\": 56,\n      \"severity\": \"critical\",\n      \"message\": \"When the application starts, logging.getLogger(\\\"sanic.root\\\") creates or retrieves a logger named \\\"sanic.root\\\" which is no longer defined in LOGGING_CONFIG_DEFAULTS (since it was renamed to \\\"root\\\"), causing logs written to this logger to fall back to the root logger configuration improperly or lose their expected handlers.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1173,
+    "outputTokens": 156
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the project installation saving logic to support saveExact with source-based versions and falls back to saving dependencies when saveDev is not specified.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1787,
+    "outputTokens": 45
+  }
+}

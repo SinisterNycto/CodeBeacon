@@ -300,12 +300,15 @@ The cases, how they were picked and their licenses are in
   two is noise. A reverted fix can read like an odd change, which may make
   some bugs easier to spot. Python and JavaScript only, small fixes only.
 
-- **What it found (50 cases a row).** Net recall: `gemini-2.5-flash` 68%,
-  `gpt-oss-120b` focused 52%, `gpt-oss-20b` 52%, `gpt-oss-120b` checklist 40%
-  and default 20%. 120b focused beats 20b at the same net recall because it
-  finds more bugs (90% against 74%) and had no unreadable files (20b had 9).
-  Recommended on free tiers: Groq with the `focused` prompt and Gemini as the
-  fallback, since Gemini's 20 free requests a day can't carry the primary.
+- **What it found (50 cases a row).** Net recall: `gpt-oss-120b` focused 52%,
+  `gpt-oss-20b` 52%, `gemini-3.5-flash-lite` focused 48%, `gpt-oss-120b`
+  checklist 40% and default 20%. 120b focused beats 20b at the same net recall
+  because it finds more bugs (90% against 74%) and had no unreadable files
+  (20b had 9). An earlier `gemini-2.5-flash` scored 68%, but since 2026-12-01
+  that id is served by `gemini-3.5-flash-lite`. Recommended on free tiers:
+  Groq with the `focused` prompt and `gemini-3.5-flash-lite` as the fallback,
+  which flags fewer correct fixes than 120b (16% against 46%) and misses more
+  bugs (58% recall against 90%).
   The code defaults are unchanged; the choice is made in the environment.
 
 ## Checking findings a second time

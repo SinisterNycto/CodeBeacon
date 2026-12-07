@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates APIRouter.add_api_websocket_route to pass dependency_overrides_provider to APIWebSocketRoute.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1380,
+    "outputTokens": 42
+  }
+}

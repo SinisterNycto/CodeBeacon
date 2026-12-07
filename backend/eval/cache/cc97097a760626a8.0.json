@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the file source encoding default to utf-8 and specifies utf-8 encoding when writing output files via FileWriter.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 6183,
+    "outputTokens": 40
+  }
+}

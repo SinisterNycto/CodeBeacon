@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change adds a comment inside an exception handler in httpie/core.py.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 3125,
+    "outputTokens": 32
+  }
+}

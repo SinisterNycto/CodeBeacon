@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change adds a PY2 boolean flag to pycompat.py based on the existing PY3 definition.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1021,
+    "outputTokens": 36
+  }
+}

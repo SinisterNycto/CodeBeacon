@@ -89,11 +89,12 @@ How often does the reviewer catch a real bug? The benchmark in [`backend/eval`](
 | `openai/gpt-oss-120b` | focused + verify with tools | 50 | 70% (35/50) | 20% (10/50) | 60% (30/50) | 100% (42/42) | 0.0 | 70% (35/50) | 20% (10/50) | 60% (30/50) | 0 | 823.4k / 226.3k |
 | `openai/gpt-oss-120b` | focused | 50 | 90% (45/50) | 46% (23/50) | 52% (26/50) | 98% (60/61) | 0.0 | 90% (45/50) | 46% (23/50) | 52% (26/50) | 0 | 218.4k / 90.8k |
 | `openai/gpt-oss-20b` | default | 50 | 74% (37/50) | 26% (13/50) | 52% (26/50) | 98% (49/50) | 0.0 | 74% (37/50) | 22% (11/50) | 56% (28/50) | 9 | 141.4k / 91.3k |
+| `gemini-3.5-flash-lite` | focused | 50 | 58% (29/50) | 16% (8/50) | 48% (24/50) | 97% (32/33) | 0.0 | 58% (29/50) | 16% (8/50) | 48% (24/50) | 0 | 261.0k / 7.6k |
 | `openai/gpt-oss-120b` | checklist | 50 | 92% (46/50) | 56% (28/50) | 40% (20/50) | 97% (69/71) | 0.0 | 92% (46/50) | 56% (28/50) | 40% (20/50) | 0 | 226.2k / 85.1k |
 | `openai/gpt-oss-120b` | default | 50 | 98% (49/50) | 80% (40/50) | 20% (10/50) | 99% (77/78) | 0.0 | 98% (49/50) | 80% (40/50) | 20% (10/50) | 0 | 211.2k / 78.5k |
 <!-- eval:end -->
 
-**Note:** since 2026-12-01 Google serves requests for `gemini-2.5-flash` with `gemini-3.5-flash-lite` ([deprecations](https://ai.google.dev/gemini-api/docs/deprecations)). So the `gemini-2.5-flash` row, measured under the old model id, no longer describes what that id returns today, and the new model has not been measured.
+**Note:** since 2026-12-01 Google serves requests for `gemini-2.5-flash` with `gemini-3.5-flash-lite` ([deprecations](https://ai.google.dev/gemini-api/docs/deprecations)). The `gemini-2.5-flash` row was measured before that and cannot be reproduced live: the same id now returns the model in the `gemini-3.5-flash-lite` row.
 
 *Recall*: share of the 50 bugs with at least one finding on the bug. *Clean fix flagged*: each case is also reviewed as its original, correct fix; this is the share of fixes that drew a finding on the lines the fix wrote, a false alarm. *Net recall*: share of cases where the bug was caught and the fix left alone, the number to compare models by. *Precision*: share of findings that are on the bug; it is a lower bound, because a finding that misses the planted bug can still be a real problem. *FP / case*: findings that miss, per case. The *warning+* columns count only `critical` and `warning` findings, what a repo with `severity_threshold: warning` sees. One run per row at temperature 0, so a difference of a case or two is noise; the models may also have seen these well-known fixes in training.
 
@@ -101,12 +102,13 @@ How often does the reviewer catch a real bug? The benchmark in [`backend/eval`](
 
 - Recall alone is misleading. `gpt-oss-120b` with the default prompt found 49 of 50 bugs, but also flagged 40 of the 50 correct fixes.
 - Asking for confident defects only (the `focused` prompt) cut its false alarms from 80% to 46% and lost 4 bugs.
-- `gemini-2.5-flash` told buggy from fixed code best (68% net recall), but its free tier allows 20 requests a day, about one or two pull requests.
+- `gemini-3.5-flash-lite` is the quietest reviewer here: it flagged 8 of the 50 correct fixes, but caught only 29 bugs against 45 for `gpt-oss-120b` with the same prompt. Its net recall (48% against 52%) is two cases behind, which is within the noise.
+- The old `gemini-2.5-flash` scored highest (68% net recall), but that model is no longer served under that id.
 - Checking each finding with a second model call (`focused + verify`) took `gpt-oss-120b` from 52% to 62% net recall: false alarms fell from 23 to 15, but 5 real catches were lost with them. It costs about 50% more tokens.
 - Letting that second check search the repository first did not help (60%, at about 3.4 times the tokens of no check). It dropped fewer correct fixes into false alarms and threw out more real bugs, so it is not used.
-- No row is free of false alarms: the lowest still flagged 1 in 5 correct fixes.
+- No row is free of false alarms: the lowest still flagged 8 of the 50 correct fixes.
 
-**What to run:** on free tiers, `MODEL_PROVIDER=groq` and `REVIEW_PROMPT=focused` with both keys set, so `gemini-2.5-flash` is the fallback. With a paid Gemini key, `gemini-2.5-flash` as the primary (`MODEL_PROVIDER=gemini`, `REVIEW_MODEL=gemini-2.5-flash`). The `focused` prompt was measured on `gpt-oss-120b` only.
+**What to run:** `MODEL_PROVIDER=groq` and `REVIEW_PROMPT=focused` with both keys set, and `REVIEW_FALLBACK_MODEL=gemini-3.5-flash-lite` as the fallback. It is the model the default fallback id (`gemini-2.5-flash`) already returns, so naming it changes no reviews today and keeps the logs and costs accurate. A review served by the fallback will raise fewer findings and miss more bugs than one from `gpt-oss-120b`. On the free tier it answered all 108 requests of its benchmark run without hitting a daily limit. A paid Gemini key is no reason to switch the primary: `gemini-3.5-flash-lite` did not beat `gpt-oss-120b`, and the default Gemini primary (`gemini-3.8-flash`) has not been measured.
 
 **Second check (off by default):** `REVIEW_VERIFY=single` asks the model to confirm each finding before it is posted, and the summary comment says how many were dropped. It trades some real catches for fewer false alarms, and adds one model call per finding, which matters on free daily limits. If the check itself fails, the finding is posted.
 

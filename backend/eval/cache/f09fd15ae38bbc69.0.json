@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"Update regex patterns in pip_unknown_command.py to support non-alphabetic command names and different quote styles in pip output.\", \"issues\": []}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 820,
+    "outputTokens": 36
+  }
+}

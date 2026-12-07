@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates parameter processing in the router to track and cache parameter calls and errors using an object instead of just the parameter value.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 2087,
+    "outputTokens": 41
+  }
+}

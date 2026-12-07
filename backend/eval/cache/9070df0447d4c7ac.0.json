@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the URL regular expression in the error formatter to strictly require the http protocol prefix.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 2060,
+    "outputTokens": 34
+  }
+}

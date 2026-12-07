@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change safely coerces badge text elements to strings before calling .toUpperCase() when using the for-the-badge template.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 2698,
+    "outputTokens": 40
+  }
+}

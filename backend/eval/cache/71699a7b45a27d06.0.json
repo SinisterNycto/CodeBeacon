@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"Implement set_inverted in XAxis and YAxis subclasses and raise NotImplementedError on the base Axis class.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 4089,
+    "outputTokens": 36
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change refactors how metrics are fetched and configured in the MetricsHandler by assigning the metrics collector to a local variable.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 5803,
+    "outputTokens": 39
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the sort key in filter_spans to prioritize spans starting later when span lengths are equal.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1321,
+    "outputTokens": 37
+  }
+}

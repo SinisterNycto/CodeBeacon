@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change simplifies the value serialization logic in PythonItemExporter by unconditionally applying to_bytes or to_unicode depending on the binary setting.\",\n  \"issues\": [\n    {\n      \"line\": 277,\n      \"severity\": \"critical\",\n      \"message\": \"When `value` is an integer, float, boolean, or None, passing it directly to `to_bytes` or `to_unicode` will cause a TypeError or unexpected conversion when exporting items.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 4722,
+    "outputTokens": 116
+  }
+}

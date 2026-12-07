@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the initial assumption of whether a marker is filled to always be True during recaching.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1187,
+    "outputTokens": 35
+  }
+}

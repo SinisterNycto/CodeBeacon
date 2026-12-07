@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the placeholder replacement for script actions by using a global regular expression instead of a string.\",\n  \"issues\": [\n    {\n      \"line\": 87,\n      \"severity\": \"critical\",\n      \"message\": \"Using a RegExp object as the search argument for mout.string.replace causes a type mismatch or failure because mout.string.replace expects a string pattern rather than a RegExp object.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1790,
+    "outputTokens": 103
+  }
+}

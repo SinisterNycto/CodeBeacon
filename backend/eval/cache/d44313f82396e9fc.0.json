@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change replaces the appendMethods helper function with a direct push.apply call for building options responses, removing the duplicate-checking logic.\",\n  \"issues\": [\n    {\n      \"line\": 210,\n      \"severity\": \"warning\",\n      \"message\": \"When an OPTIONS request matches multiple routes or layers in the router, options.push.apply can now push duplicate HTTP methods into the options array because the deduplication performed by appendMethods was removed.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1930,
+    "outputTokens": 114
+  }
+}

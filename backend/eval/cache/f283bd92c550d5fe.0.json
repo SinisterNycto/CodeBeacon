@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change removes a comment line about network errors versus bugs from httpie/core.py.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 3106,
+    "outputTokens": 34
+  }
+}

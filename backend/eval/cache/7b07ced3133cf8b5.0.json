@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates positional parameters to filter by significant parameters instead of non-global parameters.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1462,
+    "outputTokens": 32
+  }
+}

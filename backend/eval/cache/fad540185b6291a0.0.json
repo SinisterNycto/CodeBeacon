@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates WebSocketHandler.set_nodelay to delegate to the ws_connection object via an abstract method defined on WebSocketProtocol and implemented in WebSocketProtocol13.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 3464,
+    "outputTokens": 50
+  }
+}

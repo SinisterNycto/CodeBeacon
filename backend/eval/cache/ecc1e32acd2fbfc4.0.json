@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change simplifies the match condition for the ls_lah rule by checking if 'ls' is anywhere in the command script rather than at the start.\",\n  \"issues\": [\n    {\n      \"line\": 2,\n      \"severity\": \"critical\",\n      \"message\": \"When an input like 'cd some_dir && ls' or a command containing 'ls' as part of another word or argument (e.g., 'echo false') is run, 'ls' in command.script evaluates to true and triggers the rule incorrectly on non-ls commands.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 581,
+    "outputTokens": 135
+  }
+}

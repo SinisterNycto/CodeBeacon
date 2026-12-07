@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the request cache index string construction to prepend the match path correctly instead of a placeholder literal.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 3490,
+    "outputTokens": 36
+  }
+}
