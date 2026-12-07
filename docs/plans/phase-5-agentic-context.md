@@ -45,6 +45,18 @@ Three cases is the smallest step taken as more than run-to-run noise. The verifi
 - Mechanism fix: 39 of the 101 verifier calls were unreadable (none of 90 in the no-tools run), and an unreadable answer keeps the finding, so the run was measuring a broken verifier. Two causes, both seen in Groq's error bodies: gpt-oss left `reason` out of lookup requests and the strict schema check rejected the whole answer; and on later turns it sometimes wrote its JSON at the end of its reasoning and left the content empty. The verifier now sends no response format (`strict: false`), its own parser checks the action and defaults the other fields, and an empty content takes a JSON object that ends the reasoning. A trial gave 0 unreadable answers in 14 calls. The prompt is unchanged.
 - The verifier requests changed, so every tools-run answer is asked again; the first pass still replays from cache. The 16 earlier cases' answers are kept in the cache history but no longer read; prune unread cache files once the run finishes.
 
+## Results and decision
+
+| Run (50 cases) | Bugs caught | Correct fixes flagged | Net recall | Tokens in / out |
+| --- | --- | --- | --- | --- |
+| first pass only | 45 | 23 | 26 | 218k / 91k |
+| verify with no tools | 40 | 15 | 31 | 336k / 131k |
+| verify with tools | 35 | 10 | 30 | 823k / 226k |
+
+Tools needed at least 34 and got 30, so the agent is not kept. The no-tools check beats the first pass by 5 cases, so it ships as `REVIEW_VERIFY=single` (off by default) and is not called an agent.
+
+Rejected real bugs: 13 with no tools, 18 with tools. With tools, at least 5 of the 18 (and 5 rejections on the correct-fix side) gave a reason that agrees with the claim; flipping all of them gives 28, so the decision does not depend on it. Surviving false alarms are the remaining weakness in every run.
+
 ## Review Focus
 
 - A model that never gives a verdict must not loop or silently drop the finding. (Task 2 test)

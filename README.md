@@ -80,6 +80,8 @@ How often does the reviewer catch a real bug? The benchmark in [`backend/eval`](
 | Model | Prompt | Cases | Recall | Clean fix flagged | Net recall | Precision | FP / case | Recall (warning+) | Clean fix flagged (warning+) | Net recall (warning+) | Unreadable files | Tokens in / out |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `gemini-2.5-flash` | default | 50 | 92% (46/50) | 28% (14/50) | 68% (34/50) | 100% (64/64) | 0.0 | 92% (46/50) | 24% (12/50) | 72% (36/50) | 0 | 253.7k / 12.2k |
+| `openai/gpt-oss-120b` | focused + verify | 50 | 80% (40/50) | 30% (15/50) | 62% (31/50) | 98% (47/48) | 0.0 | 80% (40/50) | 30% (15/50) | 62% (31/50) | 0 | 335.9k / 131.0k |
+| `openai/gpt-oss-120b` | focused + verify with tools | 50 | 70% (35/50) | 20% (10/50) | 60% (30/50) | 100% (42/42) | 0.0 | 70% (35/50) | 20% (10/50) | 60% (30/50) | 0 | 823.4k / 226.3k |
 | `openai/gpt-oss-120b` | focused | 50 | 90% (45/50) | 46% (23/50) | 52% (26/50) | 98% (60/61) | 0.0 | 90% (45/50) | 46% (23/50) | 52% (26/50) | 0 | 218.4k / 90.8k |
 | `openai/gpt-oss-20b` | default | 50 | 74% (37/50) | 26% (13/50) | 52% (26/50) | 98% (49/50) | 0.0 | 74% (37/50) | 22% (11/50) | 56% (28/50) | 9 | 141.4k / 91.3k |
 | `openai/gpt-oss-120b` | checklist | 50 | 92% (46/50) | 56% (28/50) | 40% (20/50) | 97% (69/71) | 0.0 | 92% (46/50) | 56% (28/50) | 40% (20/50) | 0 | 226.2k / 85.1k |
@@ -93,9 +95,13 @@ How often does the reviewer catch a real bug? The benchmark in [`backend/eval`](
 - Recall alone is misleading. `gpt-oss-120b` with the default prompt found 49 of 50 bugs, but also flagged 40 of the 50 correct fixes.
 - Asking for confident defects only (the `focused` prompt) cut its false alarms from 80% to 46% and lost 4 bugs.
 - `gemini-2.5-flash` told buggy from fixed code best (68% net recall), but its free tier allows 20 requests a day, about one or two pull requests.
-- Even the best row raised a false alarm on more than 1 in 4 correct fixes.
+- Checking each finding with a second model call (`focused + verify`) took `gpt-oss-120b` from 52% to 62% net recall: false alarms fell from 23 to 15, but 5 real catches were lost with them. It costs about 50% more tokens.
+- Letting that second check search the repository first did not help (60%, at about 3.4 times the tokens of no check). It dropped fewer correct fixes into false alarms and threw out more real bugs, so it is not used.
+- No row is free of false alarms: the lowest still flagged 1 in 5 correct fixes.
 
 **What to run:** on free tiers, `MODEL_PROVIDER=groq` and `REVIEW_PROMPT=focused` with both keys set, so `gemini-2.5-flash` is the fallback. With a paid Gemini key, `gemini-2.5-flash` as the primary (`MODEL_PROVIDER=gemini`, `REVIEW_MODEL=gemini-2.5-flash`). The `focused` prompt was measured on `gpt-oss-120b` only.
+
+**Second check (off by default):** `REVIEW_VERIFY=single` asks the model to confirm each finding before it is posted, and the summary comment says how many were dropped. It trades some real catches for fewer false alarms, and adds one model call per finding, which matters on free daily limits. If the check itself fails, the finding is posted.
 
 Run it yourself with a Groq key in `backend/.env` (on the free tier a full row takes a day or more; the same command resumes where it stopped):
 

@@ -308,6 +308,40 @@ The cases, how they were picked and their licenses are in
   fallback, since Gemini's 20 free requests a day can't carry the primary.
   The code defaults are unchanged; the choice is made in the environment.
 
+## Checking findings a second time
+
+The weak side of the first pass is false alarms, not misses: `gpt-oss-120b`
+with `focused` caught 45 of 50 bugs and also flagged 23 of the 50 correct
+fixes. So a second step takes each finding and asks the model to confirm or
+reject it. Two versions were measured on the same 50 cases, with the rule for
+keeping one fixed before measuring (`docs/plans/phase-5-agentic-context.md`).
+
+| | Bugs caught | Correct fixes flagged | Net recall | Tokens |
+| --- | --- | --- | --- | --- |
+| First pass only | 45 | 23 | 26 | 309k |
+| One check per finding | 40 | 15 | 31 | 467k |
+| Check with repository tools | 35 | 10 | 30 | 1050k |
+
+- **With tools** the check could read files, search the code and find
+  references, for up to 4 turns. It did not beat the single call, so it is not
+  part of the product. The code stays for the eval (`--verify tools`).
+- **The single call** ships as `REVIEW_VERIFY=single`, off by default. It is
+  one extra request per finding, after the severity and repeat filters.
+- **It fails open.** Only an explicit rejection drops a finding. Unreadable
+  output, a rate limit or any other error keeps it, and never retries the
+  whole review. The summary comment counts what was dropped.
+- **Some verdicts contradict their own reason.** In the run with tools, some
+  rejections explain why the claim is true, which suggests the model read
+  "reject" as rejecting the change. This happened on buggy and correct code
+  alike; flipping those verdicts by hand gives 28, so the outcome holds. The
+  wording was not changed and re-measured: the prompt had already had its one
+  revision, and tuning further on the benchmark would flatter the number.
+- **Unreadable answers.** gpt-oss left a required field out of lookup
+  requests, or wrote its answer at the end of its reasoning, and Groq's strict
+  schema check rejected both (39 of 101 calls in a first attempt). The run
+  with tools therefore sends no response format and validates the answer
+  itself; the single call kept the strict request and had no such failures.
+
 ## Context size per call
 
 The engine sends each file's head version as context: the whole file under

@@ -82,7 +82,7 @@ test('compareRuns sees a change in the control findings', async () => {
 
 test('a verify run has its own row label and result file', () => {
   const run = { ...result('vendor/m', 'focused', true), verify: 'tools' as const };
-  assert.match(markdownTable([run]).split('\n')[2], /^\| `vendor\/m` \| focused \+ agent \|/);
+  assert.match(markdownTable([run]).split('\n')[2], /^\| `vendor\/m` \| focused \+ verify with tools \|/);
   assert.match(markdownTable([{ ...run, verify: 'no-tools' }]), /\| focused \+ verify \|/);
   assert.equal(resultFileName('vendor/m', 'focused', 'tools'), 'vendor_m__focused__verify-tools.json');
   const dir = mkdtempSync(join(tmpdir(), 'results-'));

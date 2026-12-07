@@ -56,6 +56,7 @@ Done when:
 
 - Give the model bounded tools (`read_file`, `search_code`, `find_references`) in a loop with a token budget.
 - Keep it only if the phase 4 numbers improve. Only then call it an agent.
+- Result: the tools did not earn their place (net recall 30/50, against 31/50 for a single confirming call and 26/50 for no check). The single call ships as `REVIEW_VERIFY=single`, off by default; the project is not described as an agent. Details in `docs/design.md`.
 
 ## Phase 6: feedback and cost
 

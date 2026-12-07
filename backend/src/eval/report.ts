@@ -16,7 +16,7 @@ function fp(m: Metrics): string {
 
 function label({ prompt, verify }: Pick<RunResult, 'prompt' | 'verify'>): string {
   if (!verify) return prompt;
-  return `${prompt} + ${verify === 'tools' ? 'agent' : 'verify'}`;
+  return `${prompt} + ${verify === 'tools' ? 'verify with tools' : 'verify'}`;
 }
 
 function k(tokens: number): string {
