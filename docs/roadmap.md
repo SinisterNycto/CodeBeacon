@@ -62,6 +62,7 @@ Done when:
 
 - Track 👍/👎 reactions and resolved threads on bot comments; show an acceptance rate.
 - Record tokens, latency, model and cost per review.
+- Result: the acceptance rate and model cost are returned by the API (`GET /api/insights`, and `usage` on each review in `GET /api/reviews`); the charts are phase 7.
 
 ## Phase 7: frontend revamp
 

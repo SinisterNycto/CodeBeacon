@@ -235,7 +235,7 @@ the patch only and the config is the default.
 
 `model/provider.ts` is the whole interface the reviewer needs: generate JSON
 for a system prompt, a user prompt and a JSON Schema, and report token usage
-(stored in phase 6). Two providers implement it, picked by `MODEL_PROVIDER`:
+(recorded for every call, see "Feedback and cost"). Two providers implement it, picked by `MODEL_PROVIDER`:
 `model/gemini.ts` on `@google/genai`, and `model/groq.ts`, a plain `fetch` to
 Groq's OpenAI-compatible endpoint with strict JSON schema output. Errors keep
 the HTTP `status`, which is what `isRetryable` reads. Groq refuses output that
@@ -342,6 +342,73 @@ keeping one fixed before measuring (`docs/plans/phase-5-agentic-context.md`).
   with tools therefore sends no response format and validates the answer
   itself; the single call kept the strict request and had no such failures.
 
+## Feedback and cost
+
+Two questions the review logs can't answer alone: were the comments wanted,
+and what did the reviews cost.
+
+**Why feedback is pulled.** GitHub sends no webhook when someone reacts to a
+review comment, and REST does not say whether a review thread is resolved. One
+GraphQL query returns both. A scheduled poll would work too, but it would keep
+the Neon database awake (see "The database is allowed to sleep"), so the sync
+runs only when we already hear about the PR.
+
+**When a sync runs.** Each sync is a job on the review queue:
+
+- the PR is closed;
+- a review thread is resolved or unresolved (`pull_request_review_thread`,
+  see the README);
+- before a review of the same PR. This one is best effort: a failed sync is
+  logged and the review goes on.
+
+A PR we never reported a finding on is skipped without calling GitHub. In a
+close or thread sync, a transient error (429, 5xx) is retried through the
+queue, and any other error is logged and ends the sync.
+
+**What is stored.** Each inline comment we post carries a hidden marker,
+`<!-- codebeacon:finding -->`. A sync reads every review thread, takes its
+first comment when a bot wrote it and it carries the marker, and replaces that
+PR's `BotComment` rows with the result. The unit is the GitHub comment, not
+the saved finding, so nothing has to be matched back to `Issue` rows, and a
+deleted comment stops counting. A GraphQL error throws before anything is
+saved, so a partial answer never replaces stored rows.
+
+**Acceptance.** Per comment, as `feedback/rate.ts` computes it:
+
+- accepted: more thumbs-up than thumbs-down, or resolved with no reaction
+  either way;
+- rejected: more thumbs-down than thumbs-up;
+- no signal: everything else, such as an open thread with no reactions or
+  equal counts of each.
+
+Rate = accepted / (accepted + rejected), null when neither has happened. The
+parts come back with the rate, because "resolved" can also mean dismissed.
+
+**Calls and tokens.** `model/meter.ts` wraps the review provider and the
+verifier. Each call's record (provider, model, purpose, tokens, latency,
+outcome, cost) goes to a list for the current run, held in
+`AsyncLocalStorage`. That keeps concurrent runs apart without passing a
+collector through the reviewer, verifier and engine. The worker saves the list
+in a `finally`, so the calls of a review that fails are kept. A save failure
+is logged, not thrown. A retried run keeps the calls of every attempt.
+
+Cost is an estimate at list price, not a bill. `model/pricing.ts` holds USD
+per million input and output tokens, each with the date it took effect; a call
+is priced with the price in effect when it ran (UTC). Prices were read from the
+vendors' pages on 2026-12-07. An unknown model or missing token counts give no
+cost (null), never zero.
+
+**Endpoints.** `GET /api/insights?repo=owner/name` returns `{ feedback, usage }`:
+the feedback counts and acceptance rate, and the cost totals (including how
+many calls failed) with one row per provider and model (calls, tokens, cost,
+average latency).
+Without `repo` it covers every repository the user can read. A `repo` the user
+can't read gets 404, as `GET /api/reviews` does. Each review in
+`GET /api/reviews` has a `usage` field: its calls, tokens, cost, time spent in
+model calls (calls run in parallel, so this can exceed run time), run time and
+models. It is null for a review with no recorded calls, such as one from before
+this feature.
+
 ## Context size per call
 
 The engine sends each file's head version as context: the whole file under
@@ -375,3 +442,23 @@ being cut off at the cap, which could drop the change itself.
 - **Repeat detection is a heuristic.** Two genuinely different findings with
   similar wording near each other can be merged, and a heavily reworded repeat
   can get through.
+- **Reactions added after the last sync are missed.** Syncs run only on the
+  triggers above, so a reaction added since then counts from the next sync.
+- **Comments from before this feature are not counted.** They have no marker,
+  so they have no feedback and are not in insights.
+- **Anyone who can react is counted.** On a public repo that means anyone with
+  a GitHub account.
+- **A bot that copies the marker is counted.** The check is the marker and a
+  bot author, so any bot that writes the marker is taken as ours.
+- **A late sync can overwrite a newer one.** Saves for one PR take turns, but
+  nothing checks which sync read GitHub later, so an older sync that finishes
+  last keeps its rows.
+- **A killed process loses its calls.** Calls wait in memory until the review's
+  model work ends, so a process killed mid-review loses the calls it made.
+- **Failed calls have no token counts.** A call that throws records none, so
+  any tokens the vendor billed for it are missing from the totals.
+- **Cost ignores caching and batch discounts.** It is the list price of the
+  tokens sent and received.
+- **A repository whose runs all failed is not in insights.** A repository is
+  listed only once it has a saved review, so the failed calls of such a
+  repository are not counted either.

@@ -73,6 +73,11 @@ The application follows a robust 3-layer architecture. A Node.js backend acts as
 ### Configure a repository
 Add a `.codebeacon.yml` to the default branch to ignore paths, add review rules, set a severity threshold or turn inline comments off. See [`.codebeacon.example.yml`](.codebeacon.example.yml). Comment `@codebeacon review` on a pull request (with write access) to ask for a full review at any time. How the engine works is in [`docs/design.md`](docs/design.md).
 
+### Feedback and cost
+CodeBeacon reads the thumbs-up and thumbs-down reactions and the resolved state of its own inline comments, and turns them into an acceptance rate. It also records the tokens, latency and estimated list-price cost of every model call. Both are served by `GET /api/insights`, and each review in `GET /api/reviews` has its own `usage`. How it works is in [`docs/design.md`](docs/design.md).
+
+Subscribing the GitHub App to the optional "Pull request review thread" event makes resolved state update as soon as a thread is resolved or reopened. Without it, resolved state is picked up at the next review or when the PR closes.
+
 ## 6. Evaluation
 How often does the reviewer catch a real bug? The benchmark in [`backend/eval`](backend/eval/README.md) takes 50 real bug fixes from open-source Python and JavaScript projects (from the BugsInPy and BugsJS datasets), reverses each one into a pull request that puts the bug back, and checks whether the review points at the lines the fix changed (within 3 lines).
 
@@ -87,6 +92,8 @@ How often does the reviewer catch a real bug? The benchmark in [`backend/eval`](
 | `openai/gpt-oss-120b` | checklist | 50 | 92% (46/50) | 56% (28/50) | 40% (20/50) | 97% (69/71) | 0.0 | 92% (46/50) | 56% (28/50) | 40% (20/50) | 0 | 226.2k / 85.1k |
 | `openai/gpt-oss-120b` | default | 50 | 98% (49/50) | 80% (40/50) | 20% (10/50) | 99% (77/78) | 0.0 | 98% (49/50) | 80% (40/50) | 20% (10/50) | 0 | 211.2k / 78.5k |
 <!-- eval:end -->
+
+**Note:** since 2026-12-01 Google serves requests for `gemini-2.5-flash` with `gemini-3.5-flash-lite` ([deprecations](https://ai.google.dev/gemini-api/docs/deprecations)). So the `gemini-2.5-flash` row, measured under the old model id, no longer describes what that id returns today, and the new model has not been measured.
 
 *Recall*: share of the 50 bugs with at least one finding on the bug. *Clean fix flagged*: each case is also reviewed as its original, correct fix; this is the share of fixes that drew a finding on the lines the fix wrote, a false alarm. *Net recall*: share of cases where the bug was caught and the fix left alone, the number to compare models by. *Precision*: share of findings that are on the bug; it is a lower bound, because a finding that misses the planted bug can still be a real problem. *FP / case*: findings that miss, per case. The *warning+* columns count only `critical` and `warning` findings, what a repo with `severity_threshold: warning` sees. One run per row at temperature 0, so a difference of a case or two is noise; the models may also have seen these well-known fixes in training.
 

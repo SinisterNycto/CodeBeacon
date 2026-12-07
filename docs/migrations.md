@@ -49,6 +49,12 @@ index on (repo, PR, commit) from `Review` and `ReviewRun`, because a requested
 re-review may review a commit again; plain indexes replace them. Nothing is
 deleted and existing rows get the defaults (`push`, nulls).
 
+`4_feedback_cost` adds two tables. `ModelCall` holds one row per model request
+(tokens, latency, outcome and estimated cost) and is deleted with its run.
+`BotComment` holds one row per inline comment of ours, as GitHub last showed
+it. Nothing is deleted. Reviews from before this migration have no recorded
+calls, so their `usage` is null.
+
 ## The job queue's schema
 
 pg-boss keeps its tables in its own `pgboss` schema, in the same database.
