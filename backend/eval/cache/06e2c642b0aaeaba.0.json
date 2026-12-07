@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_search\",\"argument\":\"encoding=\\\"utf8\\\"\",\"reason\":\"Check if other parts of repo rely on explicit UTF-8 encoding for temporary files\",\"start_line\":1}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1476,
-    "outputTokens": 610
-  }
-}

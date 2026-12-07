@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_search\",\"argument\":\"def compute_mask\",\"start_line\":1,\"reason\":\"Need to locate layer.compute_mask implementations to see if they may return a single mask for multi-output layers\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1582,
-    "outputTokens": 297
-  }
-}

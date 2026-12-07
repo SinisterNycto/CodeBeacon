@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"start_line\":1,\"reason\":\"The change forces _filled to True regardless of fillstyle, so fillstyle='none' will be reported as filled, breaking is_filled semantics\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 2905,
-    "outputTokens": 751
-  }
-}

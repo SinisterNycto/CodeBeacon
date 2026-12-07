@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_file\",\"argument\":\"httpie/client.py\",\"start_line\":120,\"reason\":\"Need to see get_requests_kwargs implementation to know if max_redirects is applied elsewhere\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1366,
-    "outputTokens": 232
-  }
-}

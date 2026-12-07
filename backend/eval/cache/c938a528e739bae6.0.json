@@ -1,8 +1,0 @@
-{
-  "text": "{\"summary\":\"Changes switch source decoding to ASCII and remove explicit UTF-8 encoding when writing files, risking Unicode data loss and errors.\",\"issues\":[{\"line\":87,\"severity\":\"critical\",\"message\":\"Defaulting to ASCII for source files may corrupt non‑ASCII characters and hide encoding errors, leading to incorrect source lines being displayed.\"},{\"line\":133,\"severity\":\"critical\",\"message\":\"Opening output files without specifying encoding relies on platform default, which can cause UnicodeEncodeError or data loss when writing non‑ASCII characters.\"}]}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 4715,
-    "outputTokens": 563
-  }
-}

@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"reject\",\"argument\":\"\",\"start_line\":1,\"reason\":\"The regex intentionally skips escaped separators, causing strings with only escaped separators to be rejected, which is the intended behavior.\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 2864,
-    "outputTokens": 955
-  }
-}

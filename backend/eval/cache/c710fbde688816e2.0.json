@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_file\",\"argument\":\"keras/layers/base_layer.py\",\"start_line\":200,\"reason\":\"Need to see compute_mask behavior for multi-output layers\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1611,
-    "outputTokens": 455
-  }
-}

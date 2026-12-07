@@ -1,8 +1,0 @@
-{
-  "text": "{\"summary\":\"Replaces placeholder replacement logic to use string replace instead of RegExp.\",\"issues\":[]}",
-  "model": "openai/gpt-oss-20b",
-  "usage": {
-    "inputTokens": 1655,
-    "outputTokens": 1853
-  }
-}

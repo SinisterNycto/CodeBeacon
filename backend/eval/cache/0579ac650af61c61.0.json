@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"start_line\":1,\"reason\":\"Directly accessing obj.Config.json_encoders without a fallback raises AttributeError when the Config lacks json_encoders, causing a crash.\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1623,
-    "outputTokens": 332
-  }
-}

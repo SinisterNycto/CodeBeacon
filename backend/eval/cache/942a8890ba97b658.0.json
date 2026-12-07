@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_search\",\"argument\":\"is_filled\",\"start_line\":1,\"reason\":\"Need to see how is_filled() is used to verify impact of always True\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1247,
-    "outputTokens": 742
-  }
-}

@@ -1,8 +1,0 @@
-{
-  "text": "{\"summary\":\"Adds categorical dtype to excluded checks in is_string_dtype to correctly exclude categorical dtypes from being considered string dtypes.\",\"issues\":[]}",
-  "model": "openai/gpt-oss-20b",
-  "usage": {
-    "inputTokens": 1167,
-    "outputTokens": 1407
-  }
-}

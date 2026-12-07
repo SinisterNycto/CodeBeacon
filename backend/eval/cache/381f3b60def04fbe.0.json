@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_search\",\"argument\":\"json_encoders\",\"start_line\":1,\"reason\":\"Need to locate definition of Config.json_encoders to see if it always exists\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1534,
-    "outputTokens": 404
-  }
-}

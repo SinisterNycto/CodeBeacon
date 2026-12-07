@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_search\",\"argument\":\"KeyValueType(\",\"start_line\":1,\"reason\":\"Need to see how KeyValueType is used to determine expected behavior for escaped separators\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1569,
-    "outputTokens": 1112
-  }
-}

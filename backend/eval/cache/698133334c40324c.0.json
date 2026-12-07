@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_file\",\"argument\":\"pandas/core/generic.py\",\"start_line\":1,\"reason\":\"Need to see implementation of _check_label_or_level_ambiguity to verify effect of passing axis argument.\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1373,
-    "outputTokens": 164
-  }
-}

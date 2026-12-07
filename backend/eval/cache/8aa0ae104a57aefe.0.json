@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Tabs are now counted as a single column instead of four, altering column calculations used for prefix consumption and potentially breaking indent handling.\",\"start_line\":1}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1418,
-    "outputTokens": 290
-  }
-}

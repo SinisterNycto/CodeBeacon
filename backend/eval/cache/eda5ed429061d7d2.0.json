@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_file\",\"argument\":\"tests/test_datetime.py\",\"start_line\":1,\"reason\":\"Need to see if a BaseModel without json_encoders is used, confirming potential AttributeError\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1358,
-    "outputTokens": 431
-  }
-}

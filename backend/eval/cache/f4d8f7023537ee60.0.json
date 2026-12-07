@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_file\",\"argument\":\"lib/matplotlib/axis.py\",\"start_line\":900,\"reason\":\"Need to see implementation of set_view_interval to understand ignore behavior\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1875,
-    "outputTokens": 234
-  }
-}

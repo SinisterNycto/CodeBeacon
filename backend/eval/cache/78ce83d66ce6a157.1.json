@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"reject\",\"argument\":\"\",\"start_line\":1,\"reason\":\"The method _check_label_or_level_ambiguity has a default axis parameter, so calling it without explicitly passing axis is valid and does not raise TypeError.\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1426,
-    "outputTokens": 480
-  }
-}

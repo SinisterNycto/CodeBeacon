@@ -1,8 +1,0 @@
-{
-  "text": "{\"summary\":\"The change updates how the last position is tracked when applying source code fixes, potentially causing duplicated text for reversed ranges.\",\"issues\":[{\"line\":111,\"severity\":\"critical\",\"message\":\"Replacing Math.max(start, end) with end may cause duplicated text when fix.range start > end, leading to incorrect output. The original code handled this edge case to avoid duplication.\"}]}",
-  "model": "openai/gpt-oss-20b",
-  "usage": {
-    "inputTokens": 1896,
-    "outputTokens": 931
-  }
-}

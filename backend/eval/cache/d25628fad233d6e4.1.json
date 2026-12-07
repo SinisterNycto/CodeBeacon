@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"reject\",\"argument\":\"\",\"start_line\":1,\"reason\":\"BaseModel's default Config always defines json_encoders, so the attribute access will not raise AttributeError.\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 2279,
-    "outputTokens": 575
-  }
-}

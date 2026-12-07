@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_file\",\"argument\":\"pandas/core/generic.py\",\"start_line\":1,\"reason\":\"Need to see definition of _is_level_reference to know if axis argument is required\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1363,
-    "outputTokens": 262
-  }
-}

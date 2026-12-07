@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_search\",\"argument\":\"def compute_mask\",\"start_line\":1,\"reason\":\"Need to see default implementation of compute_mask to verify if calling it unconditionally can raise NotImplementedError\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1577,
-    "outputTokens": 326
-  }
-}

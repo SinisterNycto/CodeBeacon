@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_file\",\"argument\":\"fastapi/encoders.py\",\"start_line\":48,\"reason\":\"Need to see rest of jsonable_encoder implementation to confirm custom_encoder handling\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1306,
-    "outputTokens": 932
-  }
-}

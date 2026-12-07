@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_search\",\"argument\":\"KeyValueType(\",\"start_line\":1,\"reason\":\"Need to see how separators are passed to determine if any are regex metacharacters\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1606,
-    "outputTokens": 859
-  }
-}

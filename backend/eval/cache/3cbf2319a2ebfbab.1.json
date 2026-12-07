@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"start_line\":1,\"reason\":\"Removing the explicit utf8 encoding can cause UnicodeEncodeError when dump_to_file writes non‑ASCII characters on systems with a non‑UTF‑8 default locale.\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 2580,
-    "outputTokens": 394
-  }
-}

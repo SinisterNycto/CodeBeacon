@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_file\",\"argument\":\"cookiecutter/__init__.py\",\"start_line\":1,\"reason\":\"Need to see if default encoding is set globally or overridden elsewhere.\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1406,
-    "outputTokens": 342
-  }
-}

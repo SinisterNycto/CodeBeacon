@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_search\",\"argument\":\"class APIWebSocketRoute\",\"start_line\":1,\"reason\":\"Need to see if APIWebSocketRoute constructor accepts dependency_overrides_provider\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1325,
-    "outputTokens": 120
-  }
-}

@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_file\",\"argument\":\"luigi/parameter.py\",\"start_line\":1,\"reason\":\"Need to see Parameter attributes is_global and significant to assess impact of change\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1501,
-    "outputTokens": 128
-  }
-}

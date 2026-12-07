@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_file\",\"argument\":\"lib/reporter.js\",\"start_line\":58,\"reason\":\"Need to see how URL_REGEXP replacement is handled to assess claim\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1487,
-    "outputTokens": 215
-  }
-}

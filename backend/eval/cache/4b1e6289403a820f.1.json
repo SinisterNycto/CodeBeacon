@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"start_line\":1,\"reason\":\"Removing explicit UTF-8 encoding can cause UnicodeDecodeError on systems where the default encoding is not UTF-8, leading to a crash when reading a UTF-8 JSON file.\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1456,
-    "outputTokens": 238
-  }
-}

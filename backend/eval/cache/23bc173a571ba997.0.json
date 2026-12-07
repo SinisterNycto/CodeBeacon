@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_references\",\"argument\":\"FileWriter\",\"start_line\":1,\"reason\":\"Need to see where FileWriter.write is used and what data is written\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1505,
-    "outputTokens": 336
-  }
-}

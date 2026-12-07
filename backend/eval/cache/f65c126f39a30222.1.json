@@ -1,8 +1,0 @@
-{
-  "text": "{\"summary\":\"Simplifies handling of BaseModel json_encoders by directly retrieving the encoder dict and passing it to jsonable_encoder.\",\"issues\":[]}",
-  "model": "openai/gpt-oss-20b",
-  "usage": {
-    "inputTokens": 1408,
-    "outputTokens": 939
-  }
-}

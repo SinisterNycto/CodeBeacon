@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"start_line\":1,\"reason\":\"Removing the explicit UTF-8 encoding means Unicode strings written by the tracer can raise UnicodeEncodeError on non‑UTF‑8 locales.\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 2560,
-    "outputTokens": 376
-  }
-}

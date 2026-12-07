@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_file\",\"argument\":\"pysnooper/pycompat.py\",\"start_line\":1,\"reason\":\"Need to see the actual file content after the change to verify if the added line has a leading space causing IndentationError.\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1144,
-    "outputTokens": 305
-  }
-}

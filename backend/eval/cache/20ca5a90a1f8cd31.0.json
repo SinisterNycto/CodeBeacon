@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_search\",\"argument\":\"max_redirects\",\"start_line\":1,\"reason\":\"Need to locate where max_redirects is used or set to verify if removal breaks functionality\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1310,
-    "outputTokens": 133
-  }
-}

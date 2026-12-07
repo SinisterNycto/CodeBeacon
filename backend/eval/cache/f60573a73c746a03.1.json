@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_file\",\"argument\":\"tests/tests.py\",\"start_line\":1,\"reason\":\"Need to see how escaped separators are expected to behave in tests.\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1673,
-    "outputTokens": 541
-  }
-}

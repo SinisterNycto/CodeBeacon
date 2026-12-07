@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_file\",\"argument\":\"pysnooper/pycompat.py\",\"start_line\":1,\"reason\":\"Need to see how pycompat.text_type handles encoding errors to assess impact of defaulting to ASCII.\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1603,
-    "outputTokens": 379
-  }
-}

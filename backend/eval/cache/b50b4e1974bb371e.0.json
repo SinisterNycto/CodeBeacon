@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_file\",\"argument\":\"sanic/app.py\",\"start_line\":1,\"reason\":\"Need to see definition and type of response_middleware to assess order semantics.\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 2457,
-    "outputTokens": 652
-  }
-}

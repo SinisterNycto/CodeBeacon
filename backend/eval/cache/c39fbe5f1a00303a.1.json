@@ -1,8 +1,0 @@
-{
-  "text": "{\n  \"action\":\"confirm\",\n  \"argument\":\"\",\n  \"start_line\":1,\n  \"reason\":\"User‑specified max_redirects is no longer applied to the session, so redirects fall back to the default limit\"\n}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 2192,
-    "outputTokens": 461
-  }
-}

@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_file\",\"argument\":\"luigi/metrics.py\",\"start_line\":1,\"reason\":\"Need to see what generate_latest returns and whether it provides configure_http_handler method\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1402,
-    "outputTokens": 251
-  }
-}

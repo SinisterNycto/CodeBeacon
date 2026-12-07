@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_search\",\"argument\":\"json_encoders\",\"start_line\":1,\"reason\":\"Need to locate where json_encoders is defined in BaseModel Config to see if attribute always exists.\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1300,
-    "outputTokens": 466
-  }
-}

@@ -1,8 +1,0 @@
-{
-  "text": "{\"summary\":\"Removed show_choices=False from click.prompt in read_user_choice, causing choices to be displayed to the user.\",\"issues\":[{\"line\":91,\"severity\":\"suggestion\",\"message\":\"show_choices=False was removed, so click will now display the list of choices. This may be undesirable if the prompt already lists the options, leading to duplicate or cluttered output.\"}]}",
-  "model": "openai/gpt-oss-20b",
-  "usage": {
-    "inputTokens": 2937,
-    "outputTokens": 972
-  }
-}

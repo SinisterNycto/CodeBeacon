@@ -1,8 +1,0 @@
-{
-  "text": "{\"action\":\"need_file\",\"argument\":\"setup.cfg\",\"start_line\":1,\"reason\":\"Check click version requirement\"}",
-  "model": "openai/gpt-oss-120b",
-  "usage": {
-    "inputTokens": 1365,
-    "outputTokens": 319
-  }
-}
