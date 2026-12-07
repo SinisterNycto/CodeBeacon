@@ -44,6 +44,15 @@ test('returns the text, the model and token usage', async () => {
   assert.deepEqual(result, { text: '{"ok":true}', model: 'm', usage: { inputTokens: 120, outputTokens: 30 } });
 });
 
+test('thinking tokens are billed as output, so they are counted as output', async () => {
+  const { client } = fakeClient(() => ({
+    text: '{}',
+    usageMetadata: { promptTokenCount: 120, candidatesTokenCount: 30, thoughtsTokenCount: 400 },
+  }));
+  const result = await createGeminiProvider({ apiKey: 'k' }, { client }).generate({ model: 'm', system: 's', prompt: 'p' });
+  assert.deepEqual(result.usage, { inputTokens: 120, outputTokens: 430 });
+});
+
 test('usage is null when the response has none', async () => {
   const { client } = fakeClient(() => ({ text: '{}' }));
   const result = await createGeminiProvider({ apiKey: 'k' }, { client }).generate({ model: 'm', system: 's', prompt: 'p' });

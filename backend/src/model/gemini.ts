@@ -33,8 +33,9 @@ export function createGeminiProvider(
       return {
         text: response.text ?? '',
         model,
+        // Thinking tokens are billed as output but reported on their own.
         usage: usage
-          ? { inputTokens: usage.promptTokenCount ?? 0, outputTokens: usage.candidatesTokenCount ?? 0 }
+          ? { inputTokens: usage.promptTokenCount ?? 0, outputTokens: (usage.candidatesTokenCount ?? 0) + (usage.thoughtsTokenCount ?? 0) }
           : null,
       };
     },

@@ -24,7 +24,7 @@ export interface GenerateRequest {
 export interface GenerateResponse {
   text: string;
   model: string;
-  /** Kept for phase 6 (cost per review); null when the provider doesn't report it. */
+  /** Priced by meter.ts; null when the provider doesn't report it. */
   usage: TokenUsage | null;
 }
 
