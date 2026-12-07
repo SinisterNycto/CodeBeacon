@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"The diff replaces the template `${match[0]}` with the literal string \\\"match[0]\\\", causing all cache keys to be identical and breaking proper caching.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1631,
+    "outputTokens": 262
+  }
+}
