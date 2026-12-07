@@ -160,7 +160,6 @@ export type LineMap = Map<string, Set<number>>;
  */
 export interface OctokitLike {
   request(route: string, params?: Record<string, unknown>): Promise<{ data: any }>; // any: GitHub response shapes vary by route
-  paginate?(route: string, params?: Record<string, unknown>): Promise<any[]>; // any: as above
 }
 
 export interface PullRequestFile {

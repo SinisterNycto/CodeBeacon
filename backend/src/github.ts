@@ -17,12 +17,21 @@ const toFile = (f: RawFile): PullRequestFile => ({
   filename: f.filename, status: f.status, patch: f.patch, additions: f.additions, deletions: f.deletions,
 });
 
+const PAGE_SIZE = 100;
+
+/** Every item of a REST list. @octokit/app's client comes without a paginate helper. */
+async function listAll<T>(octokit: OctokitLike, route: string, params: Record<string, unknown>): Promise<T[]> {
+  const all: T[] = [];
+  for (let page = 1; ; page += 1) {
+    const { data } = await octokit.request(route, { ...params, per_page: PAGE_SIZE, page });
+    all.push(...(data as T[]));
+    if (data.length < PAGE_SIZE) return all;
+  }
+}
+
 export async function listPullRequestFiles(octokit: OctokitLike, owner: string, repo: string, pullNumber: number): Promise<PullRequestFile[]> {
   const route = 'GET /repos/{owner}/{repo}/pulls/{pull_number}/files';
-  const params = { owner, repo, pull_number: pullNumber, per_page: 100 };
-  const files: RawFile[] = typeof octokit.paginate === 'function'
-    ? await octokit.paginate(route, params)
-    : (await octokit.request(route, params)).data;
+  const files = await listAll<RawFile>(octokit, route, { owner, repo, pull_number: pullNumber });
   return files.map(toFile);
 }
 
@@ -150,10 +159,9 @@ export async function upsertSummaryComment(
   }
 
   const route = 'GET /repos/{owner}/{repo}/issues/{issue_number}/comments';
-  const params = { owner, repo, issue_number: pullNumber, per_page: 100 };
-  const comments: Array<{ id: number; body?: string; user?: { type?: string } }> = typeof octokit.paginate === 'function'
-    ? await octokit.paginate(route, params)
-    : (await octokit.request(route, params)).data;
+  const comments = await listAll<{ id: number; body?: string; user?: { type?: string } }>(
+    octokit, route, { owner, repo, issue_number: pullNumber },
+  );
   const mine = comments.find((c) => c.user?.type === 'Bot' && c.body?.startsWith(SUMMARY_MARKER));
   if (mine) {
     await edit(mine.id);
@@ -180,10 +188,7 @@ export async function postInlineReview(
   const marker = runMarker(runId);
 
   const route = 'GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews';
-  const params = { owner, repo, pull_number: pullNumber, per_page: 100 };
-  const reviews: Array<{ body?: string }> = typeof octokit.paginate === 'function'
-    ? await octokit.paginate(route, params)
-    : (await octokit.request(route, params)).data;
+  const reviews = await listAll<{ body?: string }>(octokit, route, { owner, repo, pull_number: pullNumber });
   if (reviews.some((r) => r.body?.includes(marker))) return 'already_posted';
 
   try {

@@ -11,7 +11,6 @@ export interface OctokitCall {
 /**
  * An Octokit stand-in that answers by route ("GET /repos/{owner}/..."). A
  * handler returns the response `data` or throws; unknown routes throw 404.
- * `paginate` returns the handler's array, like Octokit's helper.
  */
 export function fakeOctokit(handlers: Record<string, RouteHandler> = {}) {
   const calls: OctokitCall[] = [];
@@ -24,9 +23,6 @@ export function fakeOctokit(handlers: Record<string, RouteHandler> = {}) {
   const octokit: OctokitLike = {
     async request(route, params) {
       return { data: await answer(route, params) };
-    },
-    async paginate(route, params) {
-      return (await answer(route, params)) as unknown[];
     },
   };
   const routes = () => calls.map((c) => c.route);

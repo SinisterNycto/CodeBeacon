@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  compareCommits, createGithub, finishCheckRun, getFileContent, getPullRequest, getRepoConfigText, listFindingComments, postInlineReview,
-  startCheckRun, upsertSummaryComment, type GithubAppLike,
+  compareCommits, createGithub, finishCheckRun, getFileContent, getPullRequest, getRepoConfigText, listFindingComments, listPullRequestFiles,
+  postInlineReview, runMarker, startCheckRun, upsertSummaryComment, type GithubAppLike,
 } from './github.js';
 import { FINDING_MARKER, SUMMARY_MARKER } from './review/summary.js';
 import { fakeOctokit } from './testing/fakeOctokit.js';
@@ -268,4 +268,37 @@ test('listFindingComments throws on graphql errors, even with partial data', asy
 test('listFindingComments throws rather than report no comments when the answer has no threads', async () => {
   const { octokit } = fakeOctokit({ 'POST /graphql': () => ({ data: { repository: { pullRequest: null } } }) });
   await assert.rejects(listFindingComments(octokit, 'acme', 'api', 7), /no review threads/);
+});
+
+// GitHub returns 100 items at most and the app's client has no paginate helper.
+const pages = (...sizes: unknown[][]) => (params: { page?: number }) => sizes[(params.page ?? 1) - 1] ?? [];
+const filler = <T,>(item: (i: number) => T) => Array.from({ length: 100 }, (_, i) => item(i));
+
+test('the file list is read past the first 100 files', async () => {
+  const { octokit } = fakeOctokit({
+    'GET /repos/{owner}/{repo}/pulls/{pull_number}/files': pages(filler((i) => ({ filename: `f${i}.ts` })), [{ filename: 'last.ts' }]),
+  });
+  const files = await listPullRequestFiles(octokit, 'acme', 'api', 1);
+  assert.equal(files.length, 101);
+  assert.equal(files.at(-1)?.filename, 'last.ts');
+});
+
+test('an inline review posted before is found on a later page of reviews', async () => {
+  const { octokit, routes } = fakeOctokit({
+    'GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews': pages(filler(() => ({ body: 'lgtm' })), [{ body: runMarker('run1') }]),
+  });
+  const outcome = await postInlineReview(octokit, 'acme', 'api', 1, { commitId: 'abc', runId: 'run1', comments: [{ path: 'a.ts', line: 1, body: 'x' }] });
+  assert.equal(outcome, 'already_posted');
+  assert.ok(!routes().includes('POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews'), 'posted a second time');
+});
+
+test('the summary comment is found on a later page of comments', async () => {
+  const { octokit } = fakeOctokit({
+    'GET /repos/{owner}/{repo}/issues/{issue_number}/comments': pages(
+      filler((i) => ({ id: i, body: 'hello', user: { type: 'User' } })),
+      [{ id: 500, body: `${SUMMARY_MARKER}\nold`, user: { type: 'Bot' } }],
+    ),
+    'PATCH /repos/{owner}/{repo}/issues/comments/{comment_id}': () => ({}),
+  });
+  assert.equal(await upsertSummaryComment(octokit, 'acme', 'api', 1, 'new', null), 500n);
 });
