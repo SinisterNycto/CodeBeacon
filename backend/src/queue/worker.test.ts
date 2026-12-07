@@ -5,6 +5,7 @@ import { createFakeStore, type FakeStore } from '../testing/fakeStore.js';
 import { createFakeGithub, prFile, type FakeGithubOptions } from '../testing/fakeGithub.js';
 import { createTestLogger } from '../testing/logger.js';
 import { ReviewParseError } from '../errors.js';
+import { meterProvider } from '../model/meter.js';
 import type { FileReview, FileReviewInput, RunInput } from '../types.js';
 import type { Job } from 'pg-boss';
 
@@ -25,7 +26,7 @@ const runInput = (overrides: Partial<RunInput> = {}): RunInput => ({
 });
 
 async function setup(
-  { store = createFakeStore(), gh = {} as FakeGithubOptions, answers = [critical as (input: FileReviewInput) => FileReview | Error], input = runInput(), verifier = undefined as WorkerDeps['verifier'] } = {},
+  { store = createFakeStore(), gh = {} as FakeGithubOptions, answers = [critical as (input: FileReviewInput) => FileReview | Error | Promise<FileReview>], input = runInput(), verifier = undefined as WorkerDeps['verifier'] } = {},
 ) {
   const calls = { model: [] as string[], emails: [] as string[], htmls: [] as string[], wakes: [] as number[] };
   const queue = { wakeAfter: (ms: number) => { calls.wakes.push(ms); } };
@@ -34,7 +35,7 @@ async function setup(
   const reviewer = {
     async reviewFile(fileInput: FileReviewInput) {
       calls.model.push(fileInput.filename);
-      const answer = answers[Math.min(attempt, answers.length - 1)](fileInput);
+      const answer = await answers[Math.min(attempt, answers.length - 1)](fileInput);
       if (answer instanceof Error) throw answer;
       return answer;
     },
@@ -312,4 +313,61 @@ test('no critical issues -> no email', async () => {
   const { worker, calls, runId } = await setup({ store, answers: [() => ({ summary: 'Fine.', issues: [] })] });
   await worker([job(runId)]);
   assert.equal(calls.emails.length, 0);
+});
+
+/** A metered model that answers like `critical`, except for the files `errorFor` fails. */
+function meteredAnswers(errorFor: (filename: string) => Error | null = () => null, purpose: 'review' | 'verify' = 'review') {
+  const provider = meterProvider({
+    async generate({ model, prompt }) {
+      const error = errorFor(prompt);
+      if (error) throw error;
+      // Slower than the failing call, so it is still in flight when that one throws.
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      return { text: '', model, usage: { inputTokens: 10, outputTokens: 2 } };
+    },
+  }, { provider: 'groq', purpose });
+  return async (input: FileReviewInput) => {
+    await provider.generate({ model: 'openai/gpt-oss-120b', system: 's', prompt: input.filename });
+    return critical(input);
+  };
+}
+
+const twoFiles = { files: [prFile('src/a.ts'), prFile('src/b.ts')] };
+const savedFor = (store: FakeStore, runId: string) => store.state.modelCalls
+  .filter((c) => c.runId === runId)
+  .map((c) => [c.purpose, c.ok]);
+
+test('a finished run saves its review and verify calls', async () => {
+  const check = meteredAnswers(undefined, 'verify');
+  const verifier = {
+    async verify(input: { filename: string }) {
+      await check({ filename: input.filename } as FileReviewInput);
+      return { keep: true, reason: 'r', turns: 1, calls: [] };
+    },
+  };
+  const { store, worker, runId } = await setup({ gh: twoFiles, answers: [meteredAnswers()], verifier });
+  await worker([job(runId)]);
+  assert.equal(runOf(store, runId).status, 'done');
+  assert.deepEqual(savedFor(store, runId), [['review', true], ['review', true], ['verify', true], ['verify', true]]);
+});
+
+test('a run that throws still saves its calls, including the one in flight when another file failed', async () => {
+  const failA = (error: Error) => meteredAnswers((filename) => (filename === 'src/a.ts' ? error : null));
+  const retried = await setup({ gh: twoFiles, answers: [failA(httpError(429))] });
+  await assert.rejects(retried.worker([job(retried.runId)]), /429/);
+  assert.deepEqual(savedFor(retried.store, retried.runId), [['review', false], ['review', true]]);
+
+  const failed = await setup({ gh: twoFiles, answers: [failA(httpError(400))] });
+  await failed.worker([job(failed.runId)]);
+  assert.equal(runOf(failed.store, failed.runId).status, 'failed');
+  assert.deepEqual(savedFor(failed.store, failed.runId), [['review', false], ['review', true]]);
+});
+
+test('calls that cannot be saved are logged and the run is still done', async () => {
+  const store = createFakeStore();
+  store.recordModelCalls = async () => { throw new Error('db down'); };
+  const { worker, runId, lines } = await setup({ store, answers: [meteredAnswers()] });
+  await worker([job(runId)]);
+  assert.equal(runOf(store, runId).status, 'done');
+  assert.ok(lines.some((l) => l.msg === 'could not save the model calls'));
 });

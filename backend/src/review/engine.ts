@@ -40,23 +40,27 @@ export interface EngineResult {
   rejected: Finding[];
 }
 
-/** Run `fn` over `items`, at most `limit` at a time; the first error rejects. */
+/**
+ * Run `fn` over `items`, at most `limit` at a time. After an error nothing new
+ * starts, and the first error rejects once the calls in flight have ended, so
+ * every model call is over (and counted) when the caller hears about it.
+ */
 async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
   const results = new Array<R>(items.length);
   let next = 0;
-  let failed = false;
+  const errors: unknown[] = [];
   async function lane() {
-    while (!failed && next < items.length) {
+    while (!errors.length && next < items.length) {
       const index = next++;
       try {
         results[index] = await fn(items[index]);
       } catch (error) {
-        failed = true;
-        throw error;
+        errors.push(error);
       }
     }
   }
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, lane));
+  if (errors.length) throw errors[0];
   return results;
 }
 

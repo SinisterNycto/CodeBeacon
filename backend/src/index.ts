@@ -12,6 +12,7 @@ import { createWebhookHandler } from './webhook.js';
 import { createReviewer } from './reviewer.js';
 import { createVerifier } from './review/verify.js';
 import { createModelProvider } from './model/index.js';
+import { meterProvider } from './model/meter.js';
 import { createMailer } from './mailer.js';
 import { createSessionVerifier } from './auth/session.js';
 import { createIdentityResolver } from './auth/identity.js';
@@ -36,20 +37,29 @@ async function start(): Promise<Server> {
   await boss.start();
   await ensureQueue(boss, config);
 
-  const provider = createModelProvider(config);
+  const model = createModelProvider(config);
+  // Metered separately so each recorded call says what it was for.
+  const provider = meterProvider(model, { provider: config.modelProvider, purpose: 'review' });
   const worker = createReviewWorker({
     store,
     github,
     reviewer: createReviewer(config, {
       logger,
       provider,
+      // Left unset on the same provider: the reviewer tells the two apart by identity.
       fallbackProvider: config.reviewFallbackProvider === config.modelProvider
         ? undefined
-        : createModelProvider({ ...config, modelProvider: config.reviewFallbackProvider }),
+        : meterProvider(
+          createModelProvider({ ...config, modelProvider: config.reviewFallbackProvider }),
+          { provider: config.reviewFallbackProvider, purpose: 'review' },
+        ),
     }),
     mailer: createMailer(config, { logger }),
     verifier: config.reviewVerify === 'single'
-      ? createVerifier({ model: config.reviewModel, tools: false }, { provider, logger })
+      ? createVerifier(
+        { model: config.reviewModel, tools: false },
+        { provider: meterProvider(model, { provider: config.modelProvider, purpose: 'verify' }), logger },
+      )
       : undefined,
     queue,
     config,

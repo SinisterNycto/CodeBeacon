@@ -1,15 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PrismaClient } from '@prisma/client';
-import { createFakeStore } from './testing/fakeStore.js';
+import { createFakeStore, type FakeStore } from './testing/fakeStore.js';
 import { createStore } from './store.js';
+import type { CallRecord } from './model/meter.js';
 import type { NewReview, ReviewRun, RunInput, RunResult, Store } from './types.js';
 
 /**
  * Behaviour both stores must share. Always runs against the fake; runs against
  * Postgres too when TEST_DATABASE_URL points at a disposable, migrated database.
  */
-function storeContract(label: string, makeStore: () => Store | Promise<Store>) {
+function storeContract(
+  label: string,
+  makeStore: () => Store | Promise<Store>,
+  /** The model calls stored for a run, successful ones first. */
+  savedCalls: (store: Store, runId: string) => Promise<CallRecord[]>,
+) {
   const review = (overrides: Partial<NewReview> = {}): NewReview => ({
     repoName: 'acme/api',
     prNumber: 1,
@@ -408,9 +414,31 @@ function storeContract(label: string, makeStore: () => Store | Promise<Store>) {
     assert.equal(await store.getSummaryCommentId('acme/api', 1), 3_000_000_002n);
     assert.equal(await store.getSummaryCommentId('acme/api', 2), 5n);
   });
+
+  // --- phase 6: cost and feedback ---
+
+  const call = (overrides: Partial<CallRecord> = {}): CallRecord => ({
+    provider: 'groq', model: 'openai/gpt-oss-120b', purpose: 'review',
+    inputTokens: 100, outputTokens: 20, latencyMs: 900, ok: true, costUsd: 0.5, ...overrides,
+  });
+
+  test(`${label}: model calls are saved with their run`, async () => {
+    const store = await makeStore();
+    const { run } = await store.admitRun(runInput(), window(), recorder().enqueue);
+    const failed = call({ ok: false, inputTokens: null, outputTokens: null, costUsd: null });
+    await store.recordModelCalls(run.id, [call(), failed]);
+    await store.recordModelCalls(run.id, []);
+    assert.deepEqual(await savedCalls(store, run.id), [call(), failed]);
+    await assert.rejects(store.recordModelCalls('no-such-run', [call()]));
+  });
 }
 
-storeContract('fake store', () => createFakeStore());
+storeContract('fake store', () => createFakeStore(), async (store, runId) => (
+  (store as FakeStore).state.modelCalls
+    .filter((c) => c.runId === runId)
+    .sort((a, b) => Number(b.ok) - Number(a.ok))
+    .map(({ runId: _, ...rest }) => rest)
+));
 
 if (process.env.TEST_DATABASE_URL) {
   const prisma = new PrismaClient({ datasources: { db: { url: process.env.TEST_DATABASE_URL } } });
@@ -418,6 +446,9 @@ if (process.env.TEST_DATABASE_URL) {
   storeContract('postgres store', async () => {
     await prisma.$executeRawUnsafe('TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User", "PullRequest" CASCADE');
     return createStore(prisma);
+  }, async (store, runId) => {
+    const rows = await prisma.modelCall.findMany({ where: { runId }, orderBy: { ok: 'desc' } });
+    return rows.map(({ id, runId: _, createdAt, purpose, ...rest }) => ({ ...rest, purpose: purpose as CallRecord['purpose'] }));
   });
 
   // Only a real database can show that admission is atomic under concurrency.

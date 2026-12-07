@@ -1,6 +1,7 @@
 import type { Job } from 'pg-boss';
 import { errorMessage, isRetryable } from '../errors.js';
 import { buildLineMap } from '../diffLines.js';
+import { collectCalls, type CallRecord } from '../model/meter.js';
 import { selectFiles } from '../review/files.js';
 import { parseRepoConfig } from '../review/repoConfig.js';
 import { reviewFiles, type Finding } from '../review/engine.js';
@@ -120,6 +121,15 @@ export function createReviewWorker({ store, github, reviewer, mailer, queue, con
     await Promise.all(recipients.map((to) => mailer.sendAlertEmail(subject, text, html, to)));
   }
 
+  /** Best effort: losing the cost record must not fail or retry a review. */
+  async function saveCalls(runId: string, calls: CallRecord[], log: Logger) {
+    try {
+      await store.recordModelCalls(runId, calls);
+    } catch (err) {
+      log.warn({ err, calls: calls.length }, 'could not save the model calls');
+    }
+  }
+
   /** Files to review and the commit they were compared against (null = the whole PR). */
   async function filesToReview(
     run: ReviewRun, octokit: OctokitLike, owner: string, repo: string, prFiles: PullRequestFile[], log: Logger,
@@ -186,12 +196,14 @@ export function createReviewWorker({ store, github, reviewer, mailer, queue, con
       }
 
       const client = octokit;
-      const result = await reviewFiles({
+      const earlier = await store.earlierFindings(run.repoName, run.prNumber);
+      const modelCalls: CallRecord[] = [];
+      const result = await collectCalls(modelCalls, () => reviewFiles({
         files: selection.review,
         contentFor: (path) => github.getFileContent(client, owner, repo, path, run.commitSha),
         prTitle: pr.title,
         repoConfig,
-        earlier: await store.earlierFindings(run.repoName, run.prNumber),
+        earlier,
         reviewer,
         concurrency: config.reviewFileConcurrency,
         contextMaxChars: config.reviewContextChars,
@@ -209,7 +221,7 @@ export function createReviewWorker({ store, github, reviewer, mailer, queue, con
             return true;
           }
         }),
-      });
+      })).finally(() => saveCalls(runId, modelCalls, log));
 
       const published = await publishReview({ github, store, logger: log }, {
         run: { ...run, checkRunId },

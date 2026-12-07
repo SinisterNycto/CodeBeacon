@@ -1,7 +1,8 @@
 import type { Issue, Review, ReviewRun, RunStatus, RunTrigger, User } from '@prisma/client';
 import type { Config } from './config.js';
+import type { CallRecord } from './model/meter.js';
 
-export type { Config };
+export type { CallRecord, Config };
 export type { Issue, Review, ReviewRun, RunStatus, RunTrigger, User };
 
 export type Verdict = 'APPROVE' | 'REQUEST_CHANGES' | 'COMMENT';
@@ -137,6 +138,8 @@ export interface Store {
   earlierFindings(repoName: string, prNumber: number): Promise<EarlierFinding[]>;
   getSummaryCommentId(repoName: string, prNumber: number): Promise<bigint | null>;
   setSummaryCommentId(repoName: string, prNumber: number, commentId: bigint): Promise<void>;
+  /** The model requests a run made, failed ones included; a retried run adds to them. */
+  recordModelCalls(runId: string, calls: CallRecord[]): Promise<void>;
 }
 
 /** Line numbers GitHub accepts for review comments, per file. */

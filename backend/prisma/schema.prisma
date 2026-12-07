@@ -83,8 +83,8 @@ enum RunTrigger {
 // One attempt to review one commit, from webhook delivery to finished review.
 // A Review row exists only for a run that reached `done`.
 model ReviewRun {
-  id             String     @id @default(cuid())
-  deliveryId     String?    @unique
+  id             String      @id @default(cuid())
+  deliveryId     String?     @unique
   installationId Int
   repoName       String
   prNumber       Int
@@ -92,19 +92,20 @@ model ReviewRun {
   prAuthor       String
   prAuthorId     Int?
   commitSha      String
-  trigger        RunTrigger @default(push)
+  trigger        RunTrigger  @default(push)
   // Set when the run reviewed only the commits since this one.
   baseSha        String?
   // GitHub ids are 64-bit.
   checkRunId     BigInt?
-  status         RunStatus  @default(queued)
-  attempts       Int        @default(0)
+  status         RunStatus   @default(queued)
+  attempts       Int         @default(0)
   error          String?
-  queuedAt       DateTime   @default(now())
+  queuedAt       DateTime    @default(now())
   startedAt      DateTime?
   finishedAt     DateTime?
-  reviewId       String?    @unique
-  review         Review?    @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+  reviewId       String?     @unique
+  review         Review?     @relation(fields: [reviewId], references: [id], onDelete: SetNull)
+  calls          ModelCall[]
 
   // Duplicate checks run under the per-installation advisory lock in
   // store.admitRun; a unique index would forbid requested re-reviews.
@@ -122,4 +123,39 @@ model PullRequest {
   updatedAt        DateTime @default(now()) @updatedAt
 
   @@unique([repoName, prNumber])
+}
+
+// One request to a model, including failed ones: they are part of what a review cost.
+model ModelCall {
+  id           String    @id @default(cuid())
+  runId        String
+  provider     String
+  model        String
+  purpose      String
+  inputTokens  Int?
+  outputTokens Int?
+  latencyMs    Int
+  ok           Boolean
+  costUsd      Float?
+  createdAt    DateTime  @default(now())
+  run          ReviewRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId])
+}
+
+// One of our inline comments as GitHub last showed it.
+model BotComment {
+  id         BigInt   @id // GitHub's review comment id
+  repoName   String
+  prNumber   Int
+  path       String
+  line       Int?
+  severity   String
+  thumbsUp   Int
+  thumbsDown Int
+  resolved   Boolean
+  createdAt  DateTime
+  syncedAt   DateTime
+
+  @@index([repoName, prNumber])
 }

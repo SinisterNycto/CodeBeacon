@@ -116,6 +116,25 @@ test('a rate limit propagates so the whole run is retried', async () => {
   await assert.rejects(reviewFiles({ ...base, files: [file('a.ts')], reviewer }), /quota/);
 });
 
+test('when one file throws, the calls in flight finish before the error propagates and no more start', async () => {
+  const quota = Object.assign(new Error('quota'), { status: 429 });
+  const started: string[] = [];
+  const finished: string[] = [];
+  const reviewer: Pick<Reviewer, 'reviewFile'> = {
+    async reviewFile({ filename }) {
+      started.push(filename);
+      if (filename === 'a.ts') throw quota;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      finished.push(filename);
+      return { summary: 'ok', issues: [] };
+    },
+  };
+  const files = ['a.ts', 'b.ts', 'c.ts'].map((name) => file(name));
+  await assert.rejects(reviewFiles({ ...base, files, reviewer }), (error) => error === quota);
+  assert.deepEqual(finished, ['b.ts']);
+  assert.deepEqual(started.sort(), ['a.ts', 'b.ts']);
+});
+
 test('contextMaxChars caps the file context sent to the model', async () => {
   const content = Array.from({ length: 300 }, (_, i) => `line ${i + 1} ${'x'.repeat(100)}`).join('\n');
   const { reviewer, inputs } = fakeReviewer(() => ({ summary: 's', issues: [] }));

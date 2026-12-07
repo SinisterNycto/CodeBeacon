@@ -271,5 +271,10 @@ export function createStore(prisma: PrismaClient): Store {
         create: { repoName, prNumber, summaryCommentId },
       });
     },
+
+    async recordModelCalls(runId, calls) {
+      if (calls.length === 0) return;
+      await prisma.modelCall.createMany({ data: calls.map((call) => ({ ...call, runId })) });
+    },
   };
 }

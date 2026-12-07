@@ -1,4 +1,4 @@
-import type { Issue, RepoAccessRow, ReviewRun, ReviewStats, ReviewWithIssues, RunStatus, Store, User } from '../types.js';
+import type { CallRecord, Issue, RepoAccessRow, ReviewRun, ReviewStats, ReviewWithIssues, RunStatus, Store, User } from '../types.js';
 import { EMPTY_STATS } from '../store.js';
 
 type SeedUser = Partial<User> & { id: string; clerkId: string };
@@ -15,6 +15,7 @@ export interface FakeStore extends Store {
     repoAccess: SeedAccess[];
     runs: ReviewRun[];
     summaryComments: Map<string, bigint>;
+    modelCalls: Array<CallRecord & { runId: string }>;
   };
 }
 
@@ -64,6 +65,7 @@ export function createFakeStore(
     repoAccess: repoAccess.map((row) => ({ ...row })),
     runs: [],
     summaryComments: new Map(),
+    modelCalls: [],
   };
 
   const copyReview = (review: ReviewWithIssues): ReviewWithIssues => ({
@@ -307,6 +309,12 @@ export function createFakeStore(
 
     async setSummaryCommentId(repoName, prNumber, commentId) {
       state.summaryComments.set(`${repoName}#${prNumber}`, commentId);
+    },
+
+    async recordModelCalls(runId, calls) {
+      if (calls.length === 0) return;
+      findRun(runId); // the foreign key
+      state.modelCalls.push(...calls.map((call) => ({ ...call, runId })));
     },
   };
 
