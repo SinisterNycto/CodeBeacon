@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  compareCommits, createGithub, finishCheckRun, getFileContent, getPullRequest, getRepoConfigText, postInlineReview,
+  compareCommits, createGithub, finishCheckRun, getFileContent, getPullRequest, getRepoConfigText, listFindingComments, postInlineReview,
   startCheckRun, upsertSummaryComment, type GithubAppLike,
 } from './github.js';
-import { SUMMARY_MARKER } from './review/summary.js';
+import { FINDING_MARKER, SUMMARY_MARKER } from './review/summary.js';
 import { fakeOctokit } from './testing/fakeOctokit.js';
 import { silentLogger } from './testing/logger.js';
 
@@ -208,4 +208,64 @@ test('postInlineReview: nothing to post -> none; github rejecting the lines (422
   assert.equal(await postInlineReview(rejecting.octokit, 'a', 'b', 7, { commitId: 'h', runId: 'r', comments: [{ path: 'a.ts', line: 1, body: 'x' }] }), 'rejected');
   const failing = fakeOctokit({ [`GET ${REVIEWS}`]: () => [], [`POST ${REVIEWS}`]: () => { throw httpError(502); } });
   await assert.rejects(postInlineReview(failing.octokit, 'a', 'b', 7, { commitId: 'h', runId: 'r', comments: [{ path: 'a.ts', line: 1, body: 'x' }] }), /502/);
+});
+
+const comment = (over: Record<string, unknown> = {}) => ({
+  fullDatabaseId: '3000000001', path: 'src/a.ts', line: 4, originalLine: 2, body: `**[CRITICAL]** boom\n\n${FINDING_MARKER}`,
+  createdAt: '2026-12-01T10:00:00Z', author: { __typename: 'Bot' }, up: { totalCount: 2 }, down: { totalCount: 1 }, ...over,
+});
+const thread = (first: object | null, isResolved = false) => ({ isResolved, comments: { nodes: first ? [first] : [] } });
+const page = (nodes: object[], endCursor: string | null = null) => ({
+  data: { repository: { pullRequest: { reviewThreads: { pageInfo: { hasNextPage: endCursor !== null, endCursor }, nodes } } } },
+});
+
+test('listFindingComments pages through the threads and maps our comments', async () => {
+  const { octokit, calls } = fakeOctokit({
+    'POST /graphql': ({ variables }) => (variables.after === null
+      ? page([thread(comment(), true)], 'cursor-1')
+      : page([thread(comment({
+        fullDatabaseId: '3000000002', line: null, body: `**[SUGGESTION]** nit\n\n${FINDING_MARKER}`, up: { totalCount: 0 }, down: { totalCount: 0 },
+      }))])),
+  });
+  assert.deepEqual(await listFindingComments(octokit, 'acme', 'api', 7), [
+    { id: 3000000001n, path: 'src/a.ts', line: 4, severity: 'critical', thumbsUp: 2, thumbsDown: 1, resolved: true, createdAt: new Date('2026-12-01T10:00:00Z') },
+    // An outdated comment has no current line; the one it was made on is used.
+    { id: 3000000002n, path: 'src/a.ts', line: 2, severity: 'suggestion', thumbsUp: 0, thumbsDown: 0, resolved: false, createdAt: new Date('2026-12-01T10:00:00Z') },
+  ]);
+  assert.deepEqual(calls.map((c) => c.params.variables), [
+    { owner: 'acme', repo: 'api', number: 7, after: null },
+    { owner: 'acme', repo: 'api', number: 7, after: 'cursor-1' },
+  ]);
+  assert.match(calls[0].params.query, /reviewThreads\(first: 100, after: \$after\)/);
+  assert.match(calls[0].params.query, /fullDatabaseId/);
+});
+
+test('listFindingComments never counts a person\'s, another bot\'s or an unmarked comment', async () => {
+  const { octokit } = fakeOctokit({
+    'POST /graphql': () => page([
+      thread(comment({ author: { __typename: 'User' } })),
+      thread(comment({ author: null })),
+      thread(comment({ body: '**[WARNING]** from another bot' })),
+      thread(comment({ body: `quoting without a severity ${FINDING_MARKER}` })),
+      thread(null),
+    ]),
+  });
+  assert.deepEqual(await listFindingComments(octokit, 'acme', 'api', 7), []);
+});
+
+test('listFindingComments throws on graphql errors, even with partial data', async () => {
+  const failing = (errors: object[], data: unknown = page([]).data) => fakeOctokit({ 'POST /graphql': () => ({ data, errors }) }).octokit;
+  await assert.rejects(
+    listFindingComments(failing([{ type: 'NOT_FOUND', message: 'Could not resolve to a PullRequest' }]), 'acme', 'api', 7),
+    (error: Error & { status?: number }) => /Could not resolve/.test(error.message) && error.status === undefined,
+  );
+  await assert.rejects(
+    listFindingComments(failing([{ type: 'RATE_LIMITED', message: 'API rate limit exceeded' }], null), 'acme', 'api', 7),
+    (error: Error & { status?: number }) => error.status === 429,
+  );
+});
+
+test('listFindingComments throws rather than report no comments when the answer has no threads', async () => {
+  const { octokit } = fakeOctokit({ 'POST /graphql': () => ({ data: { repository: { pullRequest: null } } }) });
+  await assert.rejects(listFindingComments(octokit, 'acme', 'api', 7), /no review threads/);
 });

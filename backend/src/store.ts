@@ -5,6 +5,7 @@ import type { ReviewRun, ReviewStats, RunStatus, Store } from './types.js';
 // Admission locks live in their own advisory-lock namespace (the first key),
 // so they can't collide with anyone else's locks on the same database.
 const ADMISSION_LOCK_NAMESPACE = 1;
+const FEEDBACK_LOCK_NAMESPACE = 2;
 const ACTIVE: RunStatus[] = ['queued', 'running', 'done'];
 const PENDING: RunStatus[] = ['queued', 'running'];
 
@@ -275,6 +276,15 @@ export function createStore(prisma: PrismaClient): Store {
     async recordModelCalls(runId, calls) {
       if (calls.length === 0) return;
       await prisma.modelCall.createMany({ data: calls.map((call) => ({ ...call, runId })) });
+    },
+
+    async saveBotComments(repoName, prNumber, comments, syncedAt) {
+      await prisma.$transaction(async (tx) => {
+        // Two syncs of one PR at once would both insert the same comment ids.
+        await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(${FEEDBACK_LOCK_NAMESPACE}::int, hashtext(${`${repoName}#${prNumber}`}))`;
+        await tx.botComment.deleteMany({ where: { repoName, prNumber } });
+        await tx.botComment.createMany({ data: comments.map((comment) => ({ ...comment, repoName, prNumber, syncedAt })) });
+      });
     },
   };
 }

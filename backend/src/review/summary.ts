@@ -6,6 +6,9 @@ import type { RunTrigger, Severity } from '../types.js';
 /** First line of the summary comment; how the bot finds it again. */
 export const SUMMARY_MARKER = '<!-- codebeacon:summary -->';
 
+/** On every inline comment; how the feedback sync tells ours from the rest. */
+export const FINDING_MARKER = '<!-- codebeacon:finding -->';
+
 // GitHub caps comment bodies and check run summaries at 65 535 characters.
 const MAX_BODY = 60_000;
 

@@ -1,5 +1,5 @@
 import { splitIssues } from '../diffLines.js';
-import { checkRunOutput, summaryComment, type SummaryInput } from './summary.js';
+import { checkRunOutput, FINDING_MARKER, summaryComment, type SummaryInput } from './summary.js';
 import type { EngineResult, Finding } from './engine.js';
 import type { FileSelection } from './files.js';
 import type { RepoConfig } from './repoConfig.js';
@@ -45,7 +45,9 @@ export async function publishReview(
   const outcome = await github.postInlineReview(octokit, owner, repo, run.prNumber, {
     commitId: run.commitSha,
     runId: run.id,
-    comments: inline.map((issue) => ({ path: issue.file, line: issue.line, body: `**[${issue.severity.toUpperCase()}]** ${issue.message}` })),
+    comments: inline.map((issue) => ({
+      path: issue.file, line: issue.line, body: `**[${issue.severity.toUpperCase()}]** ${issue.message}\n\n${FINDING_MARKER}`,
+    })),
   });
   if (outcome === 'rejected') {
     logger.warn({ comments: inline.length }, 'github rejected the inline review; findings go to the summary');

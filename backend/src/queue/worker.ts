@@ -20,7 +20,7 @@ export interface ReviewJobData {
 
 export type WorkerGithub = Pick<Github,
   | 'getOctokit' | 'getPullRequest' | 'listPullRequestFiles' | 'compareCommits' | 'getFileContent' | 'getRepoConfigText'
-  | 'startCheckRun' | 'finishCheckRun' | 'upsertSummaryComment' | 'postInlineReview'>;
+  | 'startCheckRun' | 'finishCheckRun' | 'upsertSummaryComment' | 'postInlineReview' | 'listFindingComments'>;
 
 export interface WorkerDeps {
   store: Store;

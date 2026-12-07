@@ -3,10 +3,10 @@ import { CONFIG_PATH } from './review/repoConfig.js';
 import { neutralizeMentions } from './safety.js';
 import type { Config } from './config.js';
 import type { Logger } from './logger.js';
-import { SUMMARY_MARKER } from './review/summary.js';
+import { FINDING_MARKER, SUMMARY_MARKER } from './review/summary.js';
 import type {
-  CheckRunResult, CompareResult, Github, InlineComment, InlineOutcome, OctokitLike, PullRequestFile, PullRequestInfo,
-  ReactionContent,
+  CheckRunResult, CompareResult, FindingComment, Github, InlineComment, InlineOutcome, OctokitLike, PullRequestFile,
+  PullRequestInfo, ReactionContent, Severity,
 } from './types.js';
 
 const COMPARE_FILE_LIMIT = 300;
@@ -203,6 +203,93 @@ export async function postInlineReview(
   }
 }
 
+// REST has no resolved state, so reactions and threads are read together here.
+// Comment ids are past 32 bits: databaseId would overflow, fullDatabaseId is a string.
+const REVIEW_THREADS_QUERY = `
+  query($owner: String!, $repo: String!, $number: Int!, $after: String) {
+    repository(owner: $owner, name: $repo) {
+      pullRequest(number: $number) {
+        reviewThreads(first: 100, after: $after) {
+          pageInfo { hasNextPage endCursor }
+          nodes {
+            isResolved
+            comments(first: 1) {
+              nodes {
+                fullDatabaseId path line originalLine body createdAt
+                author { __typename }
+                up: reactions(content: THUMBS_UP) { totalCount }
+                down: reactions(content: THUMBS_DOWN) { totalCount }
+              }
+            }
+          }
+        }
+      }
+    }
+  }`;
+
+interface ThreadNode {
+  isResolved: boolean;
+  comments: {
+    nodes: Array<{
+      fullDatabaseId: string;
+      path: string;
+      line: number | null;
+      originalLine: number | null;
+      body: string;
+      createdAt: string;
+      author: { __typename: string } | null;
+      up: { totalCount: number };
+      down: { totalCount: number };
+    }>;
+  };
+}
+
+const SEVERITY_TAG = /^\*\*\[(CRITICAL|WARNING|SUGGESTION)\]\*\*/;
+
+/** The finding a thread started with, if the thread is one of ours. */
+function findingComment({ isResolved, comments }: ThreadNode): FindingComment | null {
+  const first = comments.nodes[0];
+  if (!first || first.author?.__typename !== 'Bot' || !first.body.includes(FINDING_MARKER)) return null;
+  const severity = SEVERITY_TAG.exec(first.body)?.[1].toLowerCase() as Severity | undefined;
+  if (!severity) return null;
+  return {
+    id: BigInt(first.fullDatabaseId),
+    path: first.path,
+    line: first.line ?? first.originalLine,
+    severity,
+    thumbsUp: first.up.totalCount,
+    thumbsDown: first.down.totalCount,
+    resolved: isResolved,
+    createdAt: new Date(first.createdAt),
+  };
+}
+
+export async function listFindingComments(
+  octokit: OctokitLike, owner: string, repo: string, pullNumber: number,
+): Promise<FindingComment[]> {
+  const found: FindingComment[] = [];
+  let after: string | null = null;
+  do {
+    const response: { data: any } = await octokit.request('POST /graphql', { // any: the shape of our own query
+      query: REVIEW_THREADS_QUERY,
+      variables: { owner, repo, number: pullNumber, after },
+    });
+    // GraphQL reports errors in a 200 response. Partial data must not be
+    // mistaken for the whole list, or stored comments would be dropped.
+    const { data, errors } = response.data;
+    if (errors?.length) {
+      const message = errors.map((e: { message?: string }) => e.message).join('; ');
+      const limited = errors.some((e: { type?: string }) => e.type?.startsWith('RATE_LIMIT'));
+      throw Object.assign(new Error(`github graphql: ${message}`), limited ? { status: 429 } : {});
+    }
+    const threads = data?.repository?.pullRequest?.reviewThreads;
+    if (!threads) throw new Error('github graphql: no review threads in the answer');
+    found.push(...(threads.nodes as ThreadNode[]).map(findingComment).filter((c) => c !== null));
+    after = threads.pageInfo.hasNextPage ? threads.pageInfo.endCursor : null;
+  } while (after !== null);
+  return found;
+}
+
 function splitRepo(repoFullName: string): { owner: string; repo: string } {
   const [owner, repo] = String(repoFullName).split('/');
   return { owner, repo };
@@ -267,6 +354,7 @@ export function createGithub(
     upsertSummaryComment,
     postInlineReview,
     listPullRequestFiles,
+    listFindingComments,
     compareCommits,
     getFileContent,
     getRepoConfigText,

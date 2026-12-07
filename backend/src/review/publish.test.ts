@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { publishReview, type PublishGithub } from './publish.js';
 import { DEFAULT_REPO_CONFIG } from './repoConfig.js';
 import { createFakeStore } from '../testing/fakeStore.js';
+import { fakeOctokit } from '../testing/fakeOctokit.js';
+import { listFindingComments } from '../github.js';
+import { FINDING_MARKER } from './summary.js';
 import { silentLogger } from '../testing/logger.js';
 import type { Finding } from './engine.js';
 import type { EngineResult } from './engine.js';
@@ -95,4 +98,21 @@ test('without a check run publishing still edits the summary, using the stored i
   assert.equal(calls.finish.length, 0);
   assert.equal(calls.summary[0].knownId, 5n);
   assert.match(calls.summary[0].body, /No new problems found/);
+});
+
+test('every inline comment carries the marker, and reading it back finds the finding', async () => {
+  const { github, calls } = fakeGithub();
+  const issues = [finding({ severity: 'critical' }), finding({ message: 'ask @someone' })];
+  await publishReview({ github, store: createFakeStore(), logger: silentLogger }, args(issues));
+  const bodies = calls.inline[0].comments.map((c) => c.body);
+  assert.ok(bodies.every((body) => body.endsWith(`\n\n${FINDING_MARKER}`)), bodies.join('|'));
+
+  const nodes = bodies.map((body, i) => ({
+    isResolved: false,
+    comments: { nodes: [{ fullDatabaseId: String(i + 1), path: 'src/a.ts', line: 3, originalLine: 3, body, createdAt: '2026-12-01T00:00:00Z', author: { __typename: 'Bot' }, up: { totalCount: 0 }, down: { totalCount: 0 } }] },
+  }));
+  const { octokit } = fakeOctokit({
+    'POST /graphql': () => ({ data: { repository: { pullRequest: { reviewThreads: { pageInfo: { hasNextPage: false, endCursor: null }, nodes } } } } }),
+  });
+  assert.deepEqual((await listFindingComments(octokit, 'acme', 'api', 7)).map((c) => c.severity), ['critical', 'warning']);
 });

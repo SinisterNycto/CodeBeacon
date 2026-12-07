@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { PrismaClient } from '@prisma/client';
 import { createFakeStore, type FakeStore } from './testing/fakeStore.js';
 import { createStore } from './store.js';
+import { findingComment } from './testing/fakeGithub.js';
 import type { CallRecord } from './model/meter.js';
-import type { NewReview, ReviewRun, RunInput, RunResult, Store } from './types.js';
+import type { FindingComment, NewReview, ReviewRun, RunInput, RunResult, Store } from './types.js';
 
 /**
  * Behaviour both stores must share. Always runs against the fake; runs against
@@ -13,8 +14,13 @@ import type { NewReview, ReviewRun, RunInput, RunResult, Store } from './types.j
 function storeContract(
   label: string,
   makeStore: () => Store | Promise<Store>,
-  /** The model calls stored for a run, successful ones first. */
-  savedCalls: (store: Store, runId: string) => Promise<CallRecord[]>,
+  /** What the store holds, read around its interface. */
+  saved: {
+    /** The model calls stored for a run, successful ones first. */
+    calls: (store: Store, runId: string) => Promise<CallRecord[]>;
+    /** The comments stored for a PR, by id. */
+    comments: (store: Store, repoName: string, prNumber: number) => Promise<FindingComment[]>;
+  },
 ) {
   const review = (overrides: Partial<NewReview> = {}): NewReview => ({
     repoName: 'acme/api',
@@ -428,27 +434,65 @@ function storeContract(
     const failed = call({ ok: false, inputTokens: null, outputTokens: null, costUsd: null });
     await store.recordModelCalls(run.id, [call(), failed]);
     await store.recordModelCalls(run.id, []);
-    assert.deepEqual(await savedCalls(store, run.id), [call(), failed]);
+    assert.deepEqual(await saved.calls(store, run.id), [call(), failed]);
     await assert.rejects(store.recordModelCalls('no-such-run', [call()]));
+  });
+
+  test(`${label}: saveBotComments makes the PR's rows exactly the list given`, async () => {
+    const store = await makeStore();
+    const first = findingComment({ id: 3_000_000_001n });
+    const second = findingComment({ id: 3_000_000_002n, line: null });
+    await store.saveBotComments('acme/api', 1, [first, second], new Date('2026-12-01'));
+    await store.saveBotComments('acme/api', 2, [findingComment({ id: 5n })], new Date('2026-12-01'));
+    await store.saveBotComments('acme/web', 1, [findingComment({ id: 6n })], new Date('2026-12-01'));
+
+    const updated = { ...second, thumbsDown: 2, resolved: true };
+    await store.saveBotComments('acme/api', 1, [updated], new Date('2026-12-02'));
+    assert.deepEqual(await saved.comments(store, 'acme/api', 1), [updated]);
+
+    await store.saveBotComments('acme/api', 1, [], new Date('2026-12-03'));
+    assert.deepEqual(await saved.comments(store, 'acme/api', 1), []);
+    assert.equal((await saved.comments(store, 'acme/api', 2)).length, 1);
+    assert.equal((await saved.comments(store, 'acme/web', 1)).length, 1);
   });
 }
 
-storeContract('fake store', () => createFakeStore(), async (store, runId) => (
-  (store as FakeStore).state.modelCalls
+storeContract('fake store', () => createFakeStore(), {
+  calls: async (store, runId) => (store as FakeStore).state.modelCalls
     .filter((c) => c.runId === runId)
     .sort((a, b) => Number(b.ok) - Number(a.ok))
-    .map(({ runId: _, ...rest }) => rest)
-));
+    .map(({ runId: _, ...rest }) => rest),
+  comments: async (store, repoName, prNumber) => (store as FakeStore).state.botComments
+    .filter((c) => c.repoName === repoName && c.prNumber === prNumber)
+    .sort((a, b) => Number(a.id - b.id))
+    .map(({ repoName: _r, prNumber: _p, syncedAt: _s, ...rest }) => rest),
+});
 
 if (process.env.TEST_DATABASE_URL) {
   const prisma = new PrismaClient({ datasources: { db: { url: process.env.TEST_DATABASE_URL } } });
+  const TRUNCATE = 'TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User", "PullRequest", "ModelCall", "BotComment" CASCADE';
 
   storeContract('postgres store', async () => {
-    await prisma.$executeRawUnsafe('TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User", "PullRequest" CASCADE');
+    await prisma.$executeRawUnsafe(TRUNCATE);
     return createStore(prisma);
-  }, async (store, runId) => {
-    const rows = await prisma.modelCall.findMany({ where: { runId }, orderBy: { ok: 'desc' } });
-    return rows.map(({ id, runId: _, createdAt, purpose, ...rest }) => ({ ...rest, purpose: purpose as CallRecord['purpose'] }));
+  }, {
+    calls: async (store, runId) => {
+      const rows = await prisma.modelCall.findMany({ where: { runId }, orderBy: { ok: 'desc' } });
+      return rows.map(({ id, runId: _, createdAt, purpose, ...rest }) => ({ ...rest, purpose: purpose as CallRecord['purpose'] }));
+    },
+    comments: async (store, repoName, prNumber) => {
+      const rows = await prisma.botComment.findMany({ where: { repoName, prNumber }, orderBy: { id: 'asc' } });
+      return rows.map(({ repoName: _r, prNumber: _p, syncedAt, severity, ...rest }) => ({ ...rest, severity: severity as FindingComment['severity'] }));
+    },
+  });
+
+  // Resolving several threads at once queues several syncs of one PR.
+  test('postgres store: concurrent syncs of one PR all succeed', async () => {
+    await prisma.$executeRawUnsafe(TRUNCATE);
+    const store = createStore(prisma);
+    const comments = [findingComment({ id: 1n }), findingComment({ id: 2n })];
+    await Promise.all(Array.from({ length: 5 }, () => store.saveBotComments('acme/api', 1, comments, new Date())));
+    assert.equal(await prisma.botComment.count(), 2);
   });
 
   // Only a real database can show that admission is atomic under concurrency.
@@ -458,7 +502,7 @@ if (process.env.TEST_DATABASE_URL) {
   });
 
   test('postgres store: ten concurrent admits for one installation with limit 2 -> 2 queued, 8 skipped', async () => {
-    await prisma.$executeRawUnsafe('TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User", "PullRequest" CASCADE');
+    await prisma.$executeRawUnsafe(TRUNCATE);
     const store = createStore(prisma);
     const limit = { dailyLimit: 2, since: new Date(Date.now() - 86_400_000) };
     const results = await Promise.all(
@@ -469,7 +513,7 @@ if (process.env.TEST_DATABASE_URL) {
   });
 
   test('postgres store: two concurrent deliveries for one commit -> one queued, one duplicate', async () => {
-    await prisma.$executeRawUnsafe('TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User", "PullRequest" CASCADE');
+    await prisma.$executeRawUnsafe(TRUNCATE);
     const store = createStore(prisma);
     const limit = { dailyLimit: 50, since: new Date(Date.now() - 86_400_000) };
     let enqueued = 0;
@@ -481,7 +525,7 @@ if (process.env.TEST_DATABASE_URL) {
   });
 
   test('postgres store: two concurrent review comments on one PR -> one queued, one duplicate', async () => {
-    await prisma.$executeRawUnsafe('TRUNCATE "ReviewRun", "Issue", "Review", "RepoAccess", "User", "PullRequest" CASCADE');
+    await prisma.$executeRawUnsafe(TRUNCATE);
     const store = createStore(prisma);
     const limit = { dailyLimit: 50, since: new Date(Date.now() - 86_400_000) };
     const results = await Promise.all([1, 2].map((i) => (

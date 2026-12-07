@@ -140,6 +140,8 @@ export interface Store {
   setSummaryCommentId(repoName: string, prNumber: number, commentId: bigint): Promise<void>;
   /** The model requests a run made, failed ones included; a retried run adds to them. */
   recordModelCalls(runId: string, calls: CallRecord[]): Promise<void>;
+  /** The PR's stored comments become exactly this list: deleted ones stop counting. */
+  saveBotComments(repoName: string, prNumber: number, comments: FindingComment[], syncedAt: Date): Promise<void>;
 }
 
 /** Line numbers GitHub accepts for review comments, per file. */
@@ -204,6 +206,25 @@ export interface CheckRunResult {
   };
 }
 
+/** One of our inline comments, with what people did about it. */
+export interface FindingComment {
+  id: bigint;
+  path: string;
+  line: number | null;
+  severity: Severity;
+  thumbsUp: number;
+  thumbsDown: number;
+  resolved: boolean;
+  createdAt: Date;
+}
+
+/** A pull request whose feedback should be read again. */
+export interface FeedbackTarget {
+  installationId: number;
+  repoName: string;
+  prNumber: number;
+}
+
 export interface Github {
   getOctokit(installationId: number): Promise<OctokitLike>;
   getPullRequest(octokit: OctokitLike, owner: string, repo: string, pullNumber: number): Promise<PullRequestInfo>;
@@ -217,6 +238,8 @@ export interface Github {
     review: { commitId: string; runId: string; comments: InlineComment[] },
   ): Promise<InlineOutcome>;
   listPullRequestFiles(octokit: OctokitLike, owner: string, repo: string, pullNumber: number): Promise<PullRequestFile[]>;
+  /** Our inline comments on the PR. Throws on any GraphQL error, never a partial list. */
+  listFindingComments(octokit: OctokitLike, owner: string, repo: string, pullNumber: number): Promise<FindingComment[]>;
   /** Files changed between two commits; null when GitHub can't compare them (404). */
   compareCommits(octokit: OctokitLike, owner: string, repo: string, base: string, head: string): Promise<CompareResult | null>;
   /** A file's text at `ref`; null if it can't be read (missing, no permission, over 1 MB, binary). */
