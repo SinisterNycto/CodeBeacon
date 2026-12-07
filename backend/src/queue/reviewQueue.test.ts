@@ -79,3 +79,19 @@ test('close cancels pending wake-ups', () => {
     mock.timers.reset();
   }
 });
+
+const target = { installationId: 10, repoName: 'acme/api', prNumber: 7 };
+
+test('a feedback sync is a job on the review queue, and the worker is woken after it is sent', async () => {
+  const { boss, queue, store } = setup();
+  await queue.enqueueFeedback(target);
+  assert.deepEqual(boss.sent.map(({ name, data }) => ({ name, data })), [{ name: QUEUE_NAME, data: { feedback: target } }]);
+  assert.deepEqual(boss.events.map((e) => e.split(':')[0]), ['send', 'notify']);
+  assert.equal(store.state.runs.length, 0);
+});
+
+test('a feedback job pg-boss refuses is an error and wakes nobody', async () => {
+  const { boss, queue } = setup({ sendResult: null });
+  await assert.rejects(queue.enqueueFeedback(target), /not created/);
+  assert.equal(boss.notified.length, 0);
+});

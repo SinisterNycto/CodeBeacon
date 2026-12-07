@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createReviewWorker, type ReviewJobData, type WorkerDeps } from './worker.js';
 import { createFakeStore, type FakeStore } from '../testing/fakeStore.js';
-import { createFakeGithub, prFile, type FakeGithubOptions } from '../testing/fakeGithub.js';
+import { createFakeGithub, findingComment, prFile, type FakeGithubOptions } from '../testing/fakeGithub.js';
 import { createTestLogger } from '../testing/logger.js';
 import { ReviewParseError } from '../errors.js';
 import { meterProvider } from '../model/meter.js';
@@ -369,5 +369,69 @@ test('calls that cannot be saved are logged and the run is still done', async ()
   const { worker, runId, lines } = await setup({ store, answers: [meteredAnswers()] });
   await worker([job(runId)]);
   assert.equal(runOf(store, runId).status, 'done');
-  assert.ok(lines.some((l) => l.msg === 'could not save the model calls'));
+  assert.ok(lines.some((l) => l.msg === 'could not save the model calls'), 'the failure is logged');
+});
+
+const feedbackJob = (retryCount = 0): Job<ReviewJobData> => ({
+  id: 'job-feedback', name: 'review', data: { feedback: { installationId: 10, repoName: 'acme/api', prNumber: 7 } }, retryCount,
+}) as Job<ReviewJobData>;
+
+/** A store with one earlier finding on the PR, so there is something to sync. */
+async function reviewedStore() {
+  const store = createFakeStore();
+  await doneRunFor(store, 'old1', [{ file: 'src/z.ts', line: 9, message: 'earlier', fingerprint: 'x' }]);
+  return store;
+}
+
+test('a feedback job stores the comments and reviews nothing', async () => {
+  const store = await reviewedStore();
+  const { worker, calls, githubCalls, runId } = await setup({
+    store, input: runInput({ deliveryId: 'd2' }), gh: { findingComments: [findingComment({ thumbsDown: 1 })] },
+  });
+  await worker([feedbackJob()]);
+  assert.equal(store.state.botComments[0].thumbsDown, 1);
+  assert.equal(calls.model.length, 0);
+  assert.equal(githubCalls.prs, 0);
+  assert.equal(runOf(store, runId).status, 'queued');
+});
+
+test('a transient feedback error with retries left is rethrown and the worker woken later', async () => {
+  const { worker, calls } = await setup({ store: await reviewedStore(), input: runInput({ deliveryId: 'd2' }), gh: { fail: { listFindingComments: httpError(502) } } });
+  await assert.rejects(worker([feedbackJob(0)]), /502/);
+  assert.deepEqual(calls.wakes, [30 * 2 * 1000 + 1000]);
+});
+
+test('any other feedback error, or the last retry, is logged and the job ends', async () => {
+  for (const [error, retryCount] of [[new Error('github graphql: not found'), 0], [httpError(502), 3]] as const) {
+    const { worker, calls, lines } = await setup({ store: await reviewedStore(), input: runInput({ deliveryId: 'd2' }), gh: { fail: { listFindingComments: error } } });
+    await worker([feedbackJob(retryCount)]);
+    assert.equal(calls.wakes.length, 0);
+    assert.ok(lines.some((l) => l.msg === 'feedback sync failed'), 'the failure is logged');
+  }
+});
+
+test('a review run syncs the PR before reviewing it', async () => {
+  const store = await reviewedStore();
+  const order: string[] = [];
+  const save = store.saveBotComments.bind(store);
+  store.saveBotComments = async (...args) => { order.push('sync'); await save(...args); };
+  const { worker, runId } = await setup({
+    store, input: runInput({ deliveryId: 'd2' }),
+    gh: { findingComments: [findingComment()], compare: { status: 'ahead', files: [prFile('src/a.ts')] } },
+    answers: [(input) => { order.push('model'); return critical(input); }],
+  });
+  await worker([job(runId)]);
+  assert.deepEqual(order, ['sync', 'model']);
+  assert.equal(runOf(store, runId).status, 'done');
+});
+
+test('a sync that fails during a review run does not fail or retry the review', async () => {
+  const store = await reviewedStore();
+  const { worker, calls, runId, lines } = await setup({
+    store, input: runInput({ deliveryId: 'd2', trigger: 'comment' }), gh: { fail: { listFindingComments: httpError(502) } },
+  });
+  await worker([job(runId)]);
+  assert.equal(runOf(store, runId).status, 'done');
+  assert.equal(calls.wakes.length, 0);
+  assert.ok(lines.some((l) => l.msg === 'could not sync feedback before the review'), 'the failure is logged');
 });

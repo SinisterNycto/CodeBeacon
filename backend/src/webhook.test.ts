@@ -5,7 +5,7 @@ import { createApp } from './app.js';
 import { createWebhookHandler, type ReviewQueueLike, type WebhookGithub } from './webhook.js';
 import { request } from './testing/http.js';
 import { silentLogger } from './testing/logger.js';
-import type { RunInput } from './types.js';
+import type { FeedbackTarget, RunInput } from './types.js';
 
 const SECRET = 'webhook-secret';
 const config = { githubWebhookSecret: SECRET, botMention: '@codebeacon' };
@@ -26,14 +26,19 @@ function prPayload(overrides: Record<string, unknown> = {}) {
 
 function fakeQueue(result: Awaited<ReturnType<ReviewQueueLike['enqueue']>> | Error = { outcome: 'queued', runId: 'run_1' }) {
   const inputs: RunInput[] = [];
+  const feedback: FeedbackTarget[] = [];
   const queue: ReviewQueueLike = {
     async enqueue(input) {
       inputs.push(input);
       if (result instanceof Error) throw result;
       return result;
     },
+    async enqueueFeedback(target) {
+      feedback.push(target);
+      if (result instanceof Error) throw result;
+    },
   };
-  return { queue, inputs };
+  return { queue, inputs, feedback };
 }
 
 type PrInfo = Awaited<ReturnType<WebhookGithub['getPullRequest']>>;
@@ -126,7 +131,7 @@ test('other events and actions are acknowledged and never touch the queue', asyn
   const { queue, inputs } = fakeQueue();
   const app = handlerApp(queue);
   assert.equal((await request(app, 'POST', '/api/webhook', signedRequest({ zen: 'hi' }, { event: 'ping' }))).status, 200);
-  assert.equal((await request(app, 'POST', '/api/webhook', signedRequest(prPayload({ action: 'closed' })))).status, 200);
+  assert.equal((await request(app, 'POST', '/api/webhook', signedRequest(prPayload({ action: 'labeled' })))).status, 200);
   assert.equal(inputs.length, 0);
 });
 
@@ -243,5 +248,44 @@ test('github failing while reading the PR -> 500 so github redelivers', async ()
     async getPullRequest() { throw Object.assign(new Error('bad gateway'), { status: 502 }); },
   };
   const res = await request(handlerApp(fakeQueue().queue, github), 'POST', '/api/webhook', commentRequest(commentPayload()));
+  assert.equal(res.status, 500);
+});
+
+const prTarget = { installationId: 10, repoName: 'acme/api', prNumber: 7 };
+const threadRequest = (action: string, overrides: Record<string, unknown> = {}) => (
+  signedRequest(prPayload({ action, thread: { node_id: 't' }, ...overrides }), { event: 'pull_request_review_thread' })
+);
+
+test('a closed pull request queues a feedback sync and no review', async () => {
+  const { queue, inputs, feedback } = fakeQueue();
+  const payload = prPayload({ action: 'closed' });
+  (payload.pull_request as Record<string, unknown>).draft = true; // turned back into a draft, then closed
+  const res = await request(handlerApp(queue), 'POST', '/api/webhook', signedRequest(payload));
+  assert.equal(res.status, 202);
+  assert.deepEqual(res.body, { status: 'queued' });
+  assert.deepEqual(feedback, [prTarget]);
+  assert.equal(inputs.length, 0);
+});
+
+test('a resolved or unresolved review thread queues a feedback sync', async () => {
+  for (const action of ['resolved', 'unresolved']) {
+    const { queue, inputs, feedback } = fakeQueue();
+    const res = await request(handlerApp(queue), 'POST', '/api/webhook', threadRequest(action));
+    assert.equal(res.status, 202, action);
+    assert.deepEqual(feedback, [prTarget]);
+    assert.equal(inputs.length, 0);
+  }
+});
+
+test('other review thread actions are ignored; a payload without an installation is rejected', async () => {
+  const { queue, feedback } = fakeQueue();
+  const app = handlerApp(queue);
+  assert.equal((await request(app, 'POST', '/api/webhook', threadRequest('created'))).status, 200);
+  assert.equal((await request(app, 'POST', '/api/webhook', threadRequest('resolved', { installation: undefined }))).status, 400);
+  assert.equal(feedback.length, 0);
+});
+
+test('a feedback sync that cannot be queued -> 500', async () => {
+  const res = await request(handlerApp(fakeQueue(new Error('db down')).queue), 'POST', '/api/webhook', threadRequest('resolved'));
   assert.equal(res.status, 500);
 });

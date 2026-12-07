@@ -1,13 +1,15 @@
 import { QUEUE_NAME, type BossLike } from './boss.js';
 import type { Config } from '../config.js';
 import type { Logger } from '../logger.js';
-import type { AdmitOutcome, RunInput, Store } from '../types.js';
+import type { AdmitOutcome, FeedbackTarget, RunInput, Store } from '../types.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface ReviewQueue {
   /** Admit a delivery; a queued run and its job commit together. */
   enqueue(input: RunInput): Promise<{ outcome: AdmitOutcome; runId: string }>;
+  /** Queue a feedback sync. It has no run row: doing it twice does no harm. */
+  enqueueFeedback(target: FeedbackTarget): Promise<void>;
   /** The worker to wake; set once `boss.work` has returned its id. */
   attach(workerId: string): void;
   /** Wake the worker after `ms`, when a retry becomes due. */
@@ -37,6 +39,12 @@ export function createReviewQueue(
       // Only after the transaction committed, or the worker could miss the job.
       if (outcome === 'queued') wake();
       return { outcome, runId: run.id };
+    },
+
+    async enqueueFeedback(target) {
+      const jobId = await boss.send(QUEUE_NAME, { feedback: target });
+      if (!jobId) throw new Error(`feedback job was not created for ${target.repoName}#${target.prNumber}`);
+      wake();
     },
 
     attach(id) {

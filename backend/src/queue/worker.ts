@@ -2,6 +2,7 @@ import type { Job } from 'pg-boss';
 import { errorMessage, isRetryable } from '../errors.js';
 import { buildLineMap } from '../diffLines.js';
 import { collectCalls, type CallRecord } from '../model/meter.js';
+import { syncFeedback } from '../feedback/sync.js';
 import { selectFiles } from '../review/files.js';
 import { parseRepoConfig } from '../review/repoConfig.js';
 import { reviewFiles, type Finding } from '../review/engine.js';
@@ -11,12 +12,11 @@ import { memorySnapshot } from '../review/tools.js';
 import type { Verifier } from '../review/verify.js';
 import type { Config } from '../config.js';
 import type { Logger } from '../logger.js';
-import type { Github, Mailer, OctokitLike, PullRequestFile, ReviewRun, Reviewer, Store } from '../types.js';
+import type { FeedbackTarget, Github, Mailer, OctokitLike, PullRequestFile, ReviewRun, Reviewer, Store } from '../types.js';
 import type { ReviewQueue } from './reviewQueue.js';
 
-export interface ReviewJobData {
-  runId: string;
-}
+/** A review run, or a sync of the feedback on a pull request. */
+export type ReviewJobData = { runId: string } | { feedback: FeedbackTarget };
 
 export type WorkerGithub = Pick<Github,
   | 'getOctokit' | 'getPullRequest' | 'listPullRequestFiles' | 'compareCommits' | 'getFileContent' | 'getRepoConfigText'
@@ -89,8 +89,9 @@ const FAILED_CHECK = {
 };
 
 /**
- * The pg-boss handler for review jobs. Each job carries only a run id; the
- * run row holds everything else and records how the attempt ended.
+ * The pg-boss handler for review jobs. A review job carries only a run id; the
+ * run row holds everything else and records how the attempt ended. A feedback
+ * job only reads reactions and resolved threads (feedback/sync.ts).
  *
  * 1. Re-read the PR and skip runs that no longer matter (closed, draft, or
  *    a push whose commit is no longer the head: a newer run covers it).
@@ -130,6 +131,22 @@ export function createReviewWorker({ store, github, reviewer, mailer, queue, con
     }
   }
 
+  async function processFeedback(job: Job<ReviewJobData>, target: FeedbackTarget) {
+    const log = logger.child({ jobId: job.id, repo: target.repoName, pr: target.prNumber });
+    try {
+      const comments = await syncFeedback({ github, store }, target);
+      log.info({ comments }, 'feedback synced');
+    } catch (error) {
+      if (isRetryable(error) && job.retryCount < config.queueRetryLimit) {
+        const dueMs = retryDueMs(job.retryCount);
+        queue.wakeAfter(dueMs);
+        log.warn({ err: error, retryInMs: dueMs }, 'transient failure; will retry the feedback sync');
+        throw error;
+      }
+      log.error({ err: error }, 'feedback sync failed');
+    }
+  }
+
   /** Files to review and the commit they were compared against (null = the whole PR). */
   async function filesToReview(
     run: ReviewRun, octokit: OctokitLike, owner: string, repo: string, prFiles: PullRequestFile[], log: Logger,
@@ -149,8 +166,7 @@ export function createReviewWorker({ store, github, reviewer, mailer, queue, con
     return { files: comparison.files.filter((f) => inPr.has(f.filename)), baseSha: last };
   }
 
-  async function processJob(job: Job<ReviewJobData>) {
-    const { runId } = job.data;
+  async function processRun(job: Job<ReviewJobData>, runId: string) {
     const run = await store.startRun(runId);
     if (!run) {
       logger.info({ runId, jobId: job.id }, 'run already finished; nothing to do');
@@ -177,6 +193,12 @@ export function createReviewWorker({ store, github, reviewer, mailer, queue, con
         log.info({ reason: skip, head: pr.headSha }, 'run skipped');
         return;
       }
+
+      // The last chance to see what people made of earlier comments before more
+      // are added. Best effort: the review matters more.
+      await syncFeedback(
+        { github, store }, { installationId: run.installationId, repoName: run.repoName, prNumber: run.prNumber }, octokit,
+      ).catch((err) => log.warn({ err }, 'could not sync feedback before the review'));
 
       // From the base commit: a PR must not rewrite the rules of its own review.
       const { config: repoConfig, warnings } = parseRepoConfig(await github.getRepoConfigText(octokit, owner, repo, pr.baseSha));
@@ -264,6 +286,9 @@ export function createReviewWorker({ store, github, reviewer, mailer, queue, con
   }
 
   return async function handleJobs(jobs: Job<ReviewJobData>[]): Promise<void> {
-    for (const job of jobs) await processJob(job);
+    for (const job of jobs) {
+      if ('feedback' in job.data) await processFeedback(job, job.data.feedback);
+      else await processRun(job, job.data.runId);
+    }
   };
 }

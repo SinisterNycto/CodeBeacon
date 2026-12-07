@@ -50,9 +50,18 @@ if (url) {
     const queue = createReviewQueue({ store, boss, config, logger: silentLogger });
     const { outcome, runId } = await queue.enqueue(input());
     assert.equal(outcome, 'queued');
-    const jobs = await boss.findJobs<ReviewJobData>(QUEUE_NAME, { data: { runId } });
+    const jobs = await boss.findJobs<{ runId: string }>(QUEUE_NAME, { data: { runId } });
     assert.equal(jobs.length, 1);
     assert.equal(jobs[0].data.runId, runId);
+  });
+
+  test('pg-boss: a feedback sync is queued with its target', async () => {
+    const queue = createReviewQueue({ store, boss, config, logger: silentLogger });
+    const target = { installationId: 10, repoName: 'acme/api', prNumber: 4242 };
+    await queue.enqueueFeedback(target);
+    const jobs = await boss.findJobs<ReviewJobData>(QUEUE_NAME, { data: { feedback: target } });
+    assert.equal(jobs.length, 1);
+    assert.deepEqual(jobs[0].data, { feedback: target });
   });
 
   test('pg-boss: a failure after the job insert rolls back the job and the run', async () => {

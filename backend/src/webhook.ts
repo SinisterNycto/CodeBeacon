@@ -5,10 +5,11 @@ import type { ReviewQueue } from './queue/reviewQueue.js';
 import type { Github, RunInput } from './types.js';
 
 const PR_ACTIONS = new Set(['opened', 'synchronize', 'ready_for_review']);
+const THREAD_ACTIONS = new Set(['resolved', 'unresolved']);
 // Only people who can push may spend the review budget on demand.
 const TRUSTED_ASSOCIATIONS = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
 
-export type ReviewQueueLike = Pick<ReviewQueue, 'enqueue'>;
+export type ReviewQueueLike = Pick<ReviewQueue, 'enqueue' | 'enqueueFeedback'>;
 export type WebhookGithub = Pick<Github, 'getOctokit' | 'getPullRequest' | 'addReaction'>;
 
 /**
@@ -44,6 +45,7 @@ const ignored = (res: Response, reason?: string) => {
  *
  * Reviews start on PR opened, synchronize and ready_for_review (never for a
  * draft), or when someone with write access comments "@codebeacon review".
+ * A closed PR, or a review thread resolved or reopened, queues a feedback sync.
  */
 export function createWebhookHandler(
   { config, queue, github }:
@@ -71,6 +73,19 @@ export function createWebhookHandler(
     const event = req.get('x-github-event');
     const body = req.body ?? {};
     const { action, repository: repo, installation } = body;
+
+    const closed = event === 'pull_request' && action === 'closed';
+    if (closed || (event === 'pull_request_review_thread' && THREAD_ACTIONS.has(action))) {
+      if (!installation?.id || !body.pull_request || !repo) {
+        res.status(400).json({ error: 'missing_installation' });
+        return;
+      }
+      const target = { installationId: installation.id, repoName: `${repo.owner.login}/${repo.name}`, prNumber: body.pull_request.number };
+      await queue.enqueueFeedback(target);
+      req.log.info({ repo: target.repoName, pr: target.prNumber }, 'feedback sync queued');
+      res.status(202).json({ status: 'queued' });
+      return;
+    }
 
     if (event === 'pull_request') {
       const pr = body.pull_request;
