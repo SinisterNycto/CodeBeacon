@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../app.js';
 import { createApiRouter } from './api.js';
-import { createFakeStore } from '../testing/fakeStore.js';
+import { createFakeStore, type FakeStore } from '../testing/fakeStore.js';
+import { findingComment } from '../testing/fakeGithub.js';
 import { createFakeClerk, githubAccount } from '../testing/fakeClerk.js';
 import { createIdentityResolver } from '../auth/identity.js';
 import { request } from '../testing/http.js';
@@ -108,4 +109,52 @@ test('old user and author routes are gone', async () => {
   assert.equal((await request(app, 'POST', '/api/users', { ...as('alice'), body: {} })).status, 404);
   const byAuthor = await request(app, 'GET', '/api/reviews?author=someone', as('alice'));
   assert.deepEqual(byAuthor.body.map((r: { repoName: string }) => r.repoName), ['acme/api'], 'author parameter is ignored');
+});
+
+/** One finished, metered run with feedback on a repo. */
+async function recorded(store: FakeStore, repoName: string, id: bigint) {
+  const { run } = await store.admitRun(
+    { deliveryId: `d-${id}`, installationId: 10, repoName, prNumber: 3, prTitle: 't', prAuthor: 'octocat', prAuthorId: 1, commitSha: `s${id}` },
+    { dailyLimit: 9, since: new Date(0) }, async () => {},
+  );
+  await store.startRun(run.id);
+  await store.setCheckRunId(run.id, 9_876_543_210n);
+  await store.recordModelCalls(run.id, [{
+    provider: 'groq', model: 'openai/gpt-oss-120b', purpose: 'review',
+    inputTokens: 100, outputTokens: 20, latencyMs: 900, ok: true, costUsd: 0.5,
+  }]);
+  await store.completeRun(run.id, { verdict: 'COMMENT', summary: 'ok', issues: [] });
+  await store.saveBotComments(repoName, 3, [findingComment({ id: 3_000_000_000n + id, thumbsUp: 1 })], new Date());
+}
+
+test('GET /api/insights adds up only the repos the user can read', async () => {
+  const { app, as, store } = setup();
+  await recorded(store, 'acme/api', 1n);
+  await recorded(store, 'acme/secret', 2n);
+  for (const path of ['/api/insights', '/api/insights?repo=acme%2Fapi']) {
+    const res = await request(app, 'GET', path, as('alice'));
+    assert.equal(res.status, 200, path);
+    assert.equal(res.body.feedback.comments, 1);
+    assert.equal(res.body.feedback.acceptanceRate, 1);
+    assert.equal(res.body.usage.calls, 1);
+    assert.equal(res.body.usage.costUsd, 0.5);
+  }
+});
+
+test('GET /api/insights?repo=<unreadable> -> 404, and without a session -> 401', async () => {
+  const { app, as, store } = setup();
+  await recorded(store, 'acme/secret', 2n);
+  const res = await request(app, 'GET', '/api/insights?repo=acme%2Fsecret', as('alice'));
+  assert.equal(res.status, 404);
+  assert.deepEqual(res.body, { error: 'not_found' });
+  assert.equal((await request(app, 'GET', '/api/insights', {})).status, 401);
+});
+
+test('GET /api/reviews carries each review\'s usage', async () => {
+  const { app, as, store } = setup();
+  await recorded(store, 'acme/api', 1n);
+  const res = await request(app, 'GET', '/api/reviews', as('alice'));
+  assert.equal(res.status, 200);
+  const calls = Object.fromEntries(res.body.map((r: { commitSha: string; usage: { calls: number } | null }) => [r.commitSha, r.usage?.calls ?? null]));
+  assert.deepEqual(calls, { s1: 1, a: null });
 });

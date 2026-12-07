@@ -1,5 +1,7 @@
 import type { CallRecord, FindingComment, Issue, RepoAccessRow, ReviewRun, ReviewStats, ReviewWithIssues, RunStatus, Store, User } from '../types.js';
 import { EMPTY_STATS } from '../store.js';
+import { feedbackStats as rateFeedback } from '../feedback/rate.js';
+import { reviewUsage, summarizeUsage } from '../model/usage.js';
 
 type SeedUser = Partial<User> & { id: string; clerkId: string };
 type SeedReview = Partial<Omit<ReviewWithIssues, 'issues'>> & {
@@ -136,7 +138,11 @@ export function createFakeStore(
         .filter((review) => names.includes(review.repoName))
         .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
         .slice(0, limit)
-        .map(copyReview);
+        .map((review) => {
+          const run = state.runs.find((r) => r.reviewId === review.id);
+          const usage = run ? reviewUsage(state.modelCalls.filter((c) => c.runId === run.id), run) : null;
+          return { ...copyReview(review), usage };
+        });
     },
 
     async reviewStats(repoNames) {
@@ -324,6 +330,29 @@ export function createFakeStore(
         ...state.botComments.filter((c) => c.repoName !== repoName || c.prNumber !== prNumber),
         ...comments.map((comment) => ({ ...comment, repoName, prNumber, syncedAt })),
       ];
+    },
+
+    async feedbackStats(repoNames) {
+      return rateFeedback(state.botComments.filter((c) => repoNames.includes(c.repoName)));
+    },
+
+    async usageStats(repoNames) {
+      const runs = state.runs.filter((r) => repoNames.includes(r.repoName));
+      const ids = new Set(runs.map((r) => r.id));
+      const calls = state.modelCalls.filter((c) => ids.has(c.runId));
+      const reviews = runs.filter((r) => r.status === 'done' && calls.some((c) => c.runId === r.id)).length;
+      // Every call is a group of one.
+      return summarizeUsage(calls.map((c) => ({
+        provider: c.provider,
+        model: c.model,
+        ok: c.ok,
+        calls: 1,
+        priced: c.costUsd === null ? 0 : 1,
+        inputTokens: c.inputTokens ?? 0,
+        outputTokens: c.outputTokens ?? 0,
+        costUsd: c.costUsd ?? 0,
+        latencyMs: c.latencyMs,
+      })), reviews);
     },
   };
 

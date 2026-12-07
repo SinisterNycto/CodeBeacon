@@ -1,5 +1,7 @@
 import type { PrismaClient } from '@prisma/client';
 import { fromPrisma } from 'pg-boss';
+import { feedbackStats as rateFeedback } from './feedback/rate.js';
+import { reviewUsage, summarizeUsage } from './model/usage.js';
 import type { ReviewRun, ReviewStats, RunStatus, Store } from './types.js';
 
 // Admission locks live in their own advisory-lock namespace (the first key),
@@ -75,12 +77,14 @@ export function createStore(prisma: PrismaClient): Store {
     async listReviews({ repoNames, repo, limit = 50 }) {
       const names = repo ? repoNames.filter((name) => name === repo) : repoNames;
       if (names.length === 0) return [];
-      return prisma.review.findMany({
+      const reviews = await prisma.review.findMany({
         where: { repoName: { in: names } },
         orderBy: { createdAt: 'desc' },
-        include: { issues: true },
+        include: { issues: true, run: { select: { startedAt: true, finishedAt: true, calls: true } } },
         take: limit,
       });
+      // The run itself stays here: its BigInt check run id can't go into JSON.
+      return reviews.map(({ run, ...review }) => ({ ...review, usage: run ? reviewUsage(run.calls, run) : null }));
     },
 
     async reviewStats(repoNames) {
@@ -285,6 +289,38 @@ export function createStore(prisma: PrismaClient): Store {
         await tx.botComment.deleteMany({ where: { repoName, prNumber } });
         await tx.botComment.createMany({ data: comments.map((comment) => ({ ...comment, repoName, prNumber, syncedAt })) });
       });
+    },
+
+    async feedbackStats(repoNames) {
+      return rateFeedback(await prisma.botComment.findMany({
+        where: { repoName: { in: repoNames } },
+        select: { thumbsUp: true, thumbsDown: true, resolved: true },
+      }));
+    },
+
+    async usageStats(repoNames) {
+      if (repoNames.length === 0) return summarizeUsage([], 0);
+      const run = { repoName: { in: repoNames } };
+      const [reviews, groups] = await Promise.all([
+        prisma.reviewRun.count({ where: { ...run, status: 'done', calls: { some: {} } } }),
+        prisma.modelCall.groupBy({
+          by: ['provider', 'model', 'ok'],
+          where: { run },
+          _count: { _all: true, costUsd: true },
+          _sum: { inputTokens: true, outputTokens: true, costUsd: true, latencyMs: true },
+        }),
+      ]);
+      return summarizeUsage(groups.map(({ provider, model, ok, _count, _sum }) => ({
+        provider,
+        model,
+        ok,
+        calls: _count._all,
+        priced: _count.costUsd,
+        inputTokens: _sum.inputTokens ?? 0,
+        outputTokens: _sum.outputTokens ?? 0,
+        costUsd: _sum.costUsd ?? 0,
+        latencyMs: _sum.latencyMs ?? 0,
+      })), reviews);
     },
   };
 }

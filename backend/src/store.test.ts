@@ -455,6 +455,73 @@ function storeContract(
     assert.equal((await saved.comments(store, 'acme/api', 2)).length, 1);
     assert.equal((await saved.comments(store, 'acme/web', 1)).length, 1);
   });
+
+  test(`${label}: feedbackStats covers the given repos only`, async () => {
+    const store = await makeStore();
+    await store.saveBotComments('acme/api', 1, [findingComment({ id: 1n, thumbsUp: 1 }), findingComment({ id: 2n, thumbsDown: 1 })], new Date());
+    await store.saveBotComments('acme/api', 2, [findingComment({ id: 3n, resolved: true })], new Date());
+    await store.saveBotComments('acme/secret', 1, [findingComment({ id: 4n, thumbsDown: 1 })], new Date());
+    assert.deepEqual(await store.feedbackStats(['acme/api']), {
+      comments: 3, accepted: 2, rejected: 1, noSignal: 0, acceptanceRate: 2 / 3, thumbsUp: 1, thumbsDown: 1, resolved: 1,
+    });
+    assert.equal((await store.feedbackStats([])).comments, 0);
+  });
+
+  /** A done review of acme/api and a failed run, plus a call on a repo not asked about. */
+  async function spend(store: Store) {
+    const limit = { dailyLimit: 9, since: new Date(0) };
+    const admit = async (overrides: Partial<RunInput>) => {
+      const { run } = await store.admitRun(runInput(overrides), limit, recorder().enqueue);
+      await store.startRun(run.id);
+      return run.id;
+    };
+    const done = await admit({});
+    await store.setCheckRunId(done, 9_876_543_210n);
+    await store.recordModelCalls(done, [
+      call({ latencyMs: 100 }),
+      call({ ok: false, inputTokens: null, outputTokens: null, latencyMs: 201, costUsd: null }),
+      call({ provider: 'gemini', model: 'new-model', inputTokens: 7, outputTokens: 3, latencyMs: 50, costUsd: null }),
+    ]);
+    await store.completeRun(done, { verdict: 'COMMENT', summary: 'ok', issues: [] });
+    const failed = await admit({ deliveryId: 'd2', commitSha: 'sha2' });
+    await store.recordModelCalls(failed, [call({ latencyMs: 300, costUsd: 0.25 })]);
+    await store.failRun(failed, 'x');
+    const other = await admit({ deliveryId: 'd3', repoName: 'acme/secret' });
+    await store.recordModelCalls(other, [call({ costUsd: 64 })]);
+    await store.completeRun(other, { verdict: 'COMMENT', summary: 'ok', issues: [] });
+  }
+
+  test(`${label}: usageStats adds up every call of the given repos, failed runs included`, async () => {
+    const store = await makeStore();
+    await spend(store);
+    assert.deepEqual(await store.usageStats(['acme/api']), {
+      reviews: 1, calls: 4, failedCalls: 1, inputTokens: 207, outputTokens: 43, costUsd: 0.75, unpricedCalls: 1,
+      byModel: [
+        { provider: 'gemini', model: 'new-model', calls: 1, inputTokens: 7, outputTokens: 3, costUsd: null, avgLatencyMs: 50 },
+        { provider: 'groq', model: 'openai/gpt-oss-120b', calls: 3, inputTokens: 200, outputTokens: 40, costUsd: 0.75, avgLatencyMs: 200 },
+      ],
+    });
+    assert.deepEqual(await store.usageStats([]), {
+      reviews: 0, calls: 0, failedCalls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0, unpricedCalls: 0, byModel: [],
+    });
+  });
+
+  test(`${label}: listReviews gives each review its usage, ready for json`, async () => {
+    const store = await makeStore();
+    await spend(store);
+    await store.createReview(review({ commitSha: 'before-calls', createdAt: new Date('2026-01-01') }));
+    const rows = await store.listReviews({ repoNames: ['acme/api'] });
+    assert.doesNotThrow(() => JSON.stringify(rows), 'no BigInt reaches the response');
+    assert.equal(rows.length, 2);
+    assert.equal('run' in rows[0], false);
+    const { runMs, ...usage } = rows[0].usage!;
+    assert.ok(typeof runMs === 'number' && runMs >= 0, `run time is ${runMs}`);
+    assert.deepEqual(usage, {
+      calls: 3, inputTokens: 107, outputTokens: 23, costUsd: 0.5, unpricedCalls: 1, modelMs: 351,
+      models: ['new-model', 'openai/gpt-oss-120b'],
+    });
+    assert.equal(rows[1].usage, null);
+  });
 }
 
 storeContract('fake store', () => createFakeStore(), {

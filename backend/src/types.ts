@@ -1,8 +1,10 @@
 import type { Issue, Review, ReviewRun, RunStatus, RunTrigger, User } from '@prisma/client';
 import type { Config } from './config.js';
+import type { FeedbackStats } from './feedback/rate.js';
 import type { CallRecord } from './model/meter.js';
+import type { ReviewUsage, UsageStats } from './model/usage.js';
 
-export type { CallRecord, Config };
+export type { CallRecord, Config, FeedbackStats, ReviewUsage, UsageStats };
 export type { Issue, Review, ReviewRun, RunStatus, RunTrigger, User };
 
 export type Verdict = 'APPROVE' | 'REQUEST_CHANGES' | 'COMMENT';
@@ -16,6 +18,9 @@ export interface ReviewIssue {
 }
 
 export type ReviewWithIssues = Review & { issues: Issue[] };
+
+/** A review and what its model calls cost; null for reviews with none recorded. */
+export type ReviewWithUsage = ReviewWithIssues & { usage: ReviewUsage | null };
 
 export interface ReviewStats {
   totalReviews: number;
@@ -108,7 +113,7 @@ export interface Store {
   setInstallationForRepo(repoName: string, installationId: number): Promise<void>;
   getRepoAccess(userId: string): Promise<RepoAccessRow[]>;
   saveRepoAccess(userId: string, repoName: string, canRead: boolean, checkedAt: Date): Promise<void>;
-  listReviews(input: { repoNames: string[]; repo?: string; limit?: number }): Promise<ReviewWithIssues[]>;
+  listReviews(input: { repoNames: string[]; repo?: string; limit?: number }): Promise<ReviewWithUsage[]>;
   reviewStats(repoNames: string[]): Promise<ReviewStats>;
   createReview(data: NewReview): Promise<ReviewWithIssues>;
   alertRecipients(githubId: number): Promise<string[]>;
@@ -142,6 +147,8 @@ export interface Store {
   recordModelCalls(runId: string, calls: CallRecord[]): Promise<void>;
   /** The PR's stored comments become exactly this list: deleted ones stop counting. */
   saveBotComments(repoName: string, prNumber: number, comments: FindingComment[], syncedAt: Date): Promise<void>;
+  feedbackStats(repoNames: string[]): Promise<FeedbackStats>;
+  usageStats(repoNames: string[]): Promise<UsageStats>;
 }
 
 /** Line numbers GitHub accepts for review comments, per file. */
