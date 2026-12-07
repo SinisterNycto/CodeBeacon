@@ -131,12 +131,15 @@ test('with a verifier, unconfirmed findings are dropped and counted in the summa
       return { keep: input.filename === 'src/a.ts', reason: 'r', turns: 1, calls: [] };
     },
   };
-  const { store, worker, githubCalls, runId } = await setup({ gh: { files: [prFile('src/a.ts'), prFile('src/b.ts')] }, verifier });
+  const { store, worker, githubCalls, runId, lines } = await setup({ gh: { files: [prFile('src/a.ts'), prFile('src/b.ts')] }, verifier });
   await worker([job(runId)]);
   assert.deepEqual(seen.sort(), ['src/a.ts', 'src/b.ts']);
   assert.deepEqual(githubCalls.inline[0].comments.map((c: { path: string }) => c.path), ['src/a.ts']);
   assert.match(githubCalls.summaries[0].body, /1 finding was dropped because a second check could not confirm it/);
   assert.equal(store.state.reviews[0].issues.length, 1);
+  // Every verdict is logged, kept ones too: otherwise nothing shows the check ran.
+  const checked = lines.filter((l) => l.msg === 'finding checked').map((l) => [l.file, l.keep, l.reason]).sort();
+  assert.deepEqual(checked, [['src/a.ts', true, 'r'], ['src/b.ts', false, 'r']]);
 });
 
 test('a verifier that fails keeps the finding and the review still completes', async () => {

@@ -201,6 +201,7 @@ export function createReviewWorker({ store, github, reviewer, mailer, queue, con
               filename: finding.file, line: finding.line, severity: finding.severity, message: finding.message,
               ...about, snapshot: NO_REPOSITORY,
             });
+            log.info({ file: finding.file, line: finding.line, keep: verdict.keep, reason: verdict.reason }, 'finding checked');
             return verdict.keep;
           } catch (err) {
             // Fails open: a used-up quota must not retry the whole review.
