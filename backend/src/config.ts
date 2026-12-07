@@ -67,11 +67,11 @@ function fallbackProvider(env: Env, primary: ModelProviderName): ModelProviderNa
 
 /**
  * Gemini keeps its old variable names and defaults. On the same provider the
- * fallback is a smaller model with its own rate limit (gemini-2.5-flash,
- * gpt-oss-20b). On the other provider it is gemini-2.5-flash or gpt-oss-120b.
+ * fallback is a smaller model with its own rate limit (gemini-3.5-flash-lite,
+ * gpt-oss-20b). On the other provider it is gemini-3.5-flash-lite or gpt-oss-120b.
  */
 function models(env: Env, provider: ModelProviderName, fallback: ModelProviderName) {
-  const geminiFallback = value(env, 'GEMINI_FALLBACK_MODEL') || 'gemini-2.5-flash';
+  const geminiFallback = value(env, 'GEMINI_FALLBACK_MODEL') || 'gemini-3.5-flash-lite';
   const model = provider === 'gemini' ? value(env, 'GEMINI_MODEL') || 'gemini-3.8-flash' : 'openai/gpt-oss-120b';
   const fallbackModel = fallback === 'gemini'
     ? geminiFallback

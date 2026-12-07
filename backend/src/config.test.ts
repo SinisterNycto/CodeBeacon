@@ -71,7 +71,7 @@ test('loadConfig defaults to gemini and still reads GEMINI_MODEL', () => {
   const config = loadConfig(fullEnv);
   assert.equal(config.modelProvider, 'gemini');
   assert.equal(config.reviewModel, 'gemini-3.8-flash');
-  assert.equal(config.reviewFallbackModel, 'gemini-2.5-flash');
+  assert.equal(config.reviewFallbackModel, 'gemini-3.5-flash-lite');
   const legacy = loadConfig({ ...fullEnv, GEMINI_MODEL: 'g-1', GEMINI_FALLBACK_MODEL: 'g-0' });
   assert.equal(legacy.reviewModel, 'g-1');
   assert.equal(legacy.reviewFallbackModel, 'g-0');
@@ -120,7 +120,7 @@ test('with both keys set, the fallback is the other provider', () => {
   const both = { ...fullEnv, GROQ_API_KEY: 'gsk' };
   const groqFirst = loadConfig({ ...both, MODEL_PROVIDER: 'groq' });
   assert.equal(groqFirst.reviewFallbackProvider, 'gemini');
-  assert.deepEqual([groqFirst.reviewModel, groqFirst.reviewFallbackModel], ['openai/gpt-oss-120b', 'gemini-2.5-flash']);
+  assert.deepEqual([groqFirst.reviewModel, groqFirst.reviewFallbackModel], ['openai/gpt-oss-120b', 'gemini-3.5-flash-lite']);
   const geminiFirst = loadConfig(both);
   assert.equal(geminiFirst.reviewFallbackProvider, 'groq');
   assert.deepEqual([geminiFirst.reviewModel, geminiFirst.reviewFallbackModel], ['gemini-3.8-flash', 'openai/gpt-oss-120b']);
@@ -128,7 +128,7 @@ test('with both keys set, the fallback is the other provider', () => {
 
 test('with one key, the fallback stays on the same provider', () => {
   assert.equal(loadConfig(fullEnv).reviewFallbackProvider, 'gemini');
-  assert.equal(loadConfig(fullEnv).reviewFallbackModel, 'gemini-2.5-flash');
+  assert.equal(loadConfig(fullEnv).reviewFallbackModel, 'gemini-3.5-flash-lite');
 });
 
 test('REVIEW_FALLBACK_PROVIDER overrides the default and needs its key', () => {
