@@ -10,14 +10,8 @@ export type Issue = {
 };
 
 export type ReviewUsage = {
-  calls: number;
-  inputTokens: number;
-  outputTokens: number;
-  costUsd: number | null;
-  unpricedCalls: number;
-  modelMs: number;
-  runMs: number | null;
   models: string[];
+  runMs: number | null;
 };
 
 export type Review = {
@@ -85,25 +79,6 @@ export type Insights = {
     thumbsDown: number;
     resolved: number;
   };
-  usage: {
-    reviews: number;
-    calls: number;
-    failedCalls: number;
-    inputTokens: number;
-    outputTokens: number;
-    costUsd: number;
-    unpricedCalls: number;
-    byModel: Array<{
-      provider: string;
-      model: string;
-      calls: number;
-      inputTokens: number;
-      outputTokens: number;
-      costUsd: number | null;
-      avgLatencyMs: number;
-    }>;
-  };
-  daily: Array<{ date: string; calls: number; costUsd: number | null }>;
 };
 
 export type RepoConfig = {

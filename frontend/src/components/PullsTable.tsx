@@ -21,37 +21,37 @@ export default function PullsTable({ repoName, pulls }: { repoName: string; pull
       {pulls.map((pull) => {
         const at = pull.run?.finishedAt ?? pull.run?.queuedAt;
         return (
-          <li key={pull.prNumber} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4">
-            <div className="min-w-0 flex-1 basis-[260px]">
-              <p className="break-words text-[16px]">
-                <span className="font-mono text-[14px] text-[var(--muted)]">#{pull.prNumber}</span> {pull.title}
-              </p>
-              <p className="mt-1 text-[14px] text-[var(--muted)]">
-                {pull.author}
-                {at && ` · ${formatDistanceToNow(new Date(at), { addSuffix: true })}`}
-              </p>
-            </div>
-            <p className="flex items-center gap-2 text-[14px]">
-              <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: DOT[pull.run?.status ?? "done"] }} />
-              {runLabel(pull.run)}
+          <li key={pull.prNumber} className="px-5 py-4">
+            <p className="break-words text-[16px]">
+              {pull.title} <span className="font-mono text-[14px] text-[var(--muted)]">#{pull.prNumber}</span>
             </p>
-            <p className="text-[14px] text-[var(--muted)]">
-              {pull.findings} {pull.findings === 1 ? "finding" : "findings"}
+            <p className="mt-1 text-[14px] text-[var(--muted)]">
+              {pull.author}
+              {at && ` · ${formatDistanceToNow(new Date(at), { addSuffix: true })}`}
             </p>
-            <div className="flex gap-4 text-[14px]">
-              {pull.latestReviewId && (
-                <Link className="link inline-flex min-h-[44px] items-center underline underline-offset-4" href={`/dashboard/review/${pull.latestReviewId}`}>
-                  Open review
-                </Link>
-              )}
-              <a
-                className="link inline-flex min-h-[44px] items-center"
-                href={`https://github.com/${repoName}/pull/${pull.prNumber}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                GitHub
-              </a>
+            <div className="mt-1 flex flex-wrap items-center gap-x-5 text-[14px]">
+              <span className="flex items-center gap-2">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: DOT[pull.run?.status ?? "done"] }} />
+                {runLabel(pull.run)}
+              </span>
+              <span className="text-[var(--muted)]">
+                {pull.findings} {pull.findings === 1 ? "finding" : "findings"}
+              </span>
+              <span className="flex flex-1 justify-end gap-5">
+                {pull.latestReviewId && (
+                  <Link className="link inline-flex min-h-[44px] items-center underline underline-offset-4" href={`/dashboard/review/${pull.latestReviewId}`}>
+                    Open review
+                  </Link>
+                )}
+                <a
+                  className="link inline-flex min-h-[44px] items-center text-[var(--muted)]"
+                  href={`https://github.com/${repoName}/pull/${pull.prNumber}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub
+                </a>
+              </span>
             </div>
           </li>
         );

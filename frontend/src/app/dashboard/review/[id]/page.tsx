@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { format } from "date-fns";
 import DiffView, { Finding } from "@/components/DiffView";
 import PageHeading from "@/components/PageHeading";
-import { formatCost, formatDuration } from "@/lib/format";
+import SeverityBadges from "@/components/SeverityBadges";
+import { formatDuration } from "@/lib/format";
 import { useApi } from "@/lib/useApi";
 import type { Review, ReviewDiff } from "@/types";
 
@@ -15,7 +17,7 @@ export default function ReviewPage() {
   if (review.loading) return <p className="text-[16px] text-[var(--muted)]">Loading the review.</p>;
   if (!review.data) {
     return (
-      <PageHeading title={review.status === 404 ? "Review not found" : "The review did not load"} back={{ href: "/dashboard", label: "repositories" }}>
+      <PageHeading title={review.status === 404 ? "Review not found" : "The review did not load"} back={{ href: "/dashboard", label: "overview" }}>
         {review.status === 404 ? "It does not exist, or GitHub says you cannot read its repository." : "Refresh the page."}
       </PageHeading>
     );
@@ -48,6 +50,8 @@ function ReviewBody({ review }: { review: Review }) {
         </a>
       </PageHeading>
 
+      <OtherReviews review={review} />
+
       <section className="panel p-5">
         <h2 className="text-[20px] font-medium">Summary</h2>
         <p className="mt-2 max-w-[70ch] whitespace-pre-wrap break-words text-[16px] leading-[1.6]">
@@ -57,7 +61,10 @@ function ReviewBody({ review }: { review: Review }) {
       </section>
 
       <section className="grid gap-4">
-        <h2 className="text-[24px] font-medium">Findings · {review.issues.length}</h2>
+        <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+          <h2 className="text-[24px] font-medium">Findings · {review.issues.length}</h2>
+          {review.issues.length > 0 && <SeverityBadges issues={review.issues} />}
+        </div>
         {review.issues.length === 0 && <p className="text-[16px]">No new findings in this review.</p>}
         {diff.loading && review.issues.length > 0 && <p className="text-[16px] text-[var(--muted)]">Fetching the diff from GitHub.</p>}
         {!diff.loading && !diff.data?.available && (
@@ -86,22 +93,31 @@ function ReviewBody({ review }: { review: Review }) {
   );
 }
 
+/** Each push gets its own review, with only the findings that were new then. */
+function OtherReviews({ review }: { review: Review }) {
+  const all = useApi<Review[]>(`/api/reviews?repo=${encodeURIComponent(review.repoName)}`);
+  const others = all.data?.filter((other) => other.prNumber === review.prNumber && other.id !== review.id) ?? [];
+  if (others.length === 0) return null;
+
+  return (
+    <nav aria-label="Other reviews of this pull request" className="flex flex-wrap items-center gap-x-5 text-[14px]">
+      <span className="text-[var(--muted)]">Other reviews of this pull request:</span>
+      {others.map((other) => (
+        <Link key={other.id} href={`/dashboard/review/${other.id}`} className="link inline-flex min-h-[44px] items-center underline underline-offset-4">
+          {other.commitSha?.slice(0, 7) ?? format(new Date(other.createdAt), "d MMM")} ({other.issueCount}{" "}
+          {other.issueCount === 1 ? "finding" : "findings"})
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 function Usage({ usage }: { usage: Review["usage"] }) {
   if (!usage) return null;
-  const facts = [
-    { label: "Model", value: usage.models.join(", ") },
-    { label: "Tokens in / out", value: `${usage.inputTokens.toLocaleString("en-US")} / ${usage.outputTokens.toLocaleString("en-US")}` },
-    { label: "Run time", value: formatDuration(usage.runMs) },
-    { label: "Cost at list price", value: formatCost(usage.costUsd) },
-  ];
   return (
-    <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-4 md:grid-cols-4">
-      {facts.map((fact) => (
-        <div key={fact.label} className="min-w-0">
-          <dt className="text-[14px] text-[var(--muted)]">{fact.label}</dt>
-          <dd className="mt-1 break-words font-mono text-[14px]">{fact.value}</dd>
-        </div>
-      ))}
-    </dl>
+    <p className="mt-4 break-words border-t border-[var(--line)] pt-3 font-mono text-[13px] text-[var(--muted)]">
+      {usage.models.join(", ")}
+      {usage.runMs !== null && ` · ${formatDuration(usage.runMs)}`}
+    </p>
   );
 }

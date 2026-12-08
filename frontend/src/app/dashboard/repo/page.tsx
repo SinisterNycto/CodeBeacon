@@ -1,22 +1,23 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import Insights from "@/components/Insights";
+import Acceptance from "@/components/Acceptance";
 import PageHeading from "@/components/PageHeading";
 import PullsTable from "@/components/PullsTable";
 import RepoConfig from "@/components/RepoConfig";
 import { useApi } from "@/lib/useApi";
-import type { Pull } from "@/types";
+import type { Insights, Pull } from "@/types";
 
-const BACK = { href: "/dashboard", label: "repositories" };
+const BACK = { href: "/dashboard", label: "overview" };
 
 const inProgress = (pulls: Pull[]) => pulls.some((pull) => pull.run?.status === "queued" || pull.run?.status === "running");
 
 function Repository() {
   const name = useSearchParams().get("name") ?? "";
-  const pulls = useApi<Pull[]>(`/api/pulls?repo=${encodeURIComponent(name)}`, inProgress);
-  const [refreshed, setRefreshed] = useState(0);
+  const query = `repo=${encodeURIComponent(name)}`;
+  const pulls = useApi<Pull[]>(`/api/pulls?${query}`, inProgress);
+  const insights = useApi<Insights>(`/api/insights?${query}`);
 
   if (pulls.status === 404) {
     return (
@@ -28,24 +29,26 @@ function Repository() {
 
   const refresh = () => {
     pulls.reload();
-    setRefreshed((value) => value + 1);
+    insights.reload();
   };
 
   return (
     <>
       <PageHeading title={name} back={BACK} onRefresh={refresh} />
-      <section>
-        <h2 className="mb-4 text-[24px] font-medium">Pull requests</h2>
-        {pulls.loading && <p className="text-[16px] text-[var(--muted)]">Loading pull requests.</p>}
-        {pulls.failed && <p className="panel p-6 text-[16px]">Pull requests did not load. Refresh the page.</p>}
-        {pulls.data && <PullsTable repoName={name} pulls={pulls.data} />}
-      </section>
-      {pulls.data && (
-        <>
-          <Insights key={`insights-${refreshed}`} repo={name} />
-          <RepoConfig key={`config-${refreshed}`} repo={name} />
-        </>
-      )}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <section className="min-w-0">
+          <h2 className="mb-3 text-[20px] font-medium">Pull requests</h2>
+          {pulls.loading && <p className="text-[16px] text-[var(--muted)]">Loading pull requests.</p>}
+          {pulls.failed && <p className="panel p-5 text-[16px]">Pull requests did not load. Press Refresh.</p>}
+          {pulls.data && <PullsTable repoName={name} pulls={pulls.data} />}
+        </section>
+        {pulls.data && (
+          <aside className="grid min-w-0 gap-4 lg:mt-10">
+            {insights.data && <Acceptance feedback={insights.data.feedback} />}
+            <RepoConfig repo={name} />
+          </aside>
+        )}
+      </div>
     </>
   );
 }

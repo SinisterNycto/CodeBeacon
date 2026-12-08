@@ -8,7 +8,7 @@ export default function RepoConfig({ repo }: { repo: string }) {
 
   return (
     <section className="panel p-5">
-      <h2 className="text-[20px] font-medium">Review settings</h2>
+      <h2 className="text-[16px] font-medium">Review settings</h2>
       {loading && <p className="mt-3 text-[16px] text-[var(--muted)]">Reading the config.</p>}
       {!loading && !data && <p className="mt-3 text-[16px]">GitHub did not return the config. Refresh the page.</p>}
       {data && <Settings repo={repo} data={data} />}
@@ -30,7 +30,7 @@ function Settings({ repo, data }: { repo: string; data: RepoConfigData }) {
           ? `From ${path} on the default branch. A review reads the file from the pull request's base commit.`
           : `No ${path} on the default branch, or CodeBeacon cannot read it. These are the defaults.`}
       </p>
-      <dl className="mt-4 grid gap-4 md:grid-cols-2">
+      <dl className="mt-4 grid gap-4">
         <div>
           <dt className="text-[14px] text-[var(--muted)]">Lowest severity reported</dt>
           <dd className="mt-1 text-[16px]">{config.severityThreshold}</dd>

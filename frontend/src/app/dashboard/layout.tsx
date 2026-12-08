@@ -68,7 +68,7 @@ export default function DashboardLayout({ children }: Readonly<{ children: React
 
       <main className="mx-auto flex max-w-[1200px] flex-col gap-8 px-6 py-10">
         {isLoaded && !isSignedIn && <p className="text-[16px]">Sign in with GitHub to load reviews.</p>}
-        {isSignedIn && account === "loading" && <p className="text-[16px] text-[var(--muted)]">Loading your account.</p>}
+        {(!isLoaded || (isSignedIn && account === "loading")) && <p className="text-[16px] text-[var(--muted)]">Loading your account.</p>}
         {isSignedIn && account === "not_linked" && (
           <section className="panel p-6">
             <h1 className="text-[24px] font-medium">Connect GitHub</h1>
