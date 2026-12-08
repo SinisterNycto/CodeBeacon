@@ -10,6 +10,7 @@
 :root {
   --bg: #eef0f3;
   --surface: #e2e5ea;
+  --band: #d7dbe2;
   --ink: #0b0c0e;
   --muted: #5d6470;
   --line: rgba(11, 12, 14, 0.12);
@@ -22,6 +23,7 @@
 .dark {
   --bg: #0b0c0e;
   --surface: #17181a;
+  --band: #23262c;
   --ink: #eef0f3;
   --muted: #8e8f92;
   --line: rgba(238, 240, 243, 0.14);
@@ -121,6 +123,92 @@ input:focus-visible {
 .link:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+.review-reading,
+.review-posted {
+  position: absolute;
+  inset: 0;
+  white-space: nowrap;
+}
+
+.review-posted {
+  opacity: 0;
+}
+
+.review-window.is-playing .review-line,
+.review-window.is-playing .review-comment,
+.review-window.is-playing .review-reading,
+.review-window.is-playing .review-posted {
+  animation-duration: 8s;
+  animation-timing-function: ease;
+  animation-iteration-count: infinite;
+}
+
+.review-window.is-playing .review-line-1 { animation-name: review-line-1; }
+.review-window.is-playing .review-line-2 { animation-name: review-line-2; }
+.review-window.is-playing .review-line-3 { animation-name: review-line-3; }
+.review-window.is-playing .review-line-4 { animation-name: review-line-4; }
+.review-window.is-playing .review-line-5 { animation-name: review-line-5; }
+.review-window.is-playing .review-comment { animation-name: review-comment; }
+.review-window.is-playing .review-reading { animation-name: review-reading; }
+.review-window.is-playing .review-posted { animation-name: review-posted; }
+
+@keyframes review-line-1 {
+  0%, 4% { opacity: 0; transform: translateY(6px); }
+  10%, 82% { opacity: 1; transform: none; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes review-line-2 {
+  0%, 10% { opacity: 0; transform: translateY(6px); }
+  16%, 82% { opacity: 1; transform: none; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes review-line-3 {
+  0%, 16% { opacity: 0; transform: translateY(6px); }
+  22%, 82% { opacity: 1; transform: none; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes review-line-4 {
+  0%, 20% { opacity: 0; transform: translateY(6px); }
+  26%, 82% { opacity: 1; transform: none; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes review-line-5 {
+  0%, 24% { opacity: 0; transform: translateY(6px); }
+  30%, 82% { opacity: 1; transform: none; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes review-comment {
+  0%, 28% { opacity: 0; transform: translateY(8px); }
+  36%, 82% { opacity: 1; transform: none; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes review-reading {
+  0%, 24% { opacity: 1; }
+  32%, 100% { opacity: 0; }
+}
+@keyframes review-posted {
+  0%, 30% { opacity: 0; }
+  38%, 82% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-window.is-playing .review-line,
+  .review-window.is-playing .review-comment,
+  .review-window.is-playing .review-reading,
+  .review-window.is-playing .review-posted {
+    animation: none;
+  }
+
+  .review-reading {
+    opacity: 0;
+  }
+
+  .review-posted {
+    opacity: 1;
+  }
 }
 
 .field {

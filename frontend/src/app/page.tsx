@@ -83,7 +83,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="runs" className="px-6 py-24">
+        <section id="runs" className="bg-[var(--band)] px-6 py-24">
           <div className="mx-auto grid max-w-[1200px] gap-12 md:grid-cols-[0.8fr_1.2fr]">
             <div>
               <h2 className="text-[32px] font-medium tracking-[-0.03em] md:text-[40px]">How a run works</h2>
@@ -178,7 +178,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-[var(--line)] px-6 py-16">
+      <footer className="border-t border-[var(--line)] bg-[var(--surface)] px-6 py-16">
         <div className="mx-auto flex max-w-[1200px] flex-col items-start gap-8">
           <p className="max-w-[16ch] text-[40px] font-medium leading-[1.05] tracking-[-0.04em]">
             Install it on a repository.
@@ -198,20 +198,23 @@ export default function LandingPage() {
 
 function ReviewWindow() {
   return (
-    <div className="w-full rounded-[12px] border border-[var(--line)] bg-white text-left text-[14px] text-[#0b0c0e] dark:bg-[#17181a] dark:text-[#eef0f3]">
-      <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
+    <div className="review-window is-playing w-full rounded-[12px] border border-[var(--line)] bg-white text-left text-[14px] text-[#0b0c0e] dark:bg-[#17181a] dark:text-[#eef0f3]">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] px-4 py-3">
         <p className="font-mono text-[13px]">src/auth/session.ts</p>
-        <p className="text-[13px] text-[var(--muted)]">Comment</p>
+        <p className="review-status relative h-5 min-w-[9.5rem] text-right text-[13px] text-[var(--muted)]">
+          <span className="review-reading">Reading the patch</span>
+          <span className="review-posted">Comment posted</span>
+        </p>
       </div>
       <div className="grid md:grid-cols-[1.2fr_0.8fr]">
         <pre className="overflow-hidden px-4 py-4 font-mono text-[13px] leading-7">
-          <div className="px-2 text-[var(--muted)]">  const token = readCookie(req);</div>
-          <div className="bg-[var(--removed)] px-2">- if (!token) return null;</div>
-          <div className="bg-[var(--added)] px-2">+ if (!token || token.length &lt; 20) return null;</div>
-          <div className="px-2 text-[var(--muted)]">  return verify(token);</div>
-          <div className="px-2 text-[var(--muted)]">{"}"}</div>
+          <div className="review-line review-line-1 px-2 text-[var(--muted)]">  const token = readCookie(req);</div>
+          <div className="review-line review-line-2 bg-[var(--removed)] px-2">- if (!token) return null;</div>
+          <div className="review-line review-line-3 bg-[var(--added)] px-2">+ if (!token || token.length &lt; 20) return null;</div>
+          <div className="review-line review-line-4 px-2 text-[var(--muted)]">  return verify(token);</div>
+          <div className="review-line review-line-5 px-2 text-[var(--muted)]">{"}"}</div>
         </pre>
-        <div className="border-t border-[var(--line)] px-4 py-4 md:border-t-0 md:border-l">
+        <div className="review-comment border-t border-[var(--line)] px-4 py-4 md:border-t-0 md:border-l">
           <p className="text-[13px] text-[var(--muted)]">codebeacon</p>
           <p className="mt-2 leading-6">A cookie shorter than 20 characters still reaches verify.</p>
         </div>
