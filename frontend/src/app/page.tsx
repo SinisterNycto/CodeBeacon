@@ -235,12 +235,8 @@ export default function LandingPage() {
 function ReviewWindow() {
   return (
     <div className="review-window is-playing w-full rounded-[12px] border border-[var(--line)] bg-white text-left text-[14px] text-[#0b0c0e] dark:bg-[#17181a] dark:text-[#eef0f3]">
-      <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] px-4 py-3">
+      <div className="border-b border-[var(--line)] px-4 py-3">
         <p className="font-mono text-[13px]">src/auth/session.ts</p>
-        <p className="review-status relative h-5 min-w-[9.5rem] text-right text-[13px] text-[var(--muted)]">
-          <span className="review-reading">Reading the patch</span>
-          <span className="review-posted">Comment posted</span>
-        </p>
       </div>
       <div className="grid md:grid-cols-[1.2fr_0.8fr]">
         <pre className="overflow-hidden px-4 py-4 font-mono text-[13px] leading-7">
