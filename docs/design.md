@@ -434,6 +434,10 @@ being cut off at the cap, which could drop the change itself.
   on. With several instances each would keep its own counts, and the limiter
   would need a shared store (Postgres or Redis). The queue itself is already
   safe to run on several instances.
+- **A sleeping host loses webhooks.** GitHub gives up after 10 seconds and
+  does not redeliver. A free host that stops idle services takes longer than
+  that to wake, so the delivery that wakes it is lost unless someone
+  redelivers it or asks again with `@codebeacon review`.
 - **A retry redoes the model work.** Per-file results aren't kept between
   attempts, so a 429 on the last file reviews every file again on retry.
   Publishing is idempotent, so nothing is posted twice, but the tokens are

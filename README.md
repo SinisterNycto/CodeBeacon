@@ -1,85 +1,67 @@
-### CodeBeacon
-> A GitHub App that reviews pull requests with a language model (Groq-hosted gpt-oss or Gemini). When a PR is opened, it reviews each changed file, posts inline comments, and records the review on a dashboard.
+# CodeBeacon
 
-## 1. Features
-* Automatically reviews new Pull Requests in your GitHub repository.
-* Posts an overall summary as a PR comment.
-* Posts specific, line-by-line inline code comments for bugs, security risks, bad practices, and performance issues.
-* Live dashboard showing all historical reviews, categorized by severity (Critical, Warning, Suggestion).
-* Auto-refreshing UI to see reviews as they come in.
+A GitHub App that reviews pull requests with a language model. It comments on the lines it has doubts about, keeps one summary up to date as you push, and shows every review on a dashboard.
 
-## 2. Architecture
-The application follows a robust 3-layer architecture. A Node.js backend acts as a GitHub App webhook receiver, securely processing payloads. It communicates with a model API (Gemini or Groq) to analyze the PR diff and stores the results in a PostgreSQL database via Prisma. Finally, a separate Next.js frontend dashboard fetches and visualizes these reviews in real-time.
+**Live:** [code-beacon.vercel.app](https://code-beacon.vercel.app)
 
-## 3. Tech Stack
+How good is it? On 50 real bugs put back into open-source projects, the recommended setup flagged the bug in 45. It also flagged something in 23 of the 50 *correct* fixes. Both numbers matter, and [the benchmark](#how-well-it-works) reports both.
+
+## What it does
+
+- Reviews a pull request when it is opened, pushed to or marked ready. Drafts are left alone.
+- Reads one file at a time, with the surrounding code, and skips lockfiles, generated and vendored files.
+- Posts inline comments, a check run and a single summary comment that it edits instead of reposting.
+- After a push, reviews only what changed since the last review and does not repeat what it already said.
+- Runs a full review on demand: comment `@codebeacon review` (repository owners, members and collaborators).
+- Takes per-repository settings from [`.codebeacon.yml`](.codebeacon.example.yml): ignored paths, extra rules, a severity threshold.
+- Turns 👍, 👎 and resolved threads on its comments into an acceptance rate.
+- Shows the repositories you can read, their pull requests, the status of each run and every review next to its diff.
+- Optionally emails a pull request's author about critical findings.
+
+It only ever comments. It never approves, requests changes or fails a check, so it cannot block or unblock a merge.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    GH[GitHub]
+    subgraph backend [Backend: Express + TypeScript]
+        WH[Webhook handler]
+        W[Review worker]
+        API[Dashboard API]
+    end
+    DB[(Postgres<br/>data + job queue)]
+    LLM[Groq / Gemini]
+    UI[Next.js dashboard]
+    Clerk[Clerk<br/>GitHub sign-in]
+
+    GH -- signed webhook --> WH
+    WH -- run + job, one transaction --> DB
+    DB --> W
+    W -- one call per file --> LLM
+    W -- inline comments, check run, summary --> GH
+    W --> DB
+    UI -- session token --> API
+    UI --- Clerk
+    API --> DB
+    API -- may this user read this repo? --> GH
+```
+
+The webhook handler only verifies the signature, records the work and answers. The review happens in a worker, so a slow model never times out GitHub, and a crash or deploy does not lose a review that was accepted.
 
 | Layer | Technology |
 | --- | --- |
-| **Frontend** | Next.js 14 (App Router), TypeScript, Tailwind CSS |
-| **Backend** | Node.js, Express, `express-async-errors` |
-| **AI** | Google Gemini (`@google/genai`) or Groq (gpt-oss), chosen by `MODEL_PROVIDER` |
-| **Database** | PostgreSQL, Prisma ORM |
-| **GitHub Integration** | GitHub Apps API, Octokit (`@octokit/app`, `@octokit/rest`) |
-| **Deployment** | Docker, Docker Compose, GitHub Actions |
+| Backend | Node.js 22, TypeScript, Express, Octokit |
+| Queue | [pg-boss](https://github.com/timgit/pg-boss), in the same Postgres |
+| Database | PostgreSQL, Prisma migrations |
+| Models | Groq (`gpt-oss`) or Google Gemini, each able to cover for the other |
+| Frontend | Next.js 16 (App Router), React 19, Tailwind CSS |
+| Sign-in | Clerk with GitHub |
+| Tooling | `node:test`, GitHub Actions, Docker Compose |
 
-## 4. Setup & Running locally
+## How well it works
 
-### Prerequisites
-* Node.js v18+ (if running manually)
-* Docker and Docker Compose (if running via Docker container)
-
-### Steps
-1. Clone the repository:
-   ```bash
-   git clone <repo-url>
-   cd <repo-dir>
-   ```
-
-2. Set up environment variables:
-   ```bash
-   cp .env.example .env
-   # Edit .env and fill in your Gemini or Groq API key, GitHub App credentials, etc.
-   ```
-
-3. Run the application:
-
-**Option A: Using Docker (Recommended)**
-   ```bash
-   docker-compose up --build
-   ```
-
-**Option B: Running Manually (Without Docker)**
-   Requires Node.js v18+ installed.
-   ```bash
-   # Terminal 1: Start Backend
-   cd backend
-   npm install
-   npm run dev
-
-   # Terminal 2: Start Frontend
-   cd frontend
-   npm install
-   npm run dev
-   ```
-
-4. The backend will be available at `http://localhost:3001` and the frontend dashboard at `http://localhost:3000`. Set your GitHub App's webhook URL to `http://your-ngrok-url/api/webhook`.
-
-## 5. How it works
-1. **PR opened:** A developer opens a Pull Request on a repository where the GitHub App is installed.
-2. **Webhook fires:** GitHub sends a `pull_request` event payload to the Node.js backend. The backend immediately responds with HTTP 200 to prevent timeouts.
-3. **Model reviews:** The backend fetches the PR diff via Octokit and sends it to the model API, asking for a structured JSON code review.
-4. **Comments posted + dashboard updated:** The backend uses Octokit to post the summary and inline comments back to the PR on GitHub, and then saves the review to the PostgreSQL database which updates the Next.js dashboard.
-
-### Configure a repository
-Add a `.codebeacon.yml` to the default branch to ignore paths, add review rules, set a severity threshold or turn inline comments off. See [`.codebeacon.example.yml`](.codebeacon.example.yml). Comment `@codebeacon review` on a pull request (with write access) to ask for a full review at any time. How the engine works is in [`docs/design.md`](docs/design.md).
-
-### Feedback and cost
-CodeBeacon reads the thumbs-up and thumbs-down reactions and the resolved state of its own inline comments, and turns them into an acceptance rate. The acceptance rate is on the dashboard. It also records the tokens, latency and estimated list-price cost of every model call in the database, for whoever runs the service; users are not shown cost. How it works is in [`docs/design.md`](docs/design.md).
-
-Subscribing the GitHub App to the optional "Pull request review thread" event makes resolved state update as soon as a thread is resolved or reopened. Without it, resolved state is picked up at the next review or when the PR closes.
-
-## 6. Evaluation
-How often does the reviewer catch a real bug? The benchmark in [`backend/eval`](backend/eval/README.md) takes 50 real bug fixes from open-source Python and JavaScript projects (from the BugsInPy and BugsJS datasets), reverses each one into a pull request that puts the bug back, and checks whether the review points at the lines the fix changed (within 3 lines).
+The benchmark in [`backend/eval`](backend/eval/README.md) takes 50 real bug fixes from open-source Python and JavaScript projects (the BugsInPy and BugsJS datasets) and reverses each into a pull request that puts the bug back. A bug counts as caught when a finding lands within 3 lines of what the fix changed. Each original, correct fix is reviewed too, to count false alarms. It runs the same review code as production.
 
 <!-- eval:start -->
 | Model | Prompt | Cases | Recall | Clean fix flagged | Net recall | Precision | FP / case | Recall (warning+) | Clean fix flagged (warning+) | Net recall (warning+) | Unreadable files | Tokens in / out |
@@ -94,45 +76,109 @@ How often does the reviewer catch a real bug? The benchmark in [`backend/eval`](
 | `openai/gpt-oss-120b` | default | 50 | 98% (49/50) | 80% (40/50) | 20% (10/50) | 99% (77/78) | 0.0 | 98% (49/50) | 80% (40/50) | 20% (10/50) | 0 | 211.2k / 78.5k |
 <!-- eval:end -->
 
-**Note:** since 2026-12-01 Google serves requests for `gemini-2.5-flash` with `gemini-3.5-flash-lite` ([deprecations](https://ai.google.dev/gemini-api/docs/deprecations)). The `gemini-2.5-flash` row was measured before that and cannot be reproduced live: the same id now returns the model in the `gemini-3.5-flash-lite` row.
+- **Recall**: bugs with at least one finding on them.
+- **Clean fix flagged**: correct fixes that still drew a finding on the changed lines, a false alarm.
+- **Net recall**: bug caught *and* fix left alone. This is the number to compare rows by.
+- **Precision** is a lower bound: a finding that misses the planted bug can still be a real problem.
+- **warning+** counts only `critical` and `warning` findings.
 
-*Recall*: share of the 50 bugs with at least one finding on the bug. *Clean fix flagged*: each case is also reviewed as its original, correct fix; this is the share of fixes that drew a finding on the lines the fix wrote, a false alarm. *Net recall*: share of cases where the bug was caught and the fix left alone, the number to compare models by. *Precision*: share of findings that are on the bug; it is a lower bound, because a finding that misses the planted bug can still be a real problem. *FP / case*: findings that miss, per case. The *warning+* columns count only `critical` and `warning` findings, what a repo with `severity_threshold: warning` sees. One run per row at temperature 0, so a difference of a case or two is noise; the models may also have seen these well-known fixes in training.
+One run per row at temperature 0, so a difference of a case or two is noise. These are well-known fixes that a model may have seen in training. Google has served `gemini-2.5-flash` with `gemini-3.5-flash-lite` since 2026-12-01 ([deprecations](https://ai.google.dev/gemini-api/docs/deprecations)), so the top row was true when measured and cannot be reproduced now.
 
-**What the numbers say**
+**What the numbers changed**
 
-- Recall alone is misleading. `gpt-oss-120b` with the default prompt found 49 of 50 bugs, but also flagged 40 of the 50 correct fixes.
-- Asking for confident defects only (the `focused` prompt) cut its false alarms from 80% to 46% and lost 4 bugs.
-- `gemini-3.5-flash-lite` is the quietest reviewer here: it flagged 8 of the 50 correct fixes, but caught only 29 bugs against 45 for `gpt-oss-120b` with the same prompt. Its net recall (48% against 52%) is two cases behind, which is within the noise.
-- The old `gemini-2.5-flash` scored highest (68% net recall), but that model is no longer served under that id.
-- Checking each finding with a second model call (`focused + verify`) took `gpt-oss-120b` from 52% to 62% net recall: false alarms fell from 23 to 15, but 5 real catches were lost with them. It costs about 50% more tokens.
-- Letting that second check search the repository first did not help (60%, at about 3.4 times the tokens of no check). It dropped fewer correct fixes into false alarms and threw out more real bugs, so it is not used.
-- No row is free of false alarms: the lowest still flagged 8 of the 50 correct fixes.
+- Recall alone is misleading. `gpt-oss-120b` with the first prompt found 49 of 50 bugs and flagged 40 of the 50 correct fixes. Asking for confident defects only (`focused`) cut false alarms to 23 and lost 4 bugs.
+- A second model call that confirms each finding raised net recall from 52% to 62%, for about 50% more tokens. It is available as `REVIEW_VERIFY=single`, off by default.
+- Letting that second call search the repository (read files, grep, find references) scored 60% at about 3.4 times the tokens of no check. It was not worth it, so CodeBeacon is not an agent.
 
-**What to run:** `MODEL_PROVIDER=groq` and `REVIEW_PROMPT=focused` with both keys set, so that `gemini-3.5-flash-lite`, the default Gemini fallback, covers for Groq. A review served by the fallback will raise fewer findings and miss more bugs than one from `gpt-oss-120b`. On the free tier it answered all 108 requests of its benchmark run without hitting a daily limit. A paid Gemini key is no reason to switch the primary: `gemini-3.5-flash-lite` did not beat `gpt-oss-120b`, and the default Gemini primary (`gemini-3.8-flash`) has not been measured.
+**Recommended settings:** `MODEL_PROVIDER=groq` and `REVIEW_PROMPT=focused` with both API keys set, so `gemini-3.5-flash-lite` takes over when Groq is out of quota. A review from the fallback raises fewer findings and misses more bugs.
 
-**Second check (off by default):** `REVIEW_VERIFY=single` asks the model to confirm each finding before it is posted, and the summary comment says how many were dropped. It trades some real catches for fewer false alarms, and adds one model call per finding, which matters on free daily limits. If the check itself fails, the finding is posted.
-
-Run it yourself with a Groq key in `backend/.env` (on the free tier a full row takes a day or more; the same command resumes where it stopped):
+Every model answer is cached in `backend/eval/cache`, so rerunning a row costs nothing and CI checks a five-case sample with no key:
 
 ```bash
-cd backend
-npm run eval -- --model openai/gpt-oss-120b --prompt all --control
+cd backend && npm run eval -- --smoke
 ```
 
-Every model answer is cached in `backend/eval/cache`, so rerunning a row is free and CI replays a five-case smoke eval with no key (`npm run eval -- --smoke`).
+## Design decisions and trade-offs
 
-## 7. Future Improvements
-* Implement RAG (Retrieval-Augmented Generation) for full repository context awareness beyond single-file diffs
-* Integrate Slack webhooks for team-wide critical issue notifications
-* Fine-tuned model on company-specific coding standards
-* Redis job queue for handling high webhook volume without blocking
+| Decision | Why | What it costs |
+| --- | --- | --- |
+| Job queue in Postgres (pg-boss), not Redis | One thing to run. The run and its job are written in one transaction, so neither exists without the other. | Throughput is bounded by the database; fine at this size. |
+| The queue barely polls | A serverless database can sleep between reviews; the worker is woken in process. | A job left over from a restart can wait 10 minutes. |
+| Duplicate and daily-cap checks under a per-installation lock | A burst of webhooks cannot review a commit twice or overshoot the cap. | Deliveries for one installation are admitted one at a time. |
+| One model call per file, with context | Cites real line numbers, and one unreadable answer does not lose the rest. | No view across files; a retry redoes every call. |
+| Findings recognised by file, line content and wording | The model rewords itself between runs; this survives lines moving. | A heuristic: it can merge two similar findings or let a reworded one through. |
+| Repository settings read from the base commit | A pull request cannot loosen its own review. | Changing settings takes effect after merge. |
+| Identity from GitHub sign-in, access from GitHub's permission check | Nobody can type someone else's username and read their reviews. Fails closed. | An API call per repository, cached for 10 minutes. |
+| Feedback synced on events, not on a timer | GitHub sends no webhook for reactions, and polling would keep the database awake. | A late reaction is counted at the next review or close. |
+| Diffs fetched from GitHub when viewed | No source code is stored. | A force-pushed commit may no longer have a diff to show. |
 
-## 8. Known Limitations
+The code under review is written by whoever opened the pull request, so it is treated as untrusted input: it is fenced off in the prompt, mentions in the model's answer are defused before posting, and the bot's only power is to comment.
 
-**1. Third-Party AI Data Privacy**
-For this portfolio project, the backend is integrated with the public Google Gemini API. In a true enterprise environment, sending proprietary corporate code to a public consumer LLM is a strict security violation. 
-* *Enterprise Fix:* To deploy this for an enterprise, the public Gemini API endpoint would be swapped for a Zero-Retention Enterprise API (like Azure OpenAI or Google Cloud Vertex AI) or an on-premise open-source model (like Llama 3) to guarantee strict SOC2 and data privacy compliance.
+The reasoning in full is in [`docs/design.md`](docs/design.md).
 
-**2. Email Delivery Sandbox**
-The critical alert email system utilizes the Resend API. To comply with strict anti-spam laws, modern email providers require verified custom domains with configured DNS records (SPF, DKIM, DMARC) to send emails to arbitrary users. 
-* *Enterprise Fix:* Because this project operates without a paid custom domain, the Resend API runs in "Sandbox Mode", strictly limiting outbound alerts to the verified developer email address. In a production environment, this limitation is resolved purely through DNS infrastructure configuration, requiring zero code changes.
+## Run it locally
+
+You need Node.js 22.12 or newer (or Docker), a [Groq](https://console.groq.com) or [Gemini](https://aistudio.google.com) API key, a Clerk application and a GitHub App.
+
+**1. Clerk:** create an application and turn on GitHub as a sign-in method. Copy its publishable and secret keys.
+
+**2. GitHub App:** [register one](https://github.com/settings/apps/new) with:
+
+- Repository permissions: *Pull requests* read and write, *Issues* read and write, *Checks* read and write, *Contents* read-only.
+- Events: *Pull request* and *Issue comment*. Add *Pull request review thread* to update resolved state at once.
+- A webhook secret, and a webhook URL that reaches your machine, such as a [smee.io](https://smee.io) or ngrok tunnel ending in `/api/webhook`.
+
+Generate a private key and install the app on a test repository.
+
+**3. Start it with Docker:**
+
+```bash
+git clone https://github.com/SinisterNycto/CodeBeacon.git
+cd CodeBeacon
+cp .env.example .env   # fill in the keys
+docker compose up --build
+```
+
+**Or without Docker**, with a local PostgreSQL. [`.env.example`](.env.example) explains every setting: its backend part goes in `backend/.env`, its frontend part in `frontend/.env.local`.
+
+```bash
+cd backend && npm install && npx prisma migrate deploy && npm run dev
+```
+
+```bash
+cd frontend && npm install && npm run dev
+```
+
+Run the two in separate terminals. The dashboard is at `http://localhost:3000` and the backend at `http://localhost:3001`.
+
+**Tests**
+
+```bash
+cd backend && npm run typecheck && npm test
+```
+
+```bash
+cd frontend && npm run lint && npm test
+```
+
+Set `TEST_DATABASE_URL` to an empty, migrated database to include the backend's Postgres and queue tests, as CI does.
+
+## Known limits
+
+- **Your code is sent to the model provider.** Don't install it on code you may not share with Groq or Google under their terms.
+- **False alarms are common**, as the benchmark shows. Treat a comment as a question, not a verdict.
+- **A sleeping host loses webhooks.** On a free tier that stops idle services, a delivery that arrives while it wakes up times out, and GitHub does not resend it. Comment `@codebeacon review` to ask again.
+- **One backend instance.** Rate limits and the identity cache live in memory.
+- **Email alerts** need a domain verified with Resend to reach anyone but the account owner.
+- **The hosted demo uses a Clerk development instance**, which is capped at 100 users.
+
+More in [`docs/design.md`](docs/design.md#known-limits).
+
+## Repository layout
+
+| Path | What is there |
+| --- | --- |
+| `backend/src` | Webhook, queue and worker, review engine, model providers, dashboard API |
+| `backend/eval` | The benchmark, its recorded answers and results |
+| `frontend/src` | Landing page and dashboard |
+| `docs` | [Design notes](docs/design.md), [migrations](docs/migrations.md), [deploying](docs/deploy.md), [roadmap](docs/roadmap.md) and phase plans |
