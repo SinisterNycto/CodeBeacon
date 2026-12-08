@@ -21,6 +21,7 @@
   --critical: #b42318;
   --warning: #b45309;
   --suggestion: #1f2de6;
+  --good: #15803d;
 }
 
 .dark {
@@ -37,6 +38,7 @@
   --critical: #f97066;
   --warning: #fdb022;
   --suggestion: #8098f9;
+  --good: #4ade80;
 }
 
 body {
@@ -114,6 +116,27 @@ input:focus-visible {
 .panel {
   background: var(--surface);
   border-radius: 8px;
+}
+
+.card-link {
+  transition: transform 150ms ease;
+}
+
+.card-link:hover {
+  transform: translateY(-2px);
+}
+
+.card-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-link,
+  .card-link:hover {
+    transform: none;
+    transition: none;
+  }
 }
 
 .link {
