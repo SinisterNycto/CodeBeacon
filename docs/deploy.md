@@ -10,7 +10,7 @@ order. Expect the bot to be offline between steps 2 and 5.
 | --- | --- | --- |
 | Database | A new Neon project in a US region. Nothing old to migrate, and rolling back is easy. Old review history is left behind. | Keep the existing database and its history (step 3b). |
 | Sign-in | Keep the Clerk development instance (100 users at most). | A Clerk production instance, which needs a domain you own: `*.vercel.app` will not do. |
-| Sleeping backend | Ping it so it stays awake (step 8). | A paid Render instance, or accept lost webhooks after quiet spells. |
+| Sleeping backend | Decided: a free Render instance, pinged by cron-job.org so it stays awake (step 8). | A paid Render instance. |
 
 ## 1. Push and let CI run
 
@@ -56,6 +56,7 @@ Environment variables:
 | `MODEL_PROVIDER` | `groq` |
 | `REVIEW_PROMPT` | `focused` |
 | `GROQ_API_KEY`, `GEMINI_API_KEY` | both, so each covers for the other |
+| `QUEUE_POLL_INTERVAL_SECONDS` | `3600`, so an always-awake backend lets Neon sleep (step 8) |
 | `RESEND_API_KEY` | only if you want alert emails |
 
 Do not set `PORT`; Render does. Optional settings are in
@@ -88,14 +89,21 @@ Mark the pull request ready and merge it. Vercel deploys the new frontend from
 ## 8. Keep it awake
 
 A free Render service stops after 15 minutes without traffic and takes about a
-minute to wake. GitHub waits 10 seconds and does not resend. Either:
+minute to wake. GitHub waits 10 seconds and does not resend. In cron-job.org,
+edit the existing job:
 
-- point an uptime monitor at `/healthz` every 10 minutes (one always-on service
-  fits in the free monthly hours, with little to spare), or
-- use a paid instance.
+- URL: `https://<service>.onrender.com/healthz`. The new backend answers 404 at
+  `/`, and cron-job.org disables a job that keeps failing.
+- Schedule: every 10 minutes. (Every 14 works, with one minute to spare.)
 
-An awake backend runs its queue housekeeping every 15 minutes, which wakes
-Neon. Watch Neon's compute usage during the first week.
+One always-on service uses 744 of the 750 free hours in a long month, so it
+must be the only free service running.
+
+An awake backend also wakes Neon, whose free plan allows 100 compute hours a
+month (about 13 hours a day at the smallest size) and suspends the database
+when they run out. `QUEUE_POLL_INTERVAL_SECONDS=3600` keeps it well under, by
+estimate. The cost: a job left over from a restart can wait up to an hour.
+Check Neon's usage page after the first few days.
 
 ## 9. Check the whole thing
 
