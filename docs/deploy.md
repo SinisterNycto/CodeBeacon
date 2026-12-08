@@ -112,7 +112,7 @@ Check Neon's usage page after the first few days.
 3. Open a pull request with an obvious bug on a test repository: inline
    comments, a check run and one summary comment appear.
 4. Push a fix: the same summary comment is edited.
-5. Comment `@codebeacon review`: an 👀 reaction, then a full review.
+5. Comment `@codebeacon-by-swastik review`: an 👀 reaction, then a full review.
 6. React 👎 on a comment, close the pull request: the dashboard's acceptance
    rate changes.
 

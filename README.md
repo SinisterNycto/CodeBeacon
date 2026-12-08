@@ -14,7 +14,7 @@ Its accuracy is measured rather than assumed: a [benchmark of 50 real bugs](#how
 - Reads one file at a time, with the surrounding code, and skips lockfiles, generated and vendored files.
 - Posts inline comments, a check run and a single summary comment that it edits instead of reposting.
 - After a push, reviews only what changed since the last review and does not repeat what it already said.
-- Runs a full review on demand: comment `@codebeacon review` (repository owners, members and collaborators).
+- Runs a full review on demand: comment `@codebeacon-by-swastik review` (repository owners, members and collaborators).
 - Takes per-repository settings from [`.codebeacon.yml`](.codebeacon.example.yml): ignored paths, extra rules, a severity threshold.
 - Turns 👍, 👎 and resolved threads on its comments into an acceptance rate.
 - Shows the repositories you can read, their pull requests, the status of each run and every review next to its diff.
@@ -169,7 +169,7 @@ Set `TEST_DATABASE_URL` to an empty, migrated database to include the backend's 
 
 - **Your code is sent to the model provider.** Don't install it on code you may not share with Groq or Google under their terms.
 - **False alarms are common**, as the benchmark shows. Treat a comment as a question, not a verdict.
-- **A sleeping host loses webhooks.** On a free tier that stops idle services, a delivery that arrives while it wakes up times out, and GitHub does not resend it. Comment `@codebeacon review` to ask again.
+- **A sleeping host loses webhooks.** On a free tier that stops idle services, a delivery that arrives while it wakes up times out, and GitHub does not resend it. Comment `@codebeacon-by-swastik review` to ask again.
 - **One backend instance.** Rate limits and the identity cache live in memory.
 - **Email alerts** need a domain verified with Resend to reach anyone but the account owner.
 - **The hosted demo uses a Clerk development instance**, which is capped at 100 users.

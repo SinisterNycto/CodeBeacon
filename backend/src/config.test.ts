@@ -56,7 +56,7 @@ test('loadConfig has review engine defaults', () => {
   const config = loadConfig(fullEnv);
   assert.equal(config.maxFilesPerReview, 25);
   assert.equal(config.reviewFileConcurrency, 4);
-  assert.equal(config.botMention, '@codebeacon');
+  assert.equal(config.botMention, '@codebeacon-by-swastik');
 });
 
 test('loadConfig reads review engine overrides and rejects a mention without @', () => {

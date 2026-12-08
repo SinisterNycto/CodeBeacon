@@ -21,7 +21,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeading title="Overview" onRefresh={() => all.forEach((request) => request.reload())}>
+      <PageHeading title="Overview" onRefresh={() => all.forEach((request) => request.reload())} refreshing={all.some((request) => request.refreshing)}>
         Reviews of repositories you can read on GitHub.
       </PageHeading>
 

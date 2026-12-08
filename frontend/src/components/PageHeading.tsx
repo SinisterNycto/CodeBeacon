@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { RefreshCw } from "lucide-react";
 
@@ -5,13 +8,18 @@ export default function PageHeading({
   title,
   back,
   onRefresh,
+  refreshing = false,
   children,
 }: {
   title: string;
   back?: { href: string; label: string };
   onRefresh?: () => void;
+  refreshing?: boolean;
   children?: React.ReactNode;
 }) {
+  // A reload can finish in a few milliseconds, so the icon always completes a turn.
+  const [spinning, setSpinning] = useState(false);
+
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
@@ -24,8 +32,21 @@ export default function PageHeading({
         {children && <div className="mt-2 max-w-[62ch] text-[16px] leading-[1.5] text-[var(--muted)]">{children}</div>}
       </div>
       {onRefresh && (
-        <button type="button" onClick={onRefresh} className="btn btn-secondary">
-          <RefreshCw className="h-4 w-4" />
+        <button
+          type="button"
+          onClick={() => {
+            setSpinning(true);
+            onRefresh();
+          }}
+          aria-busy={refreshing}
+          className="btn btn-secondary"
+        >
+          <RefreshCw
+            className={`h-4 w-4 ${spinning ? "animate-spin motion-reduce:animate-none" : ""}`}
+            onAnimationIteration={() => {
+              if (!refreshing) setSpinning(false);
+            }}
+          />
           Refresh
         </button>
       )}

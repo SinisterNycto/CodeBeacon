@@ -74,7 +74,7 @@ enum RunStatus {
 }
 
 // push: the PR was opened, pushed to or marked ready. comment: someone asked
-// with "@codebeacon review".
+// with "@codebeacon-by-swastik review".
 enum RunTrigger {
   push
   comment

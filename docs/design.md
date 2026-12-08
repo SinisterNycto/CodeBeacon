@@ -9,7 +9,7 @@ GitHub ──POST /api/webhook──▶ Express
                                │ 1. verify HMAC signature (raw body)
                                │ 2. which events start a review:
                                │      pull_request opened / synchronize / ready_for_review (not drafts) → push run
-                               │      issue_comment "@codebeacon review" by an owner, member or collaborator
+                               │      issue_comment "@codebeacon-by-swastik review" by an owner, member or collaborator
                                │        → read the PR's head commit (one API call) → comment run
                                │ 3. one Postgres transaction:
                                │      advisory lock on the installation
@@ -178,7 +178,7 @@ compare patch; that's accepted noise.
 Before the work starts, the worker re-reads the PR. A push run whose commit is
 no longer the head is skipped as `superseded`: the run for the newer head
 compares from the last *reviewed* commit, so it covers both pushes. Closed PRs
-and drafts are skipped too. An `@codebeacon review` comment always asks for a
+and drafts are skipped too. An `@codebeacon-by-swastik review` comment always asks for a
 full review, also on a draft.
 
 ### Not saying the same thing twice
@@ -437,7 +437,7 @@ being cut off at the cap, which could drop the change itself.
 - **A sleeping host loses webhooks.** GitHub gives up after 10 seconds and
   does not redeliver. A free host that stops idle services takes longer than
   that to wake, so the delivery that wakes it is lost unless someone
-  redelivers it or asks again with `@codebeacon review`.
+  redelivers it or asks again with `@codebeacon-by-swastik review`.
 - **A retry redoes the model work.** Per-file results aren't kept between
   attempts, so a 429 on the last file reviews every file again on retry.
   Publishing is idempotent, so nothing is posted twice, but the tokens are

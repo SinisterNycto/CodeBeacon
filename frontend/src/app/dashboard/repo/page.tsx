@@ -34,7 +34,7 @@ function Repository() {
 
   return (
     <>
-      <PageHeading title={name} back={BACK} onRefresh={refresh} />
+      <PageHeading title={name} back={BACK} onRefresh={refresh} refreshing={pulls.refreshing || insights.refreshing} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section className="min-w-0">
           <h2 className="mb-3 text-[20px] font-medium">Pull requests</h2>

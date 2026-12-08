@@ -28,7 +28,7 @@ export interface WorkerDeps {
   reviewer: Pick<Reviewer, 'reviewFile'>;
   mailer: Mailer;
   queue: Pick<ReviewQueue, 'wakeAfter'>;
-  config: Pick<Config, 'queueRetryLimit' | 'queueRetryDelaySeconds' | 'maxFilesPerReview' | 'reviewFileConcurrency'> &
+  config: Pick<Config, 'queueRetryLimit' | 'queueRetryDelaySeconds' | 'maxFilesPerReview' | 'reviewFileConcurrency' | 'botMention'> &
     Partial<Pick<Config, 'reviewContextChars'>>;
   logger: Logger;
   /** Set when REVIEW_VERIFY is on: each finding gets a second check before it is posted. */
@@ -79,14 +79,14 @@ function alertEmail(run: ReviewRun, { verdict, summary, hasCritical }: AlertInpu
   return { subject, text, html };
 }
 
-const FAILED_CHECK = {
+const failedCheck = (mention: string) => ({
   conclusion: 'neutral' as const,
   output: {
     title: 'Review could not be completed',
-    summary: 'CodeBeacon could not finish reviewing this commit. Push again or comment "@codebeacon review" to retry.',
+    summary: `CodeBeacon could not finish reviewing this commit. Push again or comment "${mention} review" to retry.`,
     annotations: [],
   },
-};
+});
 
 /**
  * The pg-boss handler for review jobs. A review job carries only a run id; the
@@ -278,7 +278,7 @@ export function createReviewWorker({ store, github, reviewer, mailer, queue, con
       await store.failRun(runId, message);
       log.error({ err: error }, 'review failed');
       if (octokit && checkRunId !== null) {
-        await github.finishCheckRun(octokit, owner, repo, checkRunId, FAILED_CHECK).catch((err) => {
+        await github.finishCheckRun(octokit, owner, repo, checkRunId, failedCheck(config.botMention)).catch((err) => {
           log.warn({ err }, 'could not mark the check run as failed');
         });
       }

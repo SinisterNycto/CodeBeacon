@@ -164,7 +164,7 @@ export default function LandingPage() {
               <div className="py-6">
                 <dt className="text-[20px] font-medium">What starts a review?</dt>
                 <dd className="mt-2 max-w-[58ch] text-[16px] leading-[1.6] text-[var(--muted)]">
-                  A pull request opened, updated, or marked ready. The owner, a member, or a collaborator can also comment @codebeacon review for a full pass.
+                  A pull request opened, updated, or marked ready. The owner, a member, or a collaborator can also comment @codebeacon-by-swastik review for a full pass.
                 </dd>
               </div>
               <div className="py-6">
