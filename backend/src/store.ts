@@ -1,7 +1,8 @@
 import type { PrismaClient } from '@prisma/client';
 import { fromPrisma } from 'pg-boss';
 import { feedbackStats as rateFeedback } from './feedback/rate.js';
-import { reviewUsage, summarizeUsage } from './model/usage.js';
+import { dailyUsage as byDay, reviewUsage, summarizeUsage } from './model/usage.js';
+import { summarizePulls, summarizeRepos } from './activity.js';
 import type { ReviewRun, ReviewStats, RunStatus, Store } from './types.js';
 
 // Admission locks live in their own advisory-lock namespace (the first key),
@@ -20,6 +21,24 @@ export const EMPTY_STATS: Readonly<ReviewStats> = Object.freeze({
  * in-memory twin; store.test.ts runs one contract suite against both.
  */
 export function createStore(prisma: PrismaClient): Store {
+  const withUsage = { issues: true, run: { select: { startedAt: true, finishedAt: true, calls: true } } } as const;
+  const activityOf = (repoNames: string[]) => {
+    const where = { repoName: { in: repoNames } };
+    return Promise.all([
+      prisma.reviewRun.findMany({
+        where,
+        select: {
+          repoName: true, prNumber: true, prTitle: true, prAuthor: true, status: true, error: true,
+          trigger: true, commitSha: true, queuedAt: true, finishedAt: true,
+        },
+      }),
+      prisma.review.findMany({
+        where,
+        select: { id: true, repoName: true, prNumber: true, prTitle: true, prAuthor: true, issueCount: true, createdAt: true },
+      }),
+    ]);
+  };
+
   return {
     async syncUser({ clerkId, githubId, githubLogin }) {
       return prisma.$transaction(async (tx) => {
@@ -42,14 +61,14 @@ export function createStore(prisma: PrismaClient): Store {
     },
 
     async reviewedRepos() {
-      const rows = await prisma.review.groupBy({
-        by: ['repoName'],
-        _max: { installationId: true },
-      });
-      return rows.map((row) => ({
-        repoName: row.repoName,
-        installationId: row._max.installationId ?? null,
-      }));
+      // A repository whose runs all failed or are still queued has no review yet.
+      const [reviewed, ran] = await Promise.all([
+        prisma.review.groupBy({ by: ['repoName'], _max: { installationId: true } }),
+        prisma.reviewRun.groupBy({ by: ['repoName'], _max: { installationId: true } }),
+      ]);
+      const repos = new Map<string, number | null>(reviewed.map((row) => [row.repoName, row._max.installationId]));
+      for (const row of ran) repos.set(row.repoName, repos.get(row.repoName) ?? row._max.installationId);
+      return [...repos].map(([repoName, installationId]) => ({ repoName, installationId }));
     },
 
     async setInstallationForRepo(repoName, installationId) {
@@ -80,11 +99,33 @@ export function createStore(prisma: PrismaClient): Store {
       const reviews = await prisma.review.findMany({
         where: { repoName: { in: names } },
         orderBy: { createdAt: 'desc' },
-        include: { issues: true, run: { select: { startedAt: true, finishedAt: true, calls: true } } },
+        include: withUsage,
         take: limit,
       });
       // The run itself stays here: its BigInt check run id can't go into JSON.
       return reviews.map(({ run, ...review }) => ({ ...review, usage: run ? reviewUsage(run.calls, run) : null }));
+    },
+
+    async getReview(id) {
+      const found = await prisma.review.findUnique({ where: { id }, include: withUsage });
+      if (!found) return null;
+      const { run, ...review } = found;
+      return { ...review, usage: run ? reviewUsage(run.calls, run) : null };
+    },
+
+    async repoActivity(repoNames) {
+      return summarizeRepos(...await activityOf(repoNames));
+    },
+
+    async listPulls(repoName, limit) {
+      return summarizePulls(...await activityOf([repoName]), limit);
+    },
+
+    async dailyUsage(repoNames, since) {
+      return byDay(await prisma.modelCall.findMany({
+        where: { run: { repoName: { in: repoNames } }, createdAt: { gte: since } },
+        select: { createdAt: true, costUsd: true },
+      }));
     },
 
     async reviewStats(repoNames) {

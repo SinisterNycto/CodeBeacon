@@ -105,6 +105,48 @@ function storeContract(
     assert.deepEqual(await store.reviewedRepos(), [{ repoName: 'acme/api', installationId: 99 }]);
   });
 
+  test(`${label}: a repository with only runs is listed and summarised`, async () => {
+    const store = await makeStore();
+    const { run } = await store.admitRun(runInput({ repoName: 'acme/new' }), { dailyLimit: 5, since: new Date(0) }, async () => {});
+    await store.startRun(run.id);
+    await store.failRun(run.id, 'secret detail');
+    assert.deepEqual(await store.reviewedRepos(), [{ repoName: 'acme/new', installationId: 10 }]);
+    const [repo] = await store.repoActivity(['acme/new']);
+    assert.deepEqual([repo.repoName, repo.pullRequests, repo.reviews], ['acme/new', 1, 0]);
+    const [pull] = await store.listPulls('acme/new');
+    assert.deepEqual([pull.run?.status, pull.run?.reason, pull.latestReviewId], ['failed', 'error', null]);
+    assert.deepEqual(await store.repoActivity([]), []);
+  });
+
+  test(`${label}: listPulls includes reviews saved before runs existed`, async () => {
+    const store = await makeStore();
+    const saved = await store.createReview(review({ prNumber: 4 }));
+    await store.createReview(review({ repoName: 'acme/other', prNumber: 5 }));
+    const pulls = await store.listPulls('acme/api');
+    assert.deepEqual(pulls.map((p) => [p.prNumber, p.latestReviewId, p.run]), [[4, saved.id, null]]);
+  });
+
+  test(`${label}: getReview returns one review with its issues, or null`, async () => {
+    const store = await makeStore();
+    const saved = await store.createReview(review({ issues: [{ file: 'a.js', line: 1, severity: 'warning', message: 'x' }] }));
+    const found = await store.getReview(saved.id);
+    assert.equal(found?.issues.length, 1);
+    assert.equal(found?.usage, null);
+    assert.equal(await store.getReview('missing'), null);
+  });
+
+  test(`${label}: dailyUsage adds up the calls of the given repos since a date`, async () => {
+    const store = await makeStore();
+    const { run } = await store.admitRun(runInput(), { dailyLimit: 5, since: new Date(0) }, async () => {});
+    await store.recordModelCalls(run.id, [
+      { provider: 'groq', model: 'm', purpose: 'review', inputTokens: 1, outputTokens: 1, latencyMs: 1, ok: true, costUsd: 0.5 },
+    ]);
+    const days = await store.dailyUsage(['acme/api'], new Date(Date.now() - 86_400_000));
+    assert.deepEqual(days.map((d) => [d.calls, d.costUsd]), [[1, 0.5]]);
+    assert.deepEqual(await store.dailyUsage(['acme/api'], new Date(Date.now() + 60_000)), []);
+    assert.deepEqual(await store.dailyUsage(['acme/other'], new Date(0)), []);
+  });
+
   test(`${label}: saveRepoAccess upserts one row per user and repo`, async () => {
     const store = await makeStore();
     const user = await store.syncUser({ clerkId: 'c1', githubId: 1, githubLogin: 'x' });
@@ -528,7 +570,7 @@ storeContract('fake store', () => createFakeStore(), {
   calls: async (store, runId) => (store as FakeStore).state.modelCalls
     .filter((c) => c.runId === runId)
     .sort((a, b) => Number(b.ok) - Number(a.ok))
-    .map(({ runId: _, ...rest }) => rest),
+    .map(({ runId: _, createdAt: _c, ...rest }) => rest),
   comments: async (store, repoName, prNumber) => (store as FakeStore).state.botComments
     .filter((c) => c.repoName === repoName && c.prNumber === prNumber)
     .sort((a, b) => Number(a.id - b.id))

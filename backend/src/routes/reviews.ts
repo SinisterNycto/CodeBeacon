@@ -1,16 +1,28 @@
-import express, { type Router } from 'express';
+import express, { type Request, type Response, type Router } from 'express';
 import type { RepoAccess } from '../auth/repoAccess.js';
-import type { Store, User } from '../types.js';
+import type { Logger } from '../logger.js';
+import { reviewDiff, type DiffGithub } from '../review/diff.js';
+import type { ReviewWithUsage, Store, User } from '../types.js';
+
+const DAILY_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
 /**
  * Review data, limited to repositories GitHub says the user can read.
  */
-export function createReviewsRouter({ store, repoAccess }: { store: Store; repoAccess: RepoAccess }): Router {
+export function createReviewsRouter(
+  { store, repoAccess, github, logger }: { store: Store; repoAccess: RepoAccess; github: DiffGithub; logger: Logger },
+): Router {
   const router = express.Router();
 
-  router.get('/repos', async (req, res) => {
-    res.json(await repoAccess.readableRepos(req.user as User));
-  });
+  // A review in a repository the user can't read looks exactly like no review.
+  async function readableReview(req: Request<{ id: string }>, res: Response): Promise<ReviewWithUsage | null> {
+    const [review, repoNames] = await Promise.all([
+      store.getReview(req.params.id), repoAccess.readableRepos(req.user as User),
+    ]);
+    if (review && repoNames.includes(review.repoName)) return review;
+    res.status(404).json({ error: 'not_found' });
+    return null;
+  }
 
   router.get('/reviews', async (req, res) => {
     const repoNames = await repoAccess.readableRepos(req.user as User);
@@ -20,6 +32,16 @@ export function createReviewsRouter({ store, repoAccess }: { store: Store; repoA
       return;
     }
     res.json(await store.listReviews({ repoNames, repo }));
+  });
+
+  router.get('/reviews/:id', async (req, res) => {
+    const review = await readableReview(req, res);
+    if (review) res.json(review);
+  });
+
+  router.get('/reviews/:id/diff', async (req, res) => {
+    const review = await readableReview(req, res);
+    if (review) res.json(await reviewDiff({ github, logger }, review));
   });
 
   router.get('/stats', async (req, res) => {
@@ -35,8 +57,10 @@ export function createReviewsRouter({ store, repoAccess }: { store: Store; repoA
       return;
     }
     const names = repo === undefined ? repoNames : [repo];
-    const [feedback, usage] = await Promise.all([store.feedbackStats(names), store.usageStats(names)]);
-    res.json({ feedback, usage });
+    const [feedback, usage, daily] = await Promise.all([
+      store.feedbackStats(names), store.usageStats(names), store.dailyUsage(names, new Date(Date.now() - DAILY_WINDOW_MS)),
+    ]);
+    res.json({ feedback, usage, daily });
   });
 
   return router;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { reviewUsage } from './usage.js';
+import { dailyUsage, reviewUsage } from './usage.js';
 import type { CallRecord } from './meter.js';
 
 const call = (overrides: Partial<CallRecord> = {}): CallRecord => ({
@@ -33,4 +33,17 @@ test('without a start and an end there is no run time', () => {
 
 test('a review without recorded calls has no usage', () => {
   assert.equal(reviewUsage([], run), null);
+});
+
+test('calls are grouped by UTC day, oldest first; a day with no priced call has no cost', () => {
+  const at = (iso: string, costUsd: number | null) => ({ createdAt: new Date(iso), costUsd });
+  assert.deepEqual(dailyUsage([
+    at('2026-12-02T00:00:01Z', null),
+    at('2026-12-01T23:59:59Z', 0.5),
+    at('2026-12-01T01:00:00Z', 0.25),
+    at('2026-12-01T02:00:00Z', null),
+  ]), [
+    { date: '2026-12-01', calls: 3, costUsd: 0.75 },
+    { date: '2026-12-02', calls: 1, costUsd: null },
+  ]);
 });

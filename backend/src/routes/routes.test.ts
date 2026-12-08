@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createApp } from '../app.js';
 import { createApiRouter } from './api.js';
 import { createFakeStore, type FakeStore } from '../testing/fakeStore.js';
-import { findingComment } from '../testing/fakeGithub.js';
+import { createFakeGithub, findingComment } from '../testing/fakeGithub.js';
 import { createFakeClerk, githubAccount } from '../testing/fakeClerk.js';
 import { createIdentityResolver } from '../auth/identity.js';
 import { request } from '../testing/http.js';
@@ -27,7 +27,7 @@ function setup() {
     logger: silentLogger,
     store,
     webhookHandler: (req, res) => res.sendStatus(204),
-    apiRouter: createApiRouter({ store, resolveIdentity, repoAccess }),
+    apiRouter: createApiRouter({ store, resolveIdentity, repoAccess, github: createFakeGithub().github, logger: silentLogger }),
     verifySession,
   });
   const as = (token: string) => ({ headers: { authorization: `Bearer ${token}` } });
@@ -70,7 +70,7 @@ test('GET /api/reviews?repo=<readable> filters to that repo', async () => {
 
 test('GET /api/repos and /api/stats are scoped to readable repos', async () => {
   const { app, as } = setup();
-  assert.deepEqual((await request(app, 'GET', '/api/repos', as('alice'))).body, ['acme/api']);
+  assert.deepEqual((await request(app, 'GET', '/api/repos', as('alice'))).body.map((r: { repoName: string }) => r.repoName), ['acme/api']);
   assert.deepEqual((await request(app, 'GET', '/api/stats', as('alice'))).body, {
     totalReviews: 1, totalIssues: 1, critical: 1, warning: 0, suggestion: 0,
   });

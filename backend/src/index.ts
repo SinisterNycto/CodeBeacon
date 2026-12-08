@@ -80,6 +80,8 @@ async function start(): Promise<Server> {
       store,
       resolveIdentity: createIdentityResolver({ clerk, store }),
       repoAccess: createRepoAccess({ store, github, ttlMs: config.repoAccessTtlMs, logger }),
+      github,
+      logger,
     }),
     verifySession: createSessionVerifier({
       secretKey: config.clerkSecretKey,
