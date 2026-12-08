@@ -6,6 +6,8 @@ A GitHub App that reviews pull requests with a language model. It comments on th
 
 Its accuracy is measured rather than assumed: a [benchmark of 50 real bugs](#how-well-it-works) reports both what it catches and what it gets wrong.
 
+![CodeBeacon commenting on a pull request, then updating its summary](docs/assets/demo.gif)
+
 ## What it does
 
 - Reviews a pull request when it is opened, pushed to or marked ready. Drafts are left alone.
