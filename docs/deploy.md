@@ -49,7 +49,7 @@ Environment variables:
 
 | Name | Value |
 | --- | --- |
-| `DATABASE_URL` | from step 3 |
+| `DATABASE_URL` | from step 3, the direct string: no `-pooler` in the host name, or migrations can time out on a stuck lock |
 | `GITHUB_APP_ID`, `GITHUB_PRIVATE_KEY`, `GITHUB_WEBHOOK_SECRET` | as on the old service |
 | `CLERK_SECRET_KEY` | same Clerk instance as the frontend |
 | `FRONTEND_ORIGIN` | `https://code-beacon.vercel.app` (no trailing slash) |
