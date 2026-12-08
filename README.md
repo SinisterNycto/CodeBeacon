@@ -1,5 +1,5 @@
-### PR Review Agent
-> An autonomous AI agent that reviews GitHub Pull Requests using Gemini or Groq-hosted gpt-oss. When a PR is opened, the agent analyzes the diff, posts inline code comments, and logs every review to a dashboard.
+### CodeBeacon
+> A GitHub App that reviews pull requests with a language model (Groq-hosted gpt-oss or Gemini). When a PR is opened, it reviews each changed file, posts inline comments, and records the review on a dashboard.
 
 ## 1. Features
 * Automatically reviews new Pull Requests in your GitHub repository.

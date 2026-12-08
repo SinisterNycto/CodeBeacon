@@ -42,6 +42,7 @@ export default function LandingPage() {
           <nav className="hidden items-center gap-8 text-[15px] md:flex">
             <a className="link" href="#runs">Runs</a>
             <a className="link" href="#files">Files</a>
+            <a className="link" href="#results">Results</a>
             <a className="link" href="#questions">Questions</a>
             {!isLoaded ? (
               <span className="text-[15px] text-[var(--muted)]">Sign in</span>
@@ -68,7 +69,7 @@ export default function LandingPage() {
               Code review on GitHub
             </h1>
             <p className="mt-4 max-w-[52ch] text-[18px] leading-[1.5] text-[var(--muted)] md:text-[20px]">
-              CodeBeacon reviews each changed file and posts the finding on that line in the pull request.
+              CodeBeacon asks a language model to review each changed file, then posts what it finds on that line in the pull request.
             </p>
             <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row">
               <InstallButton />
@@ -121,7 +122,7 @@ export default function LandingPage() {
           <div className="mx-auto max-w-[1200px]">
             <h2 className="text-[32px] font-medium tracking-[-0.03em] md:text-[40px]">Files a review skips</h2>
             <p className="mt-4 max-w-[52ch] text-[16px] leading-[1.6] text-[var(--muted)]">
-              The summary comment names every skipped file and the reason.
+              When a review is posted, its summary comment names the skipped files and why.
             </p>
             <div className="mt-12 grid gap-6 md:grid-cols-3">
               <article className="rounded-[8px] bg-[var(--bg)] p-6">
@@ -146,8 +147,43 @@ export default function LandingPage() {
               It posts a comment. It never posts an approval.
             </p>
             <p className="mt-6 max-w-[42ch] text-[18px] leading-[1.5] text-[var(--surface)]">
-              The check run ends as success or neutral. A failed model call posts nothing.
+              The check run ends as success or neutral. A run that fails posts no review.
             </p>
+          </div>
+        </section>
+
+        <section id="results" className="bg-[var(--band)] px-6 py-24">
+          <div className="mx-auto grid max-w-[1200px] gap-12 md:grid-cols-[0.8fr_1.2fr]">
+            <div>
+              <h2 className="text-[32px] font-medium tracking-[-0.03em] md:text-[40px]">How often it is right</h2>
+              <p className="mt-4 max-w-[40ch] text-[16px] leading-[1.6] text-[var(--muted)]">
+                50 real bugs from open-source Python and JavaScript projects were put back as pull requests. The same 50
+                correct fixes were reviewed too.
+              </p>
+            </div>
+            <div>
+              <dl className="grid gap-8 sm:grid-cols-2">
+                <div>
+                  <dt className="text-[16px] text-[var(--muted)]">Bugs it pointed at</dt>
+                  <dd className="mt-2 font-mono text-[48px] leading-none">45 of 50</dd>
+                </div>
+                <div>
+                  <dt className="text-[16px] text-[var(--muted)]">Correct fixes it also flagged</dt>
+                  <dd className="mt-2 font-mono text-[48px] leading-none">23 of 50</dd>
+                </div>
+              </dl>
+              <p className="mt-8 max-w-[56ch] text-[16px] leading-[1.6]">
+                Read its comments as questions to check, not verdicts. Measured with gpt-oss-120b, one run per case.
+              </p>
+              <a
+                className="link mt-2 inline-flex min-h-[44px] items-center underline underline-offset-4"
+                href="https://github.com/SinisterNycto/CodeBeacon#6-evaluation"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Method and every model tried
+              </a>
+            </div>
           </div>
         </section>
 
@@ -164,13 +200,13 @@ export default function LandingPage() {
               <div className="py-6">
                 <dt className="text-[20px] font-medium">What starts a review?</dt>
                 <dd className="mt-2 max-w-[58ch] text-[16px] leading-[1.6] text-[var(--muted)]">
-                  A pull request opened, updated, or marked ready. A write-access comment of @codebeacon review asks for a full pass.
+                  A pull request opened, updated, or marked ready. The owner, a member, or a collaborator can also comment @codebeacon review for a full pass.
                 </dd>
               </div>
               <div className="py-6">
                 <dt className="text-[20px] font-medium">Where do findings go?</dt>
                 <dd className="mt-2 max-w-[58ch] text-[16px] leading-[1.6] text-[var(--muted)]">
-                  On the pull request, as an inline comment and a check run. The dashboard lists the same reviews.
+                  On the pull request, as inline comments, a summary comment, and a check run. The dashboard shows the same reviews next to their diff.
                 </dd>
               </div>
             </dl>
