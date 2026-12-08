@@ -72,4 +72,4 @@ Done when:
 ## Phase 8: ship
 
 - README rewrite: architecture diagram, demo GIF, live link, eval results, a "design decisions and trade-offs" section.
-- Result: the README is rewritten and the deploy steps are in `docs/deploy.md`. The demo GIF shows review comments and the summary on a real pull request. The deployment itself is still to do.
+- Result: the README is rewritten and the deploy steps are in `docs/deploy.md`. The demo GIF shows review comments and the summary on a real pull request. Deployed on 2026-12-08: a push review, the email alert and reaction syncing were checked on the live setup.
