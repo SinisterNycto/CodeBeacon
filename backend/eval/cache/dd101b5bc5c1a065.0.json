@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates source-code-fixer.js by replacing Math.max(start, end) with end for lastPos, which reintroduces the risk of text duplication or incorrect slicing if a fix has a start greater than its end.\",\n  \"issues\": [\n    {\n      \"line\": 111,\n      \"severity\": \"warning\",\n      \"message\": \"When a fix has a start index greater than its end index, setting lastPos = end can cause text between end and start to be duplicated or sliced incorrectly in the output.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 2148,
+    "outputTokens": 133
+  }
+}

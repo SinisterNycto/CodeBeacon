@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change adjusts size formatting thresholds, adds spacing before pragma comments, and modifies __len__ to return total when the iterable is falsy.\",\"issues\":[{\"line\":363,\"severity\":\"warning\",\"message\":\"__len__ now returns self.total for empty iterables (e.g., []), which is incorrect; it should return 0 instead of total, leading to wrong length reporting.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3849,
+    "outputTokens": 529
+  }
+}

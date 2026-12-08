@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Fixes a stray closing brace and removes obsolete versioning comments in lib/schema.js\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1117,
+    "outputTokens": 979
+  }
+}

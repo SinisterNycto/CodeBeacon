@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removes the PY2 compatibility flag from pycompat.py\",\"issues\":[{\"line\":11,\"severity\":\"warning\",\"message\":\"PY2 constant is no longer defined, breaking code that imports or checks PY2 for Python 2 compatibility\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1180,
+    "outputTokens": 516
+  }
+}

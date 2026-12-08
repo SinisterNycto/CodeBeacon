@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds setting of requests_session.max_redirects from args.max_redirects\",\"issues\":[{\"line\":43,\"severity\":\"warning\",\"message\":\"args.max_redirects is assigned directly without validation; if it is None, non‑int, or negative it could cause runtime errors or unexpected redirect behavior in the requests library.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2134,
+    "outputTokens": 425
+  }
+}

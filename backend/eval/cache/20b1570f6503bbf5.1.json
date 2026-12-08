@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_file\",\n  \"argument\": \"node_modules/mout/string/replace.js\",\n  \"start_line\": 1\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3010,
+    "outputTokens": 278
+  }
+}

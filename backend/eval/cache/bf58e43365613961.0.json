@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change sets the internal _filled flag based on the fillstyle (filled unless fillstyle is \\\"none\\\") instead of always assuming True.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1179,
+    "outputTokens": 823
+  }
+}

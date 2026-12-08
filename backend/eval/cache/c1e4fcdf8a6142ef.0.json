@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removed show_choices=False from click.prompt in read_user_choice, causing choices to be displayed twice in the prompt.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 2937,
+    "outputTokens": 558
+  }
+}

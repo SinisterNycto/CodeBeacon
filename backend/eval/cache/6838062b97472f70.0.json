@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds versioning support to Model.compile but mishandles undefined versionKey, potentially adding an undefined path to the schema.\",\"issues\":[{\"line\":1954,\"severity\":\"critical\",\"message\":\"The check `false !== schema.options.versionKey` treats undefined versionKey as enabled, leading to adding a path with an undefined key.\"},{\"line\":1959,\"severity\":\"critical\",\"message\":\"If schema.options.versionKey is undefined, `o[schema.options.versionKey] = Number` creates a property with key 'undefined', corrupting the schema.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1463,
+    "outputTokens": 846
+  }
+}

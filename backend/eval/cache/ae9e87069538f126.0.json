@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_search\",\n  \"argument\": \"kv('=value\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2725,
+    "outputTokens": 503
+  }
+}

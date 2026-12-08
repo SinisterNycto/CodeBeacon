@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change modifies authentication error handling, emits wrapped errors, adds explicit auth failure checks, and alters the auth callback invocation logic.\",\"issues\":[{\"line\":210,\"severity\":\"warning\",\"message\":\"Auth errors no longer invoke the provided auth_callback, breaking expected callback error handling semantics.\"},{\"line\":210,\"severity\":\"suggestion\",\"message\":\"Wrapping the original error in a new Error loses the original stack trace and error properties; consider emitting the original error instead.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2413,
+    "outputTokens": 1719
+  }
+}

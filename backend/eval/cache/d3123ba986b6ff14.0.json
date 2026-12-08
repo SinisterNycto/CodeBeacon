@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removed the axis argument from ambiguity and level reference checks in _get_grouper, potentially causing incorrect behavior or errors when grouping on non-default axes.\",\"issues\":[{\"line\":609,\"severity\":\"critical\",\"message\":\"obj._check_label_or_level_ambiguity is called without the required axis argument, which may lead to wrong ambiguity detection or a TypeError if the method expects the axis parameter.\"},{\"line\":612,\"severity\":\"critical\",\"message\":\"obj._is_level_reference is called without the axis argument, potentially misidentifying level references or raising an error when the default axis does not match the intended grouping axis.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1388,
+    "outputTokens": 811
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds logic to merge duplicate format entries by updating existing format instead of appending new ones.\",\"issues\":[{\"line\":2019,\"message\":\"existing_format.update(f) replaces the 'fragments' list of the existing format, potentially discarding previously collected fragments and causing data loss.\",\"severity\":\"critical\"},{\"line\":2011,\"message\":\"If representation_id is None or missing, the lookup will fail and a new format will be created, potentially leading to duplicate entries.\",\"severity\":\"warning\"},{\"line\":2011,\"message\":\"The linear search over formats for each representation_id can lead to O(n^2) complexity for large manifests, impacting performance.\",\"severity\":\"warning\"},{\"line\":2019,\"message\":\"Merging by format_id may incorrectly combine formats from different periods that share the same format_id, leading to incorrect format data.\",\"severity\":\"warning\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1681,
+    "outputTokens": 1983
+  }
+}

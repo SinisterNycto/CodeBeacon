@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"reject\",\"argument\":\"\",\"reason\":\"The router's own logic has been updated to stop comparing called[name] to the raw value and now consistently treats called[name] as an object, so other code will not encounter mismatched types.\",\"start_line\":1}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1425,
+    "outputTokens": 349
+  }
+}

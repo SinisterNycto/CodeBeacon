@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_file\",\n  \"argument\": \"keras/layers/layer.py\",\n  \"start_line\": 1\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1486,
+    "outputTokens": 318
+  }
+}

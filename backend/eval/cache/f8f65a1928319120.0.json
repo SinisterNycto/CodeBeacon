@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change removes the explicit UTF-8 encoding specification when creating temporary log files.\",\n  \"issues\": [\n    {\n      \"line\": 2328,\n      \"severity\": \"warning\",\n      \"message\": \"Removing `encoding=\\\"utf8\\\"` can lead to `UnicodeEncodeError` or corrupted log files if the system's default encoding is not UTF-8 and the output (e.g., diffs of source code) contains non-ASCII characters, which would hinder debugging.\"\n    }\n  ]\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1342,
+    "outputTokens": 122
+  }
+}

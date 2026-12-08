@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The rule now only flags Math and JSON as non-function calls, removing Reflect from the list.\",\"issues\":[{\"line\":31,\"message\":\"The rule no longer flags Reflect, which may be a regression if Reflect should be flagged.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 905,
+    "outputTokens": 1806
+  }
+}

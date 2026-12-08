@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removes a FIXME comment but retains incorrect range calculations for fixer.replaceTextRange, which can produce invalid ranges causing crashes or silent failures.\",\"issues\":[{\"line\":191,\"severity\":\"critical\",\"message\":\"The range [openBrace.end, nextToken.start - nextToken.loc.start.column] may have start greater than end because it subtracts a column count from a character offset, leading to an exception or no fix applied.\"},{\"line\":205,\"severity\":\"critical\",\"message\":\"The range [previousToken.end, closeBrace.start - closeBrace.loc.start.column] suffers the same offset‑column subtraction bug, potentially causing an invalid range and runtime error.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2894,
+    "outputTokens": 608
+  }
+}

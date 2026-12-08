@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_search\",\n  \"argument\": \"Post.prototype.create\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1418,
+    "outputTokens": 431
+  }
+}

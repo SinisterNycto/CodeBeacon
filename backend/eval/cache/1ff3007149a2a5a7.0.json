@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The update modifies validation logic in DocumentArray.doValidate, introducing a semicolon split, passing an undefined variable to the callback, and altering error handling to report only the last error after all docs are validated.\",\"issues\":[{\"line\":95,\"severity\":\"critical\",\"message\":\"Calls fn(errors) but variable 'errors' is not defined, causing a ReferenceError and breaking validation.\"},{\"line\":101,\"severity\":\"warning\",\"message\":\"Error handling now overwrites previous errors and only returns the last error after all documents are processed, losing earlier validation errors and changing original early‑exit behavior.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3046,
+    "outputTokens": 1031
+  }
+}

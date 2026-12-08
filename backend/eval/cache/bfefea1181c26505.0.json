@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Simplifies bias addition in LSTMCell by always adding bias tensors directly, removing the conditional use_bias check.\",\"issues\":[{\"line\":1806,\"severity\":\"critical\",\"message\":\"Bias tensors are added unconditionally, but self.use_bias may be False, causing a TypeError or incorrect behavior when biases are not defined.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1741,
+    "outputTokens": 464
+  }
+}

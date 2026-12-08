@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a guard in ErrorsWithCodes.__getattribute__ to delegate dunder attribute accesses to the superclass\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1399,
+    "outputTokens": 1740
+  }
+}

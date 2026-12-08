@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change forces slug and title values to be converted to strings before slugizing by calling .toString() on them.\",\"issues\":[{\"line\":50,\"severity\":\"critical\",\"message\":\"If both data.slug and data.title are undefined or null, calling .toString() on the result throws a TypeError, causing the create method to crash.\"},{\"line\":207,\"severity\":\"critical\",\"message\":\"If data.slug is undefined or null, calling .toString() throws a TypeError, causing the publish method to crash.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3844,
+    "outputTokens": 540
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"reject\",\"argument\":\"\",\"reason\":\"APIWebSocketRoute inherits from APIRoute which already accepts a dependency_overrides_provider argument, so the keyword is valid.\",\"start_line\":1}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1187,
+    "outputTokens": 475
+  }
+}

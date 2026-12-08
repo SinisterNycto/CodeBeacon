@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"The change re-adds an identical regular expression pattern for extracting the URL basename, resulting in no functional modification.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 943,
+    "outputTokens": 31
+  }
+}

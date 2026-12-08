@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removes explicit conversion of object property names to strings, relying on automatic conversion during assignment\",\"issues\":[{\"line\":415,\"severity\":\"critical\",\"message\":\"If a deserialized property name is a Symbol or other non‑string object, the removal of key.toString() means result.$ will receive a Symbol key instead of a string, causing later code that expects string keys to malfunction\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1235,
+    "outputTokens": 1123
+  }
+}

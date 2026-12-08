@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"The condition already existed and unchanged, so the claim of new incorrect behavior is unfounded.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1319,
+    "outputTokens": 479
+  }
+}

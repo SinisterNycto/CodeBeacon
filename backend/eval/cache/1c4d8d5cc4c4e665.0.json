@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Fixes variable name used when opening the output file for string or PathLike outputs\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1383,
+    "outputTokens": 563
+  }
+}

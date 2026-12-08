@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change switches source decoding to ASCII by default and removes explicit UTF-8 encoding when writing files.\",\"issues\":[{\"line\":87,\"severity\":\"critical\",\"message\":\"Defaulting to ASCII when decoding source bytes can corrupt non‑ASCII characters, causing incorrect source display or loss of information.\"},{\"line\":133,\"severity\":\"critical\",\"message\":\"Opening files for writing without specifying UTF-8 encoding may raise UnicodeEncodeError on systems with non‑UTF‑8 locales when writing Unicode data.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2357,
+    "outputTokens": 1007
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"No other code accesses called[name] as an object; the diff removes all .val/.err usage, so storing raw values cannot cause a TypeError.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1383,
+    "outputTokens": 821
+  }
+}

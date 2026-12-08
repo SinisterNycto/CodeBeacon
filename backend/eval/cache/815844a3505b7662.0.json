@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes an explicit toString conversion for object property names, relying on automatic string coercion instead.\",\"issues\":[{\"line\":415,\"severity\":\"warning\",\"message\":\"Removing the explicit key.toString() may allow non‑string keys (e.g., Symbol) to be stored as Symbol property keys, which can break code that expects all property names to be strings.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1307,
+    "outputTokens": 765
+  }
+}

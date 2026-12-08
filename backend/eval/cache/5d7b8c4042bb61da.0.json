@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Passing axis limits the ambiguity check to a single axis, so labels present on both index and columns are no longer flagged, leading to incorrect grouping behavior.\",\"start_line\":609}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1235,
+    "outputTokens": 478
+  }
+}

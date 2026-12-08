@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The logger configuration key was changed from \\\"sanic.root\\\" to \\\"root\\\", causing a mismatch with the logger retrieved later in the file.\",\"issues\":[{\"line\":9,\"severity\":\"critical\",\"message\":\"The logger name in LOGGING_CONFIG_DEFAULTS is now \\\"root\\\" but the code later calls logging.getLogger(\\\"sanic.root\\\"), so the configured logger will not be used and defaults will apply.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1299,
+    "outputTokens": 309
+  }
+}

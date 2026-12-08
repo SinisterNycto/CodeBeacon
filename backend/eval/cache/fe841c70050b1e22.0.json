@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"The claim is correct: using getattr without checking for an empty json_encoders discards the caller‑supplied custom_encoder when the model defines an empty json_encoders, causing the bug.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1449,
+    "outputTokens": 450
+  }
+}

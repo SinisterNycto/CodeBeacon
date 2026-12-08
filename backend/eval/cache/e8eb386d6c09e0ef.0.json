@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_search\",\n  \"argument\": \"response_middleware\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2325,
+    "outputTokens": 466
+  }
+}

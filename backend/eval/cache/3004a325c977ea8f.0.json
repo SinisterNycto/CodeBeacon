@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"Ensure data.slug is converted to a string before calling slugize in post creation and publishing methods.\",\n  \"issues\": [\n    {\n      \"line\": 207,\n      \"severity\": \"critical\",\n      \"message\": \"If input data.slug is missing or undefined when publishing a draft, calling .toString() on it will throw a TypeError and crash the application.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 4795,
+    "outputTokens": 97
+  }
+}

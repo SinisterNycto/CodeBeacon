@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the regular expressions in pip_unknown_command.py to match lower-case commands with escaped quotes.\",\n  \"issues\": [\n    {\n      \"line\": 15,\n      \"severity\": \"critical\",\n      \"message\": \"When pip outputs a command containing hyphens, underscores, or numbers (such as 'uninstall' or 'cache'), the regex pattern `([a-z]+)` will fail to match, causing an IndexError on [0].\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 824,
+    "outputTokens": 116
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change makes the options argument default to an empty object when falsy before deep‑copying it.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1365,
+    "outputTokens": 506
+  }
+}

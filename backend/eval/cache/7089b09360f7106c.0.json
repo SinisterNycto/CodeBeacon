@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"KeyValueType parsing was simplified to use a regex, but the new regex mishandles escaped separators preceded by an escaped backslash and separators at the start of the string, leading to parsing errors.\",\"issues\":[{\"line\":44,\"severity\":\"critical\",\"message\":\"The regex '[^\\\\\\\\]' + sep does not match a separator that is preceded by an escaped backslash (e.g., \\\"key\\\\\\\\\\\\\\\\=value\\\"), so the separator is incorrectly considered escaped and the argument is rejected with a ParseError.\"},{\"line\":44,\"severity\":\"warning\",\"message\":\"The regex requires a preceding character, so a separator at the very start of the string (e.g., \\\"=value\\\") will not be detected, causing a ParseError even though such input could be valid.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3740,
+    "outputTokens": 1718
+  }
+}

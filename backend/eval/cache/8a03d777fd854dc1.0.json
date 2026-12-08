@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change extends the rule to also flag calls to the global Reflect object as functions.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1050,
+    "outputTokens": 416
+  }
+}

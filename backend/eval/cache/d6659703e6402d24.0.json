@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change removes the configuration of max_redirects on the requests session.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 2346,
+    "outputTokens": 30
+  }
+}

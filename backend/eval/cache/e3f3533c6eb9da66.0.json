@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates thresholds in format_sizeof and changes __len__ to always use iterable length, removing fallback to total.\",\"issues\":[{\"line\":41,\"severity\":\"critical\",\"message\":\"Using 1000.0 as the upper bound causes numbers like 999.96 to be rounded to 1000 and displayed without the appropriate SI unit, breaking size formatting.\"},{\"line\":363,\"severity\":\"critical\",\"message\":\"__len__ now unconditionally calls len(self.iterable); if iterable is None this raises TypeError, breaking cases where tqdm is used without an iterable and relied on total fallback.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3699,
+    "outputTokens": 745
+  }
+}

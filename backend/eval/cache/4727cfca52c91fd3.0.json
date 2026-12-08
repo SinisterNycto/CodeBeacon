@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a PY2 flag defined as the negation of PY3\",\"issues\":[{\"line\":11,\"severity\":\"warning\",\"message\":\"Defining PY2 as not PY3 assumes only Python 2 and 3 exist; on future Python versions (e.g., Python 4) PY2 will be incorrectly True, breaking version checks.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1191,
+    "outputTokens": 471
+  }
+}

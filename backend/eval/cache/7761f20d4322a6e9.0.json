@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the `format_sizeof` thresholds, simplifies `__len__` to return `len(self.iterable)` directly, and adjusts comments in tqdm.\",\n  \"issues\": [\n    {\n      \"line\": 363,\n      \"severity\": \"critical\",\n      \"message\": \"When `tqdm` is initialized with an iterator or a generator that has no length (e.g. `tqdm(iter([1, 2, 3]))`), `len(self.iterable)` raises a TypeError causing `len(tqdm_instance)` to crash instead of falling back to `self.total`.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 4507,
+    "outputTokens": 151
+  }
+}

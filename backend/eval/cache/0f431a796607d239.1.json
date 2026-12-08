@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates router parameter processing to store only the parameter value instead of an object, simplifying the called map.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1652,
+    "outputTokens": 1318
+  }
+}

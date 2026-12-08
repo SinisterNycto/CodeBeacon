@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the Redis authentication flow to properly format error messages, validate response values, and handles command error cleanup.\",\n  \"issues\": [\n    {\n      \"line\": 511,\n      \"severity\": \"critical\",\n      \"message\": \"When `this.command_queue.shift()` returns `undefined` (which can happen if `return_error` is called when the command queue is empty), accessing `command_obj.command` or `command_obj.callback` on lines 511/521 will throw a TypeError and crash the client.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 2764,
+    "outputTokens": 139
+  }
+}

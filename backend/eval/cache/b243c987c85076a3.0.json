@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes per‑class field ordering storage, altering _writeObjectBegin signature and dropping the _classRefFields map, causing field order to be derived from each object instance instead of the original class definition.\",\"issues\":[{\"line\":500,\"severity\":\"warning\",\"message\":\"Removing the stored field order means subsequent objects of the same class may be serialized with a different field order than the class definition, violating Hessian spec and potentially breaking deserialization.\"},{\"line\":540,\"severity\":\"suggestion\",\"message\":\"The new 'fields' parameter in _writeObject is never used, which may indicate incomplete implementation or dead code.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2894,
+    "outputTokens": 995
+  }
+}

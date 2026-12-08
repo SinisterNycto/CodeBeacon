@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change removes redundant `.toString()` calls when preparing slug values for post creation and publishing.\",\"issues\":[]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 4723,
+    "outputTokens": 25
+  }
+}

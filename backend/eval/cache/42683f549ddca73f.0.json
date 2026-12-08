@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change replaces conditional bias_add calls with unconditional bias addition, removing the use_bias check and using direct tensor addition.\",\"issues\":[{\"line\":1806,\"severity\":\"critical\",\"message\":\"Bias is added unconditionally, ignoring self.use_bias; if use_bias is False, bias tensors may be None causing runtime errors.\"},{\"line\":1807,\"severity\":\"critical\",\"message\":\"Direct addition of bias may break compatibility with backends that require K.bias_add for proper broadcasting (e.g., Theano).\"},{\"line\":1808,\"severity\":\"critical\",\"message\":\"Same unconditional bias addition issue for the cell state bias.\"},{\"line\":1809,\"severity\":\"critical\",\"message\":\"Same unconditional bias addition issue for the output gate bias.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1602,
+    "outputTokens": 475
+  }
+}

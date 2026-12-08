@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_search\",\n  \"argument\": \"self.total =\",\n  \"start_line\": 1\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3844,
+    "outputTokens": 632
+  }
+}

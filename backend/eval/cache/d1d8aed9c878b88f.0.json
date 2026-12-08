@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces ws_connection.set_nodelay with stream.set_nodelay and removes the abstract set_nodelay method from WebSocketProtocol\",\"issues\":[{\"line\":561,\"severity\":\"critical\",\"message\":\"Using an assert to validate self.stream is not None can be stripped in optimized runs, causing a silent AttributeError when set_nodelay is called on a None stream\"},{\"line\":562,\"severity\":\"warning\",\"message\":\"self.stream may be None in some connection states, leading to a runtime AttributeError instead of a clear error message\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2722,
+    "outputTokens": 1082
+  }
+}

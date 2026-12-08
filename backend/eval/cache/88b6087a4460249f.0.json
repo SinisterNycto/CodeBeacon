@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes named response middleware registration to use append instead of appendleft, altering execution order.\",\"issues\":[{\"line\":656,\"severity\":\"critical\",\"message\":\"Using append changes the order of named response middleware execution from LIFO to FIFO, breaking expected reverse-order semantics and causing inconsistency with global response middleware handling.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1384,
+    "outputTokens": 427
+  }
+}

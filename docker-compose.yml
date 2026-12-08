@@ -1,37 +1,72 @@
-version: '3.8'
+# Full stack from a fresh clone:
+#   cp .env.example .env    # then fill in the keys
+#   docker compose up --build
 services:
   postgres:
-    image: postgres:15
+    image: postgres:16-alpine
     environment:
-      POSTGRES_DB: pr_agent
+      POSTGRES_DB: codebeacon
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-    ports:
-      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d codebeacon"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   backend:
     build: ./backend
     ports:
       - "3001:3001"
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/pr_agent
-      GEMINI_API_KEY: ${GEMINI_API_KEY}
-      GITHUB_APP_ID: ${GITHUB_APP_ID}
-      GITHUB_PRIVATE_KEY: ${GITHUB_PRIVATE_KEY}
-      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET}
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/codebeacon
+      # The backend checks that the chosen provider's key is set.
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-gemini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-}
+      REVIEW_MODEL: ${REVIEW_MODEL:-}
+      REVIEW_FALLBACK_PROVIDER: ${REVIEW_FALLBACK_PROVIDER:-}
+      REVIEW_FALLBACK_MODEL: ${REVIEW_FALLBACK_MODEL:-}
+      REVIEW_PROMPT: ${REVIEW_PROMPT:-default}
+      REVIEW_VERIFY: ${REVIEW_VERIFY:-off}
+      REVIEW_CONTEXT_CHARS: ${REVIEW_CONTEXT_CHARS:-}
+      GITHUB_APP_ID: ${GITHUB_APP_ID:?set GITHUB_APP_ID in .env}
+      GITHUB_PRIVATE_KEY: ${GITHUB_PRIVATE_KEY:?set GITHUB_PRIVATE_KEY in .env}
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:?set GITHUB_WEBHOOK_SECRET in .env}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:?set CLERK_SECRET_KEY in .env}
+      FRONTEND_ORIGIN: http://localhost:3000
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      ALERT_FROM_EMAIL: ${ALERT_FROM_EMAIL:-}
+      MAX_REVIEWS_PER_INSTALLATION_PER_DAY: ${MAX_REVIEWS_PER_INSTALLATION_PER_DAY:-50}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      REVIEW_CONCURRENCY: ${REVIEW_CONCURRENCY:-2}
+      QUEUE_POLL_INTERVAL_SECONDS: ${QUEUE_POLL_INTERVAL_SECONDS:-600}
+      QUEUE_RETRY_LIMIT: ${QUEUE_RETRY_LIMIT:-3}
+      QUEUE_RETRY_DELAY_SECONDS: ${QUEUE_RETRY_DELAY_SECONDS:-30}
+      MAX_FILES_PER_REVIEW: ${MAX_FILES_PER_REVIEW:-25}
+      REVIEW_FILE_CONCURRENCY: ${REVIEW_FILE_CONCURRENCY:-4}
+      BOT_MENTION: ${BOT_MENTION:-}
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:?set NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY in .env}
     ports:
       - "3000:3000"
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:3001
+      API_URL: http://backend:3001
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:?set CLERK_SECRET_KEY in .env}
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
 
 volumes:
   pgdata:

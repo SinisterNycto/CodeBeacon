@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change broadens the regex patterns for extracting the unknown pip command and suggested command to allow any characters except quotes.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1005,
+    "outputTokens": 492
+  }
+}

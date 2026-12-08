@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change narrows the rule to only flag calls to Math and JSON, removing Reflect from the prohibited globals.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1044,
+    "outputTokens": 313
+  }
+}

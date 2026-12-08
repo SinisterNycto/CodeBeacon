@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds axis argument to ambiguity check and level reference detection in _get_grouper.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1396,
+    "outputTokens": 536
+  }
+}

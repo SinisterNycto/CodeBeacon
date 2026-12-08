@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"All format dicts added to 'formats' are constructed from representation data that always includes a 'format_id', so the generator will not encounter a missing key.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2407,
+    "outputTokens": 1070
+  }
+}

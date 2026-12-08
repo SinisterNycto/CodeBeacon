@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes MetricsHandler.get to use a local metrics_collector variable but incorrectly calls configure_http_handler on the collector instead of the metrics object\",\"issues\":[{\"line\":286,\"severity\":\"critical\",\"message\":\"configure_http_handler is invoked on metrics_collector, which likely does not implement this method; the original code called it on the metrics object returned by generate_latest(), so this will raise an AttributeError and break the /metrics endpoint\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 4462,
+    "outputTokens": 559
+  }
+}

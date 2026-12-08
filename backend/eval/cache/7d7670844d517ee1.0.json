@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes the order of named response middleware registration from LIFO to FIFO.\",\"issues\":[{\"line\":656,\"message\":\"Changing from appendleft to append alters the execution order of named response middleware, potentially breaking expected behavior and backward compatibility.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1245,
+    "outputTokens": 712
+  }
+}

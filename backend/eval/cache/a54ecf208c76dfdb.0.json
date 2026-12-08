@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"get_source_from_frame\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2532,
+    "outputTokens": 456
+  }
+}

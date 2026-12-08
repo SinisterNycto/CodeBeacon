@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"Only WebSocketProtocol13 implements set_nodelay, and it is the sole concrete subclass, so adding the abstract method does not make any existing subclass abstract.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1504,
+    "outputTokens": 425
+  }
+}

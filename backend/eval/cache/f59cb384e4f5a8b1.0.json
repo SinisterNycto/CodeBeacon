@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removed a comment inside the Exception handler in httpie/core.py\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 2535,
+    "outputTokens": 290
+  }
+}

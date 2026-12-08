@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change refines the thresholds for formatting numbers with SI units and improves the `__len__` method's handling of `tqdm` objects initialized with only a total count.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 4452,
+    "outputTokens": 46
+  }
+}

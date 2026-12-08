@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change refactors PythonItemExporter._serialize_value to conditionally encode only text or bytes values using a selected encode function instead of always converting.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3801,
+    "outputTokens": 1122
+  }
+}

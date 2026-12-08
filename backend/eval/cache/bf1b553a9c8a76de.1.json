@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updated regex in url_basename to correctly handle URLs with multiple path segments.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 983,
+    "outputTokens": 1562
+  }
+}

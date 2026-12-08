@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change refines the parameter processing logic to prevent re-execution of parameter middleware for unchanged values or after an error, and improves error propagation by storing errors in the `called` object.\",\"issues\":[]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 2019,
+    "outputTokens": 45
+  }
+}

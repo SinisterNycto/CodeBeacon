@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change renames the configured logger from \\\"sanic.root\\\" to \\\"root\\\", but later code still retrieves \\\"sanic.root\\\", causing a configuration mismatch.\",\"issues\":[{\"line\":9,\"severity\":\"warning\",\"message\":\"Logger name mismatch: config defines \\\"root\\\" while code uses logging.getLogger(\\\"sanic.root\\\"), leading to missing handlers and unexpected logging behavior.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1160,
+    "outputTokens": 355
+  }
+}

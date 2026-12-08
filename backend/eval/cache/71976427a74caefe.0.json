@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Simplifies get_host_regex by using a list comprehension for domains and adds a warning for URL entries in allowed_domains.\",\"issues\":[{\"line\":62,\"severity\":\"critical\",\"message\":\"URL entries are not excluded from the domains list; they are only warned about but still included in the regex, potentially allowing offsite requests that should be filtered.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1431,
+    "outputTokens": 1206
+  }
+}

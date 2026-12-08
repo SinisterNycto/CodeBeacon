@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"proto.reset fails to clear the _classRefFields map, allowing stale field definitions to persist across resets and potentially corrupt later encodings.\",\"start_line\":1}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1684,
+    "outputTokens": 257
+  }
+}

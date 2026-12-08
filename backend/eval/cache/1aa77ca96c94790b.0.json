@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change adds utf8 encoding explicitly when opening a temporary log file in dump_to_file.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1416,
+    "outputTokens": 35
+  }
+}

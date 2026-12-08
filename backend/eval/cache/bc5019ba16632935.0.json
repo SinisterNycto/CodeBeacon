@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change passes the axis parameter to _check_label_or_level_ambiguity and _is_level_reference in pandas groupby.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1406,
+    "outputTokens": 44
+  }
+}

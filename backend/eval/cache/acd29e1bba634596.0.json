@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"Changing the sort key to (length, start) with reverse=True makes equal‑length overlapping spans be ordered by descending start, keeping the later span and discarding the earlier, which contradicts the intended contract of preferring the first (earlier) span.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1816,
+    "outputTokens": 876
+  }
+}

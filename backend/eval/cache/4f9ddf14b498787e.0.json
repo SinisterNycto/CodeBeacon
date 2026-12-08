@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Inverted condition in IOLoop.initialize causes RuntimeError to be raised when no current IOLoop exists and fails to raise when one already exists.\",\"issues\":[{\"line\":252,\"message\":\"Incorrect condition in IOLoop.initialize: raises RuntimeError when no current IOLoop exists, and fails to raise when one already exists.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1305,
+    "outputTokens": 591
+  }
+}

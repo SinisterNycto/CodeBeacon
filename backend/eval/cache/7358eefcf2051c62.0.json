@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"It adjusts format_sizeof thresholds, removes the fallback in __len__, and normalizes spacing in gui condition lines.\",\"issues\":[{\"line\":363,\"severity\":\"critical\",\"message\":\"When tqdm is instantiated without an iterable (e.g., for manual updates with total set), __len__ now calls len(self.iterable) which raises TypeError because self.iterable is None; previously it returned self.total.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3766,
+    "outputTokens": 655
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_file\",\n  \"argument\": \"lib/karma.js\",\n  \"start_line\": 1\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2448,
+    "outputTokens": 953
+  }
+}

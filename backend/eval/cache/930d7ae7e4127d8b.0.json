@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces Math.max(start, end) with end when updating lastPos, potentially reintroducing duplicate or missing text for reversed fix ranges.\",\"issues\":[{\"line\":111,\"severity\":\"critical\",\"message\":\"Reintroduces bug when fix ranges have start > end, causing duplicate or missing text. The original Math.max prevented this.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1896,
+    "outputTokens": 1921
+  }
+}

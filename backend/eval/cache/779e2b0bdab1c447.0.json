@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the project installation logic to handle dependency saving options by removing saveExact source formatting and decoupling save and saveDev handling.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1728,
+    "outputTokens": 41
+  }
+}

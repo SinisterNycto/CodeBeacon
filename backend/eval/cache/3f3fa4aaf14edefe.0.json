@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes deduplication of formats with the same format_id, always appending a new format entry instead of updating an existing one.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1869,
+    "outputTokens": 620
+  }
+}

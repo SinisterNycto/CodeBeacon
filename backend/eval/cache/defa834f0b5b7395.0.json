@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changed the sort key in filter_spans, altering tie-breaking order for equal-length spans\",\"issues\":[{\"line\":669,\"severity\":\"critical\",\"message\":\"Using span.start instead of -span.start with reverse=True makes later spans preferred over earlier ones when lengths are equal, breaking the intended behavior of preferring the first longest span\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1334,
+    "outputTokens": 651
+  }
+}

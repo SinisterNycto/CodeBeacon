@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the condition for raising a RuntimeError when make_current is true and a current IOLoop already exists.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1384,
+    "outputTokens": 39
+  }
+}

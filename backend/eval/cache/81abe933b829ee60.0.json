@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates validation logic in DocumentArray.doValidate, introducing a semicolon split and changing error handling.\",\"issues\":[{\"line\":95,\"severity\":\"critical\",\"message\":\"Reference to undefined variable 'errors' when handling sparse entries; should be 'error' or no argument, causing a runtime ReferenceError.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2907,
+    "outputTokens": 908
+  }
+}

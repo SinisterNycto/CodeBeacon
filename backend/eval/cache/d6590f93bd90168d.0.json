@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"allowed_domains\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1402,
+    "outputTokens": 285
+  }
+}

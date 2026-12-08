@@ -1,0 +1,13 @@
+{
+  "provider": "groq",
+  "model": "openai/gpt-oss-120b",
+  "prompt": "default",
+  "control": true,
+  "cases": [
+    "bugsinpy-tornado-14",
+    "bugsinpy-tqdm-9",
+    "bugsinpy-youtube-dl-43",
+    "bugsjs-eslint-1",
+    "bugsjs-express-27"
+  ]
+}

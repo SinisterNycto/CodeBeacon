@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"Update PythonItemExporter value serialization to only encode text or bytes types instead of coercing all other non-container types.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 4733,
+    "outputTokens": 39
+  }
+}

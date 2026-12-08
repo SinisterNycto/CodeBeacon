@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_file\",\"argument\":\"tqdm/auto.py\",\"start_line\":1}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1416,
+    "outputTokens": 253
+  }
+}

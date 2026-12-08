@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change replaces the generic URL matching RegExp with one that embeds config.hostname and config.port directly into the pattern.\",\"issues\":[{\"line\":28,\"severity\":\"warning\",\"message\":\"config.hostname and config.port are inserted into the RegExp without escaping, which can produce malformed regexes or unintended matches if they contain regex meta‑characters.\"},{\"line\":28,\"severity\":\"warning\",\"message\":\"If config.hostname or config.port are undefined or empty, the constructed RegExp will contain the literal string \\\"undefined\\\" (or be missing expected parts), causing URL matching to fail and breaking source‑map path handling.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2747,
+    "outputTokens": 823
+  }
+}

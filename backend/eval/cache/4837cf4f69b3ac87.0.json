@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"The config now defines a \\\"root\\\" logger while the code retrieves \\\"sanic.root\\\", leaving that logger unconfigured and likely suppressing its output.\",\"start_line\":9}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1143,
+    "outputTokens": 319
+  }
+}

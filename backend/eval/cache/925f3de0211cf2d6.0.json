@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change removes the dependency_overrides_provider argument when instantiating APIWebSocketRoute in APIRouter.add_api_websocket_route.\",\n  \"issues\": [\n    {\n      \"line\": 501,\n      \"severity\": \"critical\",\n      \"message\": \"When using dependency overrides with APIRouter, websocket routes created via add_api_websocket_route will no longer receive the dependency_overrides_provider, causing any dependency overrides configured on the app or router to be silently ignored for these websocket endpoints.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1318,
+    "outputTokens": 130
+  }
+}

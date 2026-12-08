@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates the URL basename regex to exclude '/' from the intermediate path segment.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 984,
+    "outputTokens": 443
+  }
+}

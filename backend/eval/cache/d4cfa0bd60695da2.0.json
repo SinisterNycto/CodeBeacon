@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds conditional handling of layer.compute_mask based on supports_masking to prevent errors when cloning functional models\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3620,
+    "outputTokens": 1074
+  }
+}

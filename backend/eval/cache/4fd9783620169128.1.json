@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"openBrace\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1156,
+    "outputTokens": 695
+  }
+}

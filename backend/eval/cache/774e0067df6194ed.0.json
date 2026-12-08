@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change moves bias addition for LSTMCell inputs to a conditional K.bias_add call after the dot product, adding a use_bias check.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1808,
+    "outputTokens": 968
+  }
+}

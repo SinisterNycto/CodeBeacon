@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Renames the default logger from \\\"root\\\" to \\\"sanic.root\\\" in the logging configuration.\",\"issues\":[{\"line\":9,\"severity\":\"critical\",\"message\":\"Changing the logger name breaks compatibility with code that expects the standard \\\"root\\\" logger; it may cause missing logs or KeyError when other modules reference LOGGING_CONFIG_DEFAULTS['loggers']['root'].\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1162,
+    "outputTokens": 340
+  }
+}

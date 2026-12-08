@@ -1,0 +1,8 @@
+{
+  "text": "{\n    \"action\": \"need_search\",\n    \"argument\": \"def compute_mask\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1449,
+    "outputTokens": 167
+  }
+}

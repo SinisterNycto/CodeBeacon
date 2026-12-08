@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"The new implementation only returns true for an empty string path, so \\\"index.html\\\" and undefined paths are no longer treated as the home page, breaking the original behavior.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1380,
+    "outputTokens": 664
+  }
+}

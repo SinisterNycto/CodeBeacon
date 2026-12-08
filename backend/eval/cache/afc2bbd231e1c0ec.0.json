@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Calling .toString() on undefined or null slug will throw a TypeError, causing the publish method to crash.\",\"start_line\":207}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1311,
+    "outputTokens": 526
+  }
+}

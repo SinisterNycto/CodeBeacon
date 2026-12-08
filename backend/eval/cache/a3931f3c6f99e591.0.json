@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the named response middleware registration to append middleware instead of prepending it with appendleft.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1359,
+    "outputTokens": 35
+  }
+}

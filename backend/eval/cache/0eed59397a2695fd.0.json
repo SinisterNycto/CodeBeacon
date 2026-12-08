@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change incorrectly passes the start argument to tqdm instead of enumerate, breaking the start index functionality of tenumerate.\",\"issues\":[{\"line\":41,\"severity\":\"critical\",\"message\":\"start is now passed as a positional argument to tqdm_class, which treats it as the description parameter; enumerate no longer receives the intended start offset, causing incorrect enumeration indices.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1396,
+    "outputTokens": 611
+  }
+}

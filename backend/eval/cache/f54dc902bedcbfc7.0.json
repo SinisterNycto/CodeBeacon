@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates tab handling in prefix consumption by assigning a fixed width of 4 columns instead of treating tabs and spaces identically.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 3508,
+    "outputTokens": 40
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates URL_REGEXP to use config.hostname and config.port instead of generic pattern.\",\"issues\":[{\"line\":28,\"severity\":\"critical\",\"message\":\"Config.hostname is inserted into the RegExp without escaping; if it contains regex metacharacters the RegExp constructor will throw a SyntaxError, crashing module load.\"},{\"line\":28,\"severity\":\"warning\",\"message\":\"If config.hostname or config.port are undefined, the RegExp will contain the literal string \\\"undefined\\\", causing URLs not to be matched correctly and domain removal to fail.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2675,
+    "outputTokens": 781
+  }
+}

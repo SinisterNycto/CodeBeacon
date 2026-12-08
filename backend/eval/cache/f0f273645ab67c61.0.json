@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Fixes incorrect check for existing IOLoop when initializing with make_current=True.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1306,
+    "outputTokens": 649
+  }
+}

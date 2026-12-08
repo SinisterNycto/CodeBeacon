@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Fixes the make_current logic in IOLoop.initialize by raising only when a current IOLoop already exists\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1445,
+    "outputTokens": 429
+  }
+}

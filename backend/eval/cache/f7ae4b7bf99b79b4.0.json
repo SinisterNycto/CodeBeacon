@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a duplicate definition of PY2 in pycompat.py\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1052,
+    "outputTokens": 857
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"The early return on validation error skips decrementing the pending count, allowing later validations to call the callback again and cause a double invocation.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2278,
+    "outputTokens": 761
+  }
+}

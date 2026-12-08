@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the supports_masking check and always calls layer.compute_mask, which can cause errors or incorrect mask handling.\",\"issues\":[{\"line\":140,\"severity\":\"critical\",\"message\":\"If a layer does not implement compute_mask (e.g., a custom layer that relies on supports_masking), calling layer.compute_mask will raise NotImplementedError, causing a crash during model cloning.\"},{\"line\":153,\"severity\":\"critical\",\"message\":\"If a layer does not implement compute_mask, the unconditional call may raise NotImplementedError, leading to a crash when cloning a functional model.\"},{\"line\":140,\"severity\":\"warning\",\"message\":\"For layers with multiple outputs, compute_mask may return a single mask (or None); converting it with to_list yields a list of length 1, causing the subsequent zip of reference_output_tensors, output_tensors, and output_masks to miss masks for some outputs, breaking mask propagation.\"},{\"line\":153,\"severity\":\"warning\",\"message\":\"Same mask‑length mismatch issue for multi‑output layers when compute_mask returns a single mask, leading to missing mask entries in tensor_map and potentially incorrect model behavior.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3615,
+    "outputTokens": 1273
+  }
+}

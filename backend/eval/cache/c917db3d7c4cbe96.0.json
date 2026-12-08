@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"The change replaces the filter on significant parameters with a filter on non‑global ones, causing non‑significant parameters to be accepted as positional arguments and potentially breaking task signatures.\",\"start_line\":334}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1363,
+    "outputTokens": 704
+  }
+}

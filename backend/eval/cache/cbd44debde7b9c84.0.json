@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_file\",\n  \"argument\": \"index.js\",\n  \"start_line\": 900\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1604,
+    "outputTokens": 568
+  }
+}

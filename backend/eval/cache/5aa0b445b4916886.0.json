@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_references\",\"argument\":\"BaseModel\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1189,
+    "outputTokens": 258
+  }
+}

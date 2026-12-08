@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes a FIXME comment but leaves potentially incorrect range calculations in the fixers for removing padding, which can cause errors during autofixing.\",\"issues\":[{\"line\":191,\"severity\":\"critical\",\"message\":\"replaceTextRange uses an incorrect end position (nextToken.start - nextToken.loc.start.column), which can make the start index larger than the end, leading to runtime errors in the fixer.\"},{\"line\":205,\"severity\":\"critical\",\"message\":\"replaceTextRange for bottom padding also uses an incorrect end position (closeBrace.start - closeBrace.loc.start.column), risking invalid ranges and fixer failures.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2827,
+    "outputTokens": 743
+  }
+}

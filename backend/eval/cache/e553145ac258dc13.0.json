@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Implements Axis.set_inverted to use set_view_interval, removing subclass overrides.\",\"issues\":[{\"line\":1007,\"message\":\"Using set_view_interval may not update shared axes, breaking shared axis behavior when inverting.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 3189,
+    "outputTokens": 1262
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"Simplified router parameter processing by removing error and call tracking per parameter value.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1912,
+    "outputTokens": 29
+  }
+}

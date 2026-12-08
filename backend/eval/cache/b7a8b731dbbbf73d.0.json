@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change removes the PY2 definition from pycompat.py.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1009,
+    "outputTokens": 28
+  }
+}

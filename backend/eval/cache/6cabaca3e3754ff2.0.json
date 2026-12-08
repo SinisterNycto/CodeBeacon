@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"reject\",\"argument\":\"\",\"reason\":\"Layer.compute_mask has a default implementation that returns None, so calling it does not raise NotImplementedError.\",\"start_line\":140}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1454,
+    "outputTokens": 413
+  }
+}

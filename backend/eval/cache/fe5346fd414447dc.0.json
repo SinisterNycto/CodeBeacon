@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds UTF-8 decoding for source bytes and writes files with UTF-8 encoding, and imports io.open for Python 2 compatibility.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2391,
+    "outputTokens": 1346
+  }
+}

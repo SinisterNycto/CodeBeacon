@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds stricter auth error handling, emits errors for non‑OK auth responses, and changes the auth callback error argument.\",\"issues\":[{\"line\":210,\"severity\":\"warning\",\"message\":\"Wrapping the original authentication error in a new Error discards the original error's stack trace and custom properties, reducing diagnostic information for callers.\"},{\"line\":215,\"severity\":\"warning\",\"message\":\"Emitting an error for any auth response that is not exactly \\\"OK\\\" may treat legitimate non‑OK replies (e.g., localized messages) as failures, causing unnecessary error events.\"},{\"line\":222,\"severity\":\"warning\",\"message\":\"Passing the possibly undefined 'err' to the auth callback instead of explicitly null could lead some callbacks to misinterpret the presence of an error.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2274,
+    "outputTokens": 1901
+  }
+}

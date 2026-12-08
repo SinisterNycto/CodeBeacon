@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the Encoder v2 object serialization logic to cache and reuse class fields per class reference.\",\n  \"issues\": [\n    {\n      \"line\": 41,\n      \"severity\": \"warning\",\n      \"message\": \"When `reset()` or `clean()` is called, `this._classRefFields` is not cleared, causing stale class field definitions to persist across encoding runs.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 3325,
+    "outputTokens": 100
+  }
+}

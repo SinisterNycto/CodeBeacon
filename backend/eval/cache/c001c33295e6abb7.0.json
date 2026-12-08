@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"If allowed_domains includes None, url_pattern.match(None) raises TypeError, causing get_host_regex to crash.\",\"start_line\":58}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1392,
+    "outputTokens": 389
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"Opening a UTF‑8 JSON file without specifying encoding can raise UnicodeDecodeError on systems with a non‑UTF‑8 default locale, causing the function to crash.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3523,
+    "outputTokens": 1087
+  }
+}

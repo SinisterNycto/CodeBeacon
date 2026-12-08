@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the Schema constructor closing brace placement and adds a comment regarding versioning.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1197,
+    "outputTokens": 32
+  }
+}

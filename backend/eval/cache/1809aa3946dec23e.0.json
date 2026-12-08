@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds masking support check when cloning functional models to avoid calling compute_mask on layers that do not support masking.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3759,
+    "outputTokens": 1272
+  }
+}

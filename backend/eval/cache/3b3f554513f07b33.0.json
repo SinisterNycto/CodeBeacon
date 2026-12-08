@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change removes the `PY2` compatibility constant from the `pycompat` module.\", \"issues\": [{\"line\": 11, \"severity\": \"critical\", \"message\": \"The removal of the `PY2` constant is a breaking change for any code that relies on `pycompat.PY2` for Python 2 specific logic. Given that other Python 2 compatibility code (e.g., `basestring`, `unicode` in the `else` block for `string_types`) remains, this suggests Python 2 support is still intended, making the removal inconsistent and potentially causing runtime errors in Python 2 environments.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 941,
+    "outputTokens": 135
+  }
+}

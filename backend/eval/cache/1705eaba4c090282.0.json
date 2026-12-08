@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces previous dict‑based merging of formats with a linear search in the formats list to update existing entries\",\"issues\":[{\"line\":2011,\"severity\":\"critical\",\"message\":\"If any format dict in 'formats' lacks a 'format_id' key, the generator expression fo['format_id'] will raise KeyError, causing a crash when processing DASH manifests\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1748,
+    "outputTokens": 662
+  }
+}

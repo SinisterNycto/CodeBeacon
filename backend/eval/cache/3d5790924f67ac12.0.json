@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Simplifies BaseModel handling by always using Config.json_encoders via getattr, which unintentionally ignores a custom_encoder argument passed to jsonable_encoder.\",\"issues\":[{\"line\":18,\"severity\":\"warning\",\"message\":\"Using getattr to fetch Config.json_encoders overrides any custom_encoder passed to jsonable_encoder, even when Config.json_encoders is empty or falsy, breaking the ability to supply custom encoders for BaseModel instances.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1547,
+    "outputTokens": 917
+  }
+}

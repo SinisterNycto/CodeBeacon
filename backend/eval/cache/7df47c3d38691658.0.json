@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_file\",\n  \"argument\": \"lib/v2/encoder.js\",\n  \"start_line\": 480\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1661,
+    "outputTokens": 502
+  }
+}

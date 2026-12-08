@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The doValidate method now returns immediately on the first validation error and omits passing errors for sparse entries, but fails to decrement the pending count, risking multiple callback invocations.\",\"issues\":[{\"line\":101,\"severity\":\"critical\",\"message\":\"Returning early on validation error without decrementing count can cause the final '--count || fn()' to fire later, resulting in the callback being called twice.\"},{\"line\":104,\"severity\":\"warning\",\"message\":\"The count is not decremented when an error triggers the early return, leading to an off‑by‑one in the pending validation counter.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3049,
+    "outputTokens": 1011
+  }
+}

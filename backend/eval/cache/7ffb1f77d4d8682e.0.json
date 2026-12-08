@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"The new sort key orders equal‑length spans by descending start, so later overlapping spans are kept and earlier ones discarded, violating the intended contract.\",\"start_line\":669}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1208,
+    "outputTokens": 622
+  }
+}

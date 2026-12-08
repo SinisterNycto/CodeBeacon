@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces positional parameter filtering from non-global to significant, potentially altering task argument handling.\",\"issues\":[{\"line\":334,\"severity\":\"critical\",\"message\":\"Changing the filter to p.significant may exclude global parameters or include non-global ones, breaking backward compatibility and causing UnknownParameterException for valid positional arguments.\"},{\"line\":334,\"severity\":\"critical\",\"message\":\"If p.significant is not defined for a Parameter subclass, this change will raise an AttributeError during task initialization.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1333,
+    "outputTokens": 1519
+  }
+}

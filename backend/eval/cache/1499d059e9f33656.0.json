@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"The new code always calls to_bytes on any value when binary mode is enabled, and to_bytes raises TypeError for non‑string types like int or float, so serialization can crash.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3172,
+    "outputTokens": 438
+  }
+}

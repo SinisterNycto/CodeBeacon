@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The URL regular expression was changed to require an http:// domain, removing support for relative URLs like \\\"/base/...\\\"\",\"issues\":[{\"line\":24,\"severity\":\"critical\",\"message\":\"The new URL_REGEXP no longer matches relative paths (e.g., \\\"/base/...\\\"), causing the error formatter to miss and not replace such URLs, breaking error reporting in typical Karma usage.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1949,
+    "outputTokens": 544
+  }
+}

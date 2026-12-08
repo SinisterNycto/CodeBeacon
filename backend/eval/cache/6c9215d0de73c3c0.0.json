@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change updates the `no-obj-calls` rule to disallow calling `Reflect` as a function, in addition to `Math` and `JSON`.\", \"issues\": [{\"line\": 2, \"severity\": \"suggestion\", \"message\": \"The file overview comment still lists 'Math and JSON' but should be updated to include 'Reflect' for accuracy.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 809,
+    "outputTokens": 83
+  }
+}

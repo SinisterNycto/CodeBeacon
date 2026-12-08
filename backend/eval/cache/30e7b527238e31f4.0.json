@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The match function is rewritten to explicitly check for exact \\\"ls\\\" or commands starting with \\\"ls \\\" while excluding options beginning with \\\"-\\\"\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 782,
+    "outputTokens": 621
+  }
+}

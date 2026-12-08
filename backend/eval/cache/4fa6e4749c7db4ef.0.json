@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_file\",\n  \"argument\": \"keras/layers/recurrent.py\",\n  \"start_line\": 1500\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2509,
+    "outputTokens": 115
+  }
+}

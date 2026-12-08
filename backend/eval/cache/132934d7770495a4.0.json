@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"The claim cannot be evaluated without seeing the default configuration; request the config file to verify if hostname and port are always defined.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1350,
+    "outputTokens": 1024
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change tightens the URL regular expression by making the http:// domain mandatory and removing the optional leading slash.\",\"issues\":[{\"line\":24,\"severity\":\"warning\",\"message\":\"The new URL_REGEXP no longer matches relative URLs or URLs without a domain, breaking handling of previously supported URL formats such as \\\"/base/...\\\" or \\\"base/...\\\".\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2088,
+    "outputTokens": 803
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change reverses the condition for raising a RuntimeError when attempting to make an IOLoop instance the current one.\", \"issues\": [{\"line\": 252, \"severity\": \"critical\", \"message\": \"The condition `IOLoop.current(instance=False) is None` at line 252 incorrectly reverses the logic. When `make_current` is explicitly `True`, the original intent was to raise an error if an `IOLoop` *already exists* to prevent overwriting it. The current change causes an error if *no* `IOLoop` is current, and allows overwriting an existing one without an error, which is a significant behavioral regression and could lead to unexpected state.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1315,
+    "outputTokens": 153
+  }
+}

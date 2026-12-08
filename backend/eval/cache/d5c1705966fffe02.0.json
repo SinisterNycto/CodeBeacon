@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change modifies the `LSTMCell`'s `call` method to conditionally add biases based on the `use_bias` attribute when `implementation` is 1, aligning its behavior with `implementation` 2.\",\n  \"issues\": []\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1970,
+    "outputTokens": 60
+  }
+}

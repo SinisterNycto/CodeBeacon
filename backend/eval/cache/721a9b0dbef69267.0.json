@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes the regex in url_basename to incorrectly exclude slashes from the optional path component, breaking basename extraction for URLs with subdirectories.\",\"issues\":[{\"line\":1090,\"message\":\"The updated regex disallows slashes in the optional path component, causing url_basename to return incorrect results for URLs containing subdirectories.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 984,
+    "outputTokens": 584
+  }
+}

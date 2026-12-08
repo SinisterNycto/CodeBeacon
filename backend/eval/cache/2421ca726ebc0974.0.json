@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates isHomeHelper logic, altering home page detection and pagination regex handling.\",\"issues\":[{\"line\":26,\"severity\":\"critical\",\"message\":\"The new check only returns true when this.path is an empty string, so a path of \\\"index.html\\\" (or undefined) is no longer recognized as the home page, breaking existing home detection behavior.\"},{\"line\":32,\"severity\":\"critical\",\"message\":\"The revised regular expression lacks the end anchor and optional \\\"index.html\\\", causing it to match any path under the pagination directory (e.g., \\\"pagination/1/extra.html\\\"), leading to false positives for home detection.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1787,
+    "outputTokens": 815
+  }
+}

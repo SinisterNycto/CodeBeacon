@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change removes the axis argument when checking label or level ambiguity and level references on the object.\",\n  \"issues\": [\n    {\n      \"line\": 609,\n      \"severity\": \"critical\",\n      \"message\": \"Calling obj._check_label_or_level_ambiguity(gpr) without the axis argument when axis is not 0 (e.g. axis=1) will check the wrong axis, causing incorrect ambiguity checks or unexpected errors.\"\n    },\n    {\n      \"line\": 612,\n      \"severity\": \"critical\",\n      \"message\": \"Calling obj._is_level_reference(gpr) without the axis argument when axis is not 0 (e.g. axis=1) will check the wrong axis, causing level references on columns not to be recognized correctly during groupby.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1398,
+    "outputTokens": 197
+  }
+}

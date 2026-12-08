@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates _clone_functional_model to always compute output masks using layer.compute_mask instead of checking supports_masking.\",\n  \"issues\": [\n    {\n      \"line\": 140,\n      \"severity\": \"critical\",\n      \"message\": \"When a layer does not support masking (supports_masking is False), calling layer.compute_mask() on it will crash with an AttributeError or raise a NotImplementedError because base layers do not implement compute_mask unless they support masking.\"\n    },\n    {\n      \"line\": 153,\n      \"severity\": \"critical\",\n      \"message\": \"When a multi-input layer does not support masking, calling layer.compute_mask() directly will crash because unsupported layers do not implement compute_mask.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 4404,
+    "outputTokens": 186
+  }
+}

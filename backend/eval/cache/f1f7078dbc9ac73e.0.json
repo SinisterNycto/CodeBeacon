@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates URL_REGEXP to require an http:// prefix, breaking handling of relative URLs\",\"issues\":[{\"line\":24,\"severity\":\"critical\",\"message\":\"The new regex requires an http:// prefix, so URLs without a domain (e.g., '/base/...') are no longer matched, preventing path resolution and source map lookup\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2016,
+    "outputTokens": 647
+  }
+}

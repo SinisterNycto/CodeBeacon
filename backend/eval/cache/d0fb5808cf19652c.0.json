@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes the filter for positional parameters from non-global to significant, altering how arguments are matched.\",\"issues\":[{\"line\":334,\"severity\":\"warning\",\"message\":\"Switching the filter from \\\"not p.is_global\\\" to \\\"p.significant\\\" changes which parameters are treated as positional; this can cause global parameters to be incorrectly consumed as positional arguments or omit non‑global, non‑significant parameters, leading to UnexpectedParameterException or incorrect task invocation.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1333,
+    "outputTokens": 469
+  }
+}

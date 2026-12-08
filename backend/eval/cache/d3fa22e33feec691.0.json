@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Using a global RegExp replaces every '%' in the script, which can unintentionally alter URLs, format strings or other percent signs and produce an incorrect command\",\"start_line\":87}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1031,
+    "outputTokens": 385
+  }
+}

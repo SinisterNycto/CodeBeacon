@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removes .toString() calls before slugize in post creation and publishing, passing raw values to slugize.\",\"issues\":[{\"line\":50,\"severity\":\"critical\",\"message\":\"If data.slug or data.title is not a string (e.g., undefined, number, object), slugize will receive a non‑string and may throw a TypeError, causing the post creation to crash.\"},{\"line\":207,\"severity\":\"critical\",\"message\":\"If data.slug is missing or not a string, slugize receives a non‑string value during publishing, which can raise a TypeError and abort the publish operation.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3838,
+    "outputTokens": 750
+  }
+}

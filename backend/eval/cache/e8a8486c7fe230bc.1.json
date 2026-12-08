@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a fallback to an empty object when options is undefined to prevent JSON parsing errors.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1226,
+    "outputTokens": 778
+  }
+}

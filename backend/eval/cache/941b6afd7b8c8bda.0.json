@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change inverts the condition that checks for an existing current IOLoop, causing RuntimeError to be raised when no IOLoop exists and allowing overriding of an existing one.\",\"issues\":[{\"line\":252,\"severity\":\"critical\",\"message\":\"Condition is reversed: raises RuntimeError when IOLoop.current() is None, preventing proper initialization and allowing replacement of an existing current IOLoop, breaking expected semantics.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1444,
+    "outputTokens": 917
+  }
+}

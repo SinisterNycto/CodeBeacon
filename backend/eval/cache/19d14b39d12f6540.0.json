@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_file\",\n  \"argument\": \"keras/utils/generic_utils.py\",\n  \"start_line\": 460\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1526,
+    "outputTokens": 326
+  }
+}

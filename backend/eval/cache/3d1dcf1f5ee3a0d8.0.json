@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates positional parameter filtering from significant parameters to non-global parameters when parsing task arguments.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1465,
+    "outputTokens": 34
+  }
+}

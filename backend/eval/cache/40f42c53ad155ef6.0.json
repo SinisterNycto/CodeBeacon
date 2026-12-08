@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the conditional that bypasses dunder attributes in ErrorsWithCodes, causing all attribute accesses—including special methods—to be looked up on err_cls and potentially raise errors.\",\"issues\":[{\"line\":10,\"severity\":\"critical\",\"message\":\"__getattribute__ now intercepts dunder attributes (e.g., __class__, __dict__) and attempts getattr on err_cls, which likely lacks them, leading to AttributeError and breaking normal object behavior such as isinstance checks or introspection.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1293,
+    "outputTokens": 581
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"Calling toString() on a null or undefined key will throw a TypeError, aborting the read operation.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1647,
+    "outputTokens": 647
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change renames the root logger configuration key to 'sanic.root' within the default logging configuration, aligning it with the actual logger name used in the application.\",\n  \"issues\": []\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1108,
+    "outputTokens": 49
+  }
+}

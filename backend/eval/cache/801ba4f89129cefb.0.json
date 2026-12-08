@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change sets requests_session.max_redirects to args.max_redirects in get_response.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 2369,
+    "outputTokens": 38
+  }
+}

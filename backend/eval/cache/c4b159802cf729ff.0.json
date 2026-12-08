@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Setting _filled to True unconditionally ignores fillstyle='none', causing is_filled() to report filled incorrectly.\",\"start_line\":235}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1109,
+    "outputTokens": 261
+  }
+}

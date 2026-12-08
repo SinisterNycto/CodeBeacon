@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Calling toString() on a null or undefined key throws a TypeError, aborting deserialization\",\"start_line\":415}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1161,
+    "outputTokens": 375
+  }
+}

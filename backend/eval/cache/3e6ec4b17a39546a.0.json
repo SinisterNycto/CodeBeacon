@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds Reflect to the list of global objects that are flagged when called as functions.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 978,
+    "outputTokens": 528
+  }
+}

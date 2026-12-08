@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds duplicate versioning logic to Model.compile\",\"issues\":[{\"line\":1954,\"message\":\"Duplicate versioning logic added; the same block already exists, causing redundant checks and potential confusion.\",\"severity\":\"warning\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1324,
+    "outputTokens": 1043
+  }
+}

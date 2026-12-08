@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Switches insertion of named response middleware from prepend (appendleft) to append, changing execution order\",\"issues\":[{\"line\":656,\"severity\":\"critical\",\"message\":\"Using append instead of appendleft reverses the intended LIFO order for response middleware, potentially breaking middleware semantics and causing incorrect response handling\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1245,
+    "outputTokens": 293
+  }
+}

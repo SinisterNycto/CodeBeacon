@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change modifies how `lastPos` is updated during autofixing, potentially reintroducing a text duplication bug for fixes with inverted ranges.\",\"issues\":[{\"line\":111,\"severity\":\"critical\",\"message\":\"The change from `lastPos = Math.max(start, end);` to `lastPos = end;` removes a critical safeguard. If `fix.range[0]` (start) is greater than `fix.range[1]` (end), the original `Math.max` ensured that `lastPos` advanced past the `start` of the fix, preventing the text between `end` and `start` from being duplicated in the output. The new logic will cause this text to be re-inserted, leading to incorrect autofixing.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 2080,
+    "outputTokens": 161
+  }
+}

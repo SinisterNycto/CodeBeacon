@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Simplifies param handling by storing raw param value in the called map and adding a value‑equality check, removing previous object‑based tracking and error caching.\",\"issues\":[{\"line\":316,\"severity\":\"warning\",\"message\":\"The new condition only checks called[name] === paramVal, dropping the previous error‑caching logic; errors from earlier param callbacks are no longer remembered, potentially causing repeated execution of callbacks on subsequent requests and loss of error short‑circuiting.\"},{\"line\":320,\"severity\":\"warning\",\"message\":\"Assigning called[name] = paramVal overwrites any previous error information and makes the called map hold a primitive instead of an object, which may affect other parts of the router that expect an object with err/val fields.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1652,
+    "outputTokens": 1507
+  }
+}

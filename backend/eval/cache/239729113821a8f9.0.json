@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"json_encoders\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1406,
+    "outputTokens": 358
+  }
+}

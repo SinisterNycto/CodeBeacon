@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the request-handler to use a literal string 'match[0]' for the cache index instead of the matched variable, which breaks request caching.\",\n  \"issues\": [\n    {\n      \"line\": 100,\n      \"severity\": \"critical\",\n      \"message\": \"On line 100, `match[0]` was changed to a literal string `'match[0]'`, which causes all requests to share the same cache index, leading to incorrect responses being served from the cache across different routes.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 3458,
+    "outputTokens": 128
+  }
+}

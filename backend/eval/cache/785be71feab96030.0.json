@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change modifies the `is_string_dtype` function to no longer exclude categorical dtypes when determining if a dtype is a string type.\", \"issues\": [{\"line\": 602, \"severity\": \"critical\", \"message\": \"Removing `is_categorical_dtype` from the exclusion list will cause `is_string_dtype` to incorrectly return `True` for categorical dtypes. Categorical dtypes are distinct from string dtypes, even if they contain string-like data, and were explicitly excluded for this reason as stated in the comment on line 600.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1205,
+    "outputTokens": 126
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds set_inverted implementations to XAxis and YAxis that call set_xlim/set_ylim with a sorted list, but incorrectly pass the limits as a single positional argument\",\"issues\":[{\"line\":2161,\"severity\":\"critical\",\"message\":\"self.axes.set_xlim receives a list as the first positional argument; Matplotlib expects left and right as separate arguments, causing a TypeError or wrong limits\"},{\"line\":2468,\"severity\":\"critical\",\"message\":\"self.axes.set_ylim receives a list as the first positional argument; Matplotlib expects left and right as separate arguments, causing a TypeError or wrong limits\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3384,
+    "outputTokens": 905
+  }
+}

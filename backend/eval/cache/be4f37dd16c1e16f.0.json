@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_file\",\n  \"argument\": \"lib/matplotlib/markers.py\",\n  \"start_line\": 300\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1506,
+    "outputTokens": 258
+  }
+}

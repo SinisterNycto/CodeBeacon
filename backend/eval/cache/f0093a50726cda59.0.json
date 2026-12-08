@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the MetricsHandler to directly invoke generate_latest and configure_http_handler on the metrics collector's return value.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 5785,
+    "outputTokens": 42
+  }
+}

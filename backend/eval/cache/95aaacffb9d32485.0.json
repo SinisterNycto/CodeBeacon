@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_file\",\"argument\":\"pandas/core/dtypes/common.py\",\"start_line\":520}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1225,
+    "outputTokens": 237
+  }
+}

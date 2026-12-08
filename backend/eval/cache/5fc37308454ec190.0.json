@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Changes to DocumentArray.doValidate modify error handling, causing premature callback invocation and possible multiple calls to the validation callback\",\"issues\":[{\"line\":95,\"severity\":\"critical\",\"message\":\"Calling fn() without propagating any earlier error when encountering a sparse array entry may hide validation errors\"},{\"line\":102,\"severity\":\"critical\",\"message\":\"Returning early on first validation error can lead to the callback fn being invoked again later when other async validations complete, resulting in multiple callback calls\"},{\"line\":104,\"severity\":\"warning\",\"message\":\"After early return on error, subsequent validations still decrement count and may call fn() without error, causing duplicate callback invocation\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2910,
+    "outputTokens": 1285
+  }
+}

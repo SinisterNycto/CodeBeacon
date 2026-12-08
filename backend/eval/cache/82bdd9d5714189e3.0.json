@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change generalizes the URL matching in the error formatter to strip domain information from stack traces, regardless of whether the domain matches the Karma server's configured hostname and port.\",\"issues\":[]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 2828,
+    "outputTokens": 41
+  }
+}

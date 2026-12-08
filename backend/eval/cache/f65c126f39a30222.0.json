@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces BaseModel encoding logic with a single getattr call, potentially ignoring custom_encoder when json_encoders is empty.\",\"issues\":[{\"line\":18,\"severity\":\"critical\",\"message\":\"If obj.Config.json_encoders is an empty dict, the custom_encoder passed by the caller is ignored, which is a regression compared to the original logic that used custom_encoder when json_encoders was falsy.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1408,
+    "outputTokens": 1666
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates WebSocketHandler.set_nodelay to use self.stream directly instead of ws_connection and removes the unused set_nodelay protocol methods.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 3334,
+    "outputTokens": 49
+  }
+}

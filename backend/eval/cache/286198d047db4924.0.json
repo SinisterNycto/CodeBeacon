@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change simplifies add_api_websocket_route by removing the dependency_overrides_provider argument when constructing APIWebSocketRoute.\",\"issues\":[{\"line\":501,\"severity\":\"warning\",\"message\":\"APIWebSocketRoute is instantiated without passing dependency_overrides_provider, which may prevent dependency overrides from being applied to websocket endpoints and could cause functional regressions.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1192,
+    "outputTokens": 581
+  }
+}

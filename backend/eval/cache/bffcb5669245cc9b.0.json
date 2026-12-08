@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change modifies the regular expression used for parsing file paths in error messages, making the `http://domain/` prefix mandatory.\",\"issues\":[{\"line\":24,\"severity\":\"critical\",\"message\":\"The updated `URL_REGEXP` now requires the `http://domain/` prefix, which will prevent it from matching relative paths like `/base/file.js` or `base/file.js`. This will break source map resolution and error formatting for such paths, leading to incorrect or unformatted error messages.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1992,
+    "outputTokens": 109
+  }
+}

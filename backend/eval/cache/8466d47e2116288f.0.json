@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"BaseModel.Config always inherits json_encoders from BaseConfig, so accessing obj.Config.json_encoders cannot raise AttributeError.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2164,
+    "outputTokens": 1604
+  }
+}

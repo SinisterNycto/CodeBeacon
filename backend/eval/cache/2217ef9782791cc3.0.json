@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change modifies PythonItemExporter._serialize_value to only encode text/bytes values and return other types unchanged, altering previous behavior that attempted conversion for all values.\",\"issues\":[{\"line\":276,\"severity\":\"warning\",\"message\":\"Changing _serialize_value to skip encoding for non‑string types may cause binary exporters to return raw Python objects (e.g., ints) instead of bytes, leading to type errors or inconsistent output downstream.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3662,
+    "outputTokens": 1019
+  }
+}

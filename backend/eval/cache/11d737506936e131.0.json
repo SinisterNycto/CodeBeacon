@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change refactors axis inversion by moving the `set_inverted` method implementation from subclasses (XAxis and YAxis) into the base Axis class using `set_view_interval`.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 3916,
+    "outputTokens": 54
+  }
+}

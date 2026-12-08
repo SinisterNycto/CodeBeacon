@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"When Config.json_encoders is an empty dict the new logic omits the custom_encoder argument, losing the fallback encoding the original code would have used.\",\"start_line\":18}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1168,
+    "outputTokens": 517
+  }
+}

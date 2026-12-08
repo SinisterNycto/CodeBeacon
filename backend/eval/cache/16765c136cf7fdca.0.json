@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates LSTMCell implementation 1 to conditionally add bias using K.bias_add instead of standard addition when use_bias is enabled.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 2038,
+    "outputTokens": 44
+  }
+}

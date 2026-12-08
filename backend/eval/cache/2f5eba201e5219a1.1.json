@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_file\",\"argument\":\"lib/matplotlib/axis.py\",\"start_line\":1880}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2960,
+    "outputTokens": 159
+  }
+}

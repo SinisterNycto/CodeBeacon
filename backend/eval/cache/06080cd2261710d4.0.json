@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Ensures that when a fix range has its start larger than its end, the last processed position is set to the larger value to avoid duplicated text in the output.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2045,
+    "outputTokens": 1321
+  }
+}

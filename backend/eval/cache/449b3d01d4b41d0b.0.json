@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds tracking of parameter middleware calls with error handling by storing call info in an object\",\"issues\":[{\"line\":322,\"severity\":\"warning\",\"message\":\"Returning stored error for a parameter may use a stale error from a previous value, preventing the middleware from running with a new param value\"},{\"line\":327,\"severity\":\"warning\",\"message\":\"Assigning an object to called[name] changes its type from a primitive value, which may break other code that expects a simple value\"},{\"line\":338,\"severity\":\"warning\",\"message\":\"Error stored on paramCalled is never cleared when the parameter value changes, causing subsequent calls to incorrectly treat the param as errored\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1776,
+    "outputTokens": 1199
+  }
+}

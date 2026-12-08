@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"The code clears ws_connection before the stream, so set_nodelay will not be called after ws_connection is None, and the assertion correctly guards against that state.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1605,
+    "outputTokens": 317
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "prompt": "default",
+  "complete": true,
+  "cases": [
+    {
+      "id": "bugsinpy-tornado-14",
+      "findings": [
+        {
+          "file": "tornado/ioloop.py",
+          "line": 252,
+          "severity": "critical",
+          "message": "Condition inverted: raises RuntimeError when IOLoop.current() is None, breaking make_current functionality and causing unintended crashes.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 2611,
+        "outputTokens": 932
+      },
+      "ms": 2,
+      "control": {
+        "findings": [],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-tqdm-9",
+      "findings": [
+        {
+          "file": "tqdm/_tqdm.py",
+          "line": 41,
+          "severity": "critical",
+          "message": "Using 1000.0 as the upper bound causes numbers like 999.96 to be rounded to 1000 and displayed without the appropriate SI unit, breaking size formatting.",
+          "hit": true
+        },
+        {
+          "file": "tqdm/_tqdm.py",
+          "line": 363,
+          "severity": "critical",
+          "message": "__len__ now unconditionally calls len(self.iterable); if iterable is None this raises TypeError, breaking cases where tqdm is used without an iterable and relied on total fallback.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 7409,
+        "outputTokens": 1445
+      },
+      "ms": 1,
+      "control": {
+        "findings": [
+          {
+            "file": "tqdm/_tqdm.py",
+            "line": 363,
+            "severity": "critical",
+            "message": "__len__ now returns self.total when self.iterable is empty or falsy, which can be None or an incorrect length, breaking the expected behavior of len(tqdm) and potentially raising TypeError.",
+            "hit": true
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsinpy-youtube-dl-43",
+      "findings": [],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1967,
+        "outputTokens": 748
+      },
+      "ms": 0,
+      "control": {
+        "findings": [
+          {
+            "file": "youtube_dl/utils.py",
+            "line": 1090,
+            "severity": "warning",
+            "message": "The modified regex now permits '/' inside the path segment, breaking the intended extraction of the final URL component and potentially returning incorrect results.",
+            "hit": true
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-eslint-1",
+      "findings": [
+        {
+          "file": "lib/rules/no-obj-calls.js",
+          "line": 31,
+          "severity": "warning",
+          "message": "Removing \"Reflect\" from the check means calls like Reflect() will no longer be reported, causing a regression in the rule's intended behavior.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 1816,
+        "outputTokens": 990
+      },
+      "ms": 1,
+      "control": {
+        "findings": [
+          {
+            "file": "lib/rules/no-obj-calls.js",
+            "line": 15,
+            "severity": "warning",
+            "message": "Rule documentation still only mentions Math and JSON, but the implementation now also flags Reflect.",
+            "hit": false
+          }
+        ],
+        "failedFiles": []
+      }
+    },
+    {
+      "id": "bugsjs-express-27",
+      "findings": [
+        {
+          "file": "lib/router/index.js",
+          "line": 316,
+          "severity": "warning",
+          "message": "The new condition only checks called[name] === paramVal, dropping the previous error‑caching logic; errors from earlier param callbacks are no longer remembered, potentially causing repeated execution of callbacks on subsequent requests and loss of error short‑circuiting.",
+          "hit": true
+        },
+        {
+          "file": "lib/router/index.js",
+          "line": 320,
+          "severity": "warning",
+          "message": "Assigning called[name] = paramVal overwrites any previous error information and makes the called map hold a primitive instead of an object, which may affect other parts of the router that expect an object with err/val fields.",
+          "hit": true
+        }
+      ],
+      "failedFiles": [],
+      "usage": {
+        "inputTokens": 3428,
+        "outputTokens": 2706
+      },
+      "ms": 1,
+      "control": {
+        "findings": [
+          {
+            "file": "lib/router/index.js",
+            "line": 322,
+            "severity": "warning",
+            "message": "Returning stored error for a parameter may use a stale error from a previous value, preventing the middleware from running with a new param value",
+            "hit": true
+          },
+          {
+            "file": "lib/router/index.js",
+            "line": 327,
+            "severity": "warning",
+            "message": "Assigning an object to called[name] changes its type from a primitive value, which may break other code that expects a simple value",
+            "hit": true
+          },
+          {
+            "file": "lib/router/index.js",
+            "line": 338,
+            "severity": "warning",
+            "message": "Error stored on paramCalled is never cleared when the parameter value changes, causing subsequent calls to incorrectly treat the param as errored",
+            "hit": true
+          }
+        ],
+        "failedFiles": []
+      }
+    }
+  ],
+  "summary": {
+    "cases": 5,
+    "errors": 0,
+    "failedFiles": 0,
+    "all": {
+      "caught": 4,
+      "recall": 0.8,
+      "findings": 6,
+      "hits": 6,
+      "precision": 1,
+      "falsePositivesPerCase": 0
+    },
+    "strict": {
+      "caught": 4,
+      "recall": 0.8,
+      "findings": 6,
+      "hits": 6,
+      "precision": 1,
+      "falsePositivesPerCase": 0
+    },
+    "control": {
+      "cases": 5,
+      "errors": 0,
+      "all": {
+        "flagged": 3,
+        "flaggedRate": 0.6,
+        "findingsPerCase": 1.2,
+        "netCaught": 2,
+        "netRecall": 0.4
+      },
+      "strict": {
+        "flagged": 3,
+        "flaggedRate": 0.6,
+        "findingsPerCase": 1.2,
+        "netCaught": 2,
+        "netRecall": 0.4
+      }
+    },
+    "usage": {
+      "inputTokens": 17231,
+      "outputTokens": 6821
+    }
+  }
+}

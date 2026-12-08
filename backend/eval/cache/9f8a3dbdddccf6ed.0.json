@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the check for special attribute names in ErrorsWithCodes.__getattribute__, causing every attribute access to be treated as an error code lookup.\",\"issues\":[{\"line\":10,\"severity\":\"critical\",\"message\":\"Overriding __getattribute__ without handling dunder attributes breaks Python's internal attribute access (e.g., __class__, __dict__), leading to AttributeError or recursion errors throughout the library.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1226,
+    "outputTokens": 458
+  }
+}

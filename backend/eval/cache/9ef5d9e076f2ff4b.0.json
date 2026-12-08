@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Corrects cache key construction and exposes the request cache and clear function for testing.\",\"issues\":[{\"line\":204,\"message\":\"Exposing the internal request cache (_requestCache) allows external code to read or modify cache contents, potentially leading to data leakage or cache poisoning.\",\"severity\":\"warning\"},{\"line\":202,\"message\":\"Exporting clearRequestCache makes it possible for external callers to clear the cache unexpectedly, which could degrade performance or cause race conditions.\",\"severity\":\"warning\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 2998,
+    "outputTokens": 1062
+  }
+}

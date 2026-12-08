@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change explicitly converts the object property key to a string, which can cause a TypeError if the key read from the buffer is null or undefined.\",\"issues\":[{\"line\":415,\"severity\":\"critical\",\"message\":\"The explicit call to `key.toString()` will throw a `TypeError` if `this.read()` returns `null` or `undefined` for a property key. Previously, JavaScript's implicit conversion for object keys would convert `null` to the string \\\"null\\\" and `undefined` to the string \\\"undefined\\\", preventing a crash. This change introduces a potential runtime error for malformed input that previously would have been handled without crashing.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1183,
+    "outputTokens": 137
+  }
+}

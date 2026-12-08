@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"The range calculation intentionally subtracts the column to get the line start, and blockHasBottomPadding ensures the previous token is on an earlier line, so the range is valid and not a bug.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2262,
+    "outputTokens": 1178
+  }
+}

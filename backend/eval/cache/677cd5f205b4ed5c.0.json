@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Change positional parameter filtering to exclude global parameters instead of using significant flag.\",\"issues\":[{\"line\":334,\"message\":\"Using p.is_global may raise AttributeError if a Parameter subclass does not implement is_global, breaking get_param_values for tasks with custom parameters.\",\"severity\":\"critical\"},{\"line\":334,\"message\":\"Filtering by not p.is_global may incorrectly include parameters that are not significant but not global, potentially causing incorrect argument mapping.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1334,
+    "outputTokens": 1975
+  }
+}

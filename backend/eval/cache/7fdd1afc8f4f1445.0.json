@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change refactors the `set_inverted` method by moving its implementation from the base `Axis` class to its `XAxis` and `YAxis` subclasses, ensuring that shared axes are correctly updated when the inversion state changes.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 4021,
+    "outputTokens": 57
+  }
+}

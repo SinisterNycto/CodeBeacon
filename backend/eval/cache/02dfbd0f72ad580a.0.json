@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"Fixes document array validation to correctly handle empty or falsy return on completion and early error propagation.\",\n  \"issues\": [\n    {\n      \"line\": 104,\n      \"severity\": \"critical\",\n      \"message\": \"When validating a document array where some entries are falsy (null/undefined) and others validate successfully, line 104 calls fn() without arguments when the last element finishes, which ignores any accumulated validation error if an error occurred earlier in another branch, or incorrectly signals success when all elements are processed.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 3503,
+    "outputTokens": 130
+  }
+}

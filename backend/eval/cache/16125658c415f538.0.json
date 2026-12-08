@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change modifies the registration of named response middleware to use `appendleft`, aligning its behavior with global response middleware.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1292,
+    "outputTokens": 32
+  }
+}

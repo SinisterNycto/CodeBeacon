@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Fixes tenumerate to pass start to enumerate instead of tqdm, correcting argument misuse.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1396,
+    "outputTokens": 852
+  }
+}

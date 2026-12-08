@@ -1,0 +1,8 @@
+{
+  "text": "{\n    \"action\": \"confirm\",\n    \"reason\": \"The new match uses a substring check for 'ls', which can trigger on unrelated commands like 'git ls-remote', causing false positives.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1629,
+    "outputTokens": 1483
+  }
+}

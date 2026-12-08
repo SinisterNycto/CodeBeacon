@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes special handling for dunder attributes in ErrorsWithCodes.__getattribute__, causing attribute lookups like __class__ to raise errors.\",\"issues\":[{\"line\":10,\"severity\":\"critical\",\"message\":\"Removing the __startswith('__') check means __getattribute__ now attempts getattr on all attribute names, including dunder attributes; this can raise AttributeError or cause recursion, breaking default object behavior such as __class__, __repr__, etc.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1365,
+    "outputTokens": 632
+  }
+}

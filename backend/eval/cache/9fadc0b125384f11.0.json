@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change passes the start argument to tqdm instead of enumerate, causing enumerate to always start at 0 and misusing tqdm's description parameter.\",\"issues\":[{\"line\":41,\"severity\":\"critical\",\"message\":\"start parameter is no longer applied to enumerate, breaking expected enumeration offsets and incorrectly feeding it as tqdm's description argument.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1535,
+    "outputTokens": 502
+  }
+}

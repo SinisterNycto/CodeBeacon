@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds conditional handling of masking by checking layer.supports_masking before calling compute_mask, avoiding errors for layers that don't support masking.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3687,
+    "outputTokens": 1073
+  }
+}

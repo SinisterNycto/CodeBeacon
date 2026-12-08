@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Unconditionally calling compute_mask can return a single mask for multi‑output layers, causing output_masks length mismatch and missing entries in tensor_map.\",\"start_line\":153}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1444,
+    "outputTokens": 473
+  }
+}

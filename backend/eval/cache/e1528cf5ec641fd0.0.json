@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change replaces the file opening variable with an undefined name, causing a NameError when a path is provided as output.\",\"issues\":[{\"line\":26,\"severity\":\"critical\",\"message\":\"Uses undefined variable 'output_path' instead of the function argument 'output', leading to a runtime NameError.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1384,
+    "outputTokens": 297
+  }
+}

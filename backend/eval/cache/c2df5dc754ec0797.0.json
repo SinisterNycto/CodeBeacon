@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds automatic addition of the version key field to a schema during model compilation if versioning is enabled and the field is missing.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1391,
+    "outputTokens": 1100
+  }
+}

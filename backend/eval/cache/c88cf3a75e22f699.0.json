@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change suppresses the automatic listing of choices in click.prompt when reading user choice.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 3557,
+    "outputTokens": 32
+  }
+}

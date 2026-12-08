@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates _partially_consume_prefix to treat spaces and tabs separately, incrementing column by 1 for spaces and 4 for tabs.\",\"issues\":[{\"line\":136,\"severity\":\"warning\",\"message\":\"Tab handling uses a fixed width of 4 spaces, which may not match the actual tab size used by the tokenizer, leading to incorrect column calculations and parsing errors.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2897,
+    "outputTokens": 1031
+  }
+}

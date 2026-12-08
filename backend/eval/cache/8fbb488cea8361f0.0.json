@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change simplifies the handling of json_encoders on Pydantic BaseModel instances by using getattr.\",\n  \"issues\": [\n    {\n      \"line\": 18,\n      \"severity\": \"critical\",\n      \"message\": \"When obj.Config does not define 'json_encoders' and a parent custom_encoder was passed into jsonable_encoder, getattr(obj.Config, 'json_encoders', custom_encoder) correctly falls back to custom_encoder. However, if obj.Config defines 'json_encoders' as None, getattr returns None instead of falling back to custom_encoder, causing any parent custom_encoder to be lost.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1535,
+    "outputTokens": 152
+  }
+}

@@ -1,0 +1,4010 @@
+{
+  "accepted": [
+    {
+      "source": "bugsinpy",
+      "project": "black",
+      "bug": 10,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "black",
+      "bug": 13,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsinpy",
+      "project": "black",
+      "bug": 20,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "black",
+      "bug": 21,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "cookiecutter",
+      "bug": 1,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "cookiecutter",
+      "bug": 2,
+      "files": 1,
+      "changedLines": 14
+    },
+    {
+      "source": "bugsinpy",
+      "project": "cookiecutter",
+      "bug": 3,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "fastapi",
+      "bug": 2,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsinpy",
+      "project": "fastapi",
+      "bug": 4,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "fastapi",
+      "bug": 5,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "fastapi",
+      "bug": 6,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "fastapi",
+      "bug": 7,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "fastapi",
+      "bug": 8,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "fastapi",
+      "bug": 9,
+      "files": 1,
+      "changedLines": 12
+    },
+    {
+      "source": "bugsinpy",
+      "project": "fastapi",
+      "bug": 11,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsinpy",
+      "project": "fastapi",
+      "bug": 12,
+      "files": 1,
+      "changedLines": 11
+    },
+    {
+      "source": "bugsinpy",
+      "project": "fastapi",
+      "bug": 13,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsinpy",
+      "project": "fastapi",
+      "bug": 14,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "fastapi",
+      "bug": 16,
+      "files": 1,
+      "changedLines": 17
+    },
+    {
+      "source": "bugsinpy",
+      "project": "httpie",
+      "bug": 2,
+      "files": 2,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "httpie",
+      "bug": 4,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "httpie",
+      "bug": 5,
+      "files": 1,
+      "changedLines": 18
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 3,
+      "files": 1,
+      "changedLines": 18
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 4,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 5,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 6,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 7,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 13,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 14,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 17,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 21,
+      "files": 1,
+      "changedLines": 15
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 23,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 24,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 28,
+      "files": 1,
+      "changedLines": 12
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 30,
+      "files": 1,
+      "changedLines": 12
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 32,
+      "files": 1,
+      "changedLines": 17
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 33,
+      "files": 1,
+      "changedLines": 17
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 35,
+      "files": 1,
+      "changedLines": 19
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 38,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 39,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 40,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsinpy",
+      "project": "keras",
+      "bug": 45,
+      "files": 1,
+      "changedLines": 13
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 1,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 2,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 3,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 4,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 7,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 8,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 10,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 11,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 13,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 14,
+      "files": 1,
+      "changedLines": 13
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 15,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 16,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 17,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 18,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 19,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 20,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 22,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 23,
+      "files": 2,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 24,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 25,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 26,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 27,
+      "files": 1,
+      "changedLines": 15
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 28,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 29,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 31,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "luigi",
+      "bug": 33,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "matplotlib",
+      "bug": 3,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "matplotlib",
+      "bug": 7,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "matplotlib",
+      "bug": 10,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "matplotlib",
+      "bug": 14,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "matplotlib",
+      "bug": 24,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "matplotlib",
+      "bug": 25,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsinpy",
+      "project": "matplotlib",
+      "bug": 26,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "matplotlib",
+      "bug": 27,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "matplotlib",
+      "bug": 29,
+      "files": 1,
+      "changedLines": 19
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 1,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 2,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 6,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 8,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 10,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 11,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 14,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 16,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 18,
+      "files": 2,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 20,
+      "files": 1,
+      "changedLines": 16
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 22,
+      "files": 2,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 23,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 24,
+      "files": 1,
+      "changedLines": 15
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 25,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 26,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 27,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 29,
+      "files": 1,
+      "changedLines": 12
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 30,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 31,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 32,
+      "files": 1,
+      "changedLines": 11
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 33,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 34,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 35,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 37,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 38,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 39,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 42,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 48,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 50,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 58,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 59,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 60,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 63,
+      "files": 1,
+      "changedLines": 20
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 64,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 69,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 70,
+      "files": 2,
+      "changedLines": 18
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 76,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 87,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 88,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 89,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 95,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 102,
+      "files": 1,
+      "changedLines": 12
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 113,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 115,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 116,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 117,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 119,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 131,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 134,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 136,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 137,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 138,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 139,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 141,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 143,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 144,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 145,
+      "files": 1,
+      "changedLines": 15
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 147,
+      "files": 1,
+      "changedLines": 19
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 148,
+      "files": 1,
+      "changedLines": 11
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 149,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 154,
+      "files": 1,
+      "changedLines": 12
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 155,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 156,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 160,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 161,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 163,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 165,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "pandas",
+      "bug": 168,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "PySnooper",
+      "bug": 1,
+      "files": 2,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsinpy",
+      "project": "PySnooper",
+      "bug": 3,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "sanic",
+      "bug": 1,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "sanic",
+      "bug": 3,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsinpy",
+      "project": "sanic",
+      "bug": 4,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsinpy",
+      "project": "sanic",
+      "bug": 5,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 1,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 2,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 3,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 4,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 7,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 10,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 11,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 13,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 14,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 15,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 17,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 18,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 20,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 21,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 22,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 23,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 24,
+      "files": 1,
+      "changedLines": 14
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 25,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 26,
+      "files": 1,
+      "changedLines": 18
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 27,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 29,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 30,
+      "files": 2,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 31,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 32,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 34,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 35,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 36,
+      "files": 1,
+      "changedLines": 15
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 37,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 38,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 39,
+      "files": 1,
+      "changedLines": 11
+    },
+    {
+      "source": "bugsinpy",
+      "project": "scrapy",
+      "bug": 40,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsinpy",
+      "project": "spacy",
+      "bug": 1,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsinpy",
+      "project": "spacy",
+      "bug": 3,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "spacy",
+      "bug": 4,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "spacy",
+      "bug": 5,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "spacy",
+      "bug": 6,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "spacy",
+      "bug": 7,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 1,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 2,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 3,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 4,
+      "files": 1,
+      "changedLines": 14
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 5,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 6,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 7,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 8,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 9,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 10,
+      "files": 1,
+      "changedLines": 12
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 11,
+      "files": 1,
+      "changedLines": 18
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 12,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 13,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 14,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 15,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 17,
+      "files": 2,
+      "changedLines": 16
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 19,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 20,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 21,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 22,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 23,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 25,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 26,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 27,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 29,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 30,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 31,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "thefuck",
+      "bug": 32,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "tornado",
+      "bug": 1,
+      "files": 1,
+      "changedLines": 11
+    },
+    {
+      "source": "bugsinpy",
+      "project": "tornado",
+      "bug": 2,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "tornado",
+      "bug": 3,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsinpy",
+      "project": "tornado",
+      "bug": 6,
+      "files": 2,
+      "changedLines": 18
+    },
+    {
+      "source": "bugsinpy",
+      "project": "tornado",
+      "bug": 7,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsinpy",
+      "project": "tornado",
+      "bug": 11,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "tornado",
+      "bug": 12,
+      "files": 1,
+      "changedLines": 13
+    },
+    {
+      "source": "bugsinpy",
+      "project": "tornado",
+      "bug": 13,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "tornado",
+      "bug": 14,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "tqdm",
+      "bug": 1,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "tqdm",
+      "bug": 2,
+      "files": 2,
+      "changedLines": 12
+    },
+    {
+      "source": "bugsinpy",
+      "project": "tqdm",
+      "bug": 4,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "tqdm",
+      "bug": 5,
+      "files": 1,
+      "changedLines": 13
+    },
+    {
+      "source": "bugsinpy",
+      "project": "tqdm",
+      "bug": 6,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "tqdm",
+      "bug": 7,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "tqdm",
+      "bug": 8,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "tqdm",
+      "bug": 9,
+      "files": 1,
+      "changedLines": 16
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 2,
+      "files": 1,
+      "changedLines": 18
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 4,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 5,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 6,
+      "files": 1,
+      "changedLines": 11
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 7,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 8,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 10,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 12,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 18,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 19,
+      "files": 1,
+      "changedLines": 15
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 26,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 27,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 28,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 29,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 32,
+      "files": 2,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 33,
+      "files": 2,
+      "changedLines": 11
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 34,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 35,
+      "files": 2,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 36,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 37,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 41,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsinpy",
+      "project": "youtube-dl",
+      "bug": 43,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "bower",
+      "bug": 2,
+      "files": 1,
+      "changedLines": 14
+    },
+    {
+      "source": "bugsjs",
+      "project": "bower",
+      "bug": 3,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 1,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 3,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 5,
+      "files": 1,
+      "changedLines": 13
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 6,
+      "files": 1,
+      "changedLines": 16
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 7,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 8,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 10,
+      "files": 2,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 11,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 12,
+      "files": 1,
+      "changedLines": 1
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 14,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 15,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 16,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 17,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 18,
+      "files": 1,
+      "changedLines": 12
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 19,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 20,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 21,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 22,
+      "files": 1,
+      "changedLines": 13
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 23,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 25,
+      "files": 1,
+      "changedLines": 18
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 26,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 27,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 30,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 32,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 33,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 34,
+      "files": 2,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 35,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 36,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 39,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 40,
+      "files": 1,
+      "changedLines": 20
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 41,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 43,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 44,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 45,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 46,
+      "files": 1,
+      "changedLines": 13
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 47,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 48,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 49,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 50,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 53,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 54,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 55,
+      "files": 1,
+      "changedLines": 15
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 56,
+      "files": 1,
+      "changedLines": 11
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 58,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 59,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 60,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 62,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 65,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 66,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 69,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 70,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 71,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 72,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 73,
+      "files": 1,
+      "changedLines": 19
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 75,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 76,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 77,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 78,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 79,
+      "files": 1,
+      "changedLines": 15
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 80,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 82,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 83,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 85,
+      "files": 1,
+      "changedLines": 19
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 86,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 87,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 88,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 90,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 93,
+      "files": 1,
+      "changedLines": 15
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 94,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 95,
+      "files": 2,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 96,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 99,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 100,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 103,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 108,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 111,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 114,
+      "files": 1,
+      "changedLines": 15
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 115,
+      "files": 1,
+      "changedLines": 13
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 116,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 117,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 118,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 119,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 120,
+      "files": 1,
+      "changedLines": 15
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 121,
+      "files": 1,
+      "changedLines": 14
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 122,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 123,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 124,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 125,
+      "files": 1,
+      "changedLines": 12
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 126,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 127,
+      "files": 1,
+      "changedLines": 13
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 128,
+      "files": 1,
+      "changedLines": 19
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 130,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 131,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 135,
+      "files": 1,
+      "changedLines": 16
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 136,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 138,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 140,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 141,
+      "files": 1,
+      "changedLines": 12
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 142,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 143,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 144,
+      "files": 1,
+      "changedLines": 11
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 145,
+      "files": 2,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 146,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 147,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 148,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 149,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 150,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 151,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 153,
+      "files": 1,
+      "changedLines": 15
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 154,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 156,
+      "files": 1,
+      "changedLines": 16
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 157,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 158,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 160,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 161,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 166,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 168,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 171,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 175,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 176,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 177,
+      "files": 1,
+      "changedLines": 17
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 178,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 179,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 180,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 182,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 183,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 184,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 187,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 188,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 189,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 192,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 193,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 194,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 196,
+      "files": 1,
+      "changedLines": 19
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 197,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 198,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 201,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 202,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 203,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 204,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 205,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 207,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 211,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 212,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 213,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 214,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 215,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 216,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 217,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 218,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 219,
+      "files": 1,
+      "changedLines": 13
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 220,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 221,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 222,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 224,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 225,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 226,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 227,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 228,
+      "files": 1,
+      "changedLines": 12
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 231,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 232,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 233,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 234,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 235,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 236,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 238,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 240,
+      "files": 1,
+      "changedLines": 11
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 243,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 244,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 251,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 252,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 253,
+      "files": 1,
+      "changedLines": 18
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 254,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 255,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 256,
+      "files": 1,
+      "changedLines": 19
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 257,
+      "files": 1,
+      "changedLines": 18
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 259,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 260,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 264,
+      "files": 1,
+      "changedLines": 11
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 265,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 266,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 267,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 268,
+      "files": 2,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 269,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 270,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 271,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 274,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 276,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 277,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 279,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 280,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 281,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 282,
+      "files": 1,
+      "changedLines": 11
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 283,
+      "files": 1,
+      "changedLines": 15
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 284,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 286,
+      "files": 1,
+      "changedLines": 20
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 287,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 288,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 289,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 290,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 291,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 294,
+      "files": 1,
+      "changedLines": 12
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 295,
+      "files": 1,
+      "changedLines": 16
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 297,
+      "files": 1,
+      "changedLines": 11
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 299,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 301,
+      "files": 1,
+      "changedLines": 14
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 302,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 304,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 305,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 306,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 307,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 309,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 310,
+      "files": 1,
+      "changedLines": 13
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 311,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 313,
+      "files": 1,
+      "changedLines": 19
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 314,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 315,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 317,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 318,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 319,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 320,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 321,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 322,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 323,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 325,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 326,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 327,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 328,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 329,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 330,
+      "files": 1,
+      "changedLines": 16
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 331,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 332,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "eslint",
+      "bug": 333,
+      "files": 2,
+      "changedLines": 11
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 1,
+      "files": 1,
+      "changedLines": 12
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 2,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 3,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 4,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 5,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 8,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 9,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 10,
+      "files": 1,
+      "changedLines": 11
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 11,
+      "files": 1,
+      "changedLines": 15
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 12,
+      "files": 1,
+      "changedLines": 16
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 15,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 16,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 17,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 18,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 19,
+      "files": 1,
+      "changedLines": 16
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 20,
+      "files": 1,
+      "changedLines": 11
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 22,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 23,
+      "files": 1,
+      "changedLines": 13
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 24,
+      "files": 1,
+      "changedLines": 15
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 25,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 26,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "express",
+      "bug": 27,
+      "files": 1,
+      "changedLines": 16
+    },
+    {
+      "source": "bugsjs",
+      "project": "hessian.js",
+      "bug": 1,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsjs",
+      "project": "hessian.js",
+      "bug": 2,
+      "files": 2,
+      "changedLines": 12
+    },
+    {
+      "source": "bugsjs",
+      "project": "hessian.js",
+      "bug": 3,
+      "files": 2,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsjs",
+      "project": "hessian.js",
+      "bug": 4,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "hessian.js",
+      "bug": 6,
+      "files": 2,
+      "changedLines": 12
+    },
+    {
+      "source": "bugsjs",
+      "project": "hessian.js",
+      "bug": 7,
+      "files": 2,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "hessian.js",
+      "bug": 8,
+      "files": 1,
+      "changedLines": 20
+    },
+    {
+      "source": "bugsjs",
+      "project": "hessian.js",
+      "bug": 9,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "hexo",
+      "bug": 3,
+      "files": 1,
+      "changedLines": 8
+    },
+    {
+      "source": "bugsjs",
+      "project": "hexo",
+      "bug": 4,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "hexo",
+      "bug": 5,
+      "files": 1,
+      "changedLines": 18
+    },
+    {
+      "source": "bugsjs",
+      "project": "hexo",
+      "bug": 7,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsjs",
+      "project": "hexo",
+      "bug": 8,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "hexo",
+      "bug": 9,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "hexo",
+      "bug": 11,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsjs",
+      "project": "hexo",
+      "bug": 12,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "karma",
+      "bug": 1,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "karma",
+      "bug": 2,
+      "files": 1,
+      "changedLines": 11
+    },
+    {
+      "source": "bugsjs",
+      "project": "karma",
+      "bug": 3,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "karma",
+      "bug": 4,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "karma",
+      "bug": 6,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "karma",
+      "bug": 7,
+      "files": 1,
+      "changedLines": 14
+    },
+    {
+      "source": "bugsjs",
+      "project": "karma",
+      "bug": 9,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "karma",
+      "bug": 11,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "karma",
+      "bug": 12,
+      "files": 2,
+      "changedLines": 18
+    },
+    {
+      "source": "bugsjs",
+      "project": "karma",
+      "bug": 14,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "karma",
+      "bug": 18,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsjs",
+      "project": "karma",
+      "bug": 19,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsjs",
+      "project": "karma",
+      "bug": 20,
+      "files": 1,
+      "changedLines": 14
+    },
+    {
+      "source": "bugsjs",
+      "project": "karma",
+      "bug": 21,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsjs",
+      "project": "karma",
+      "bug": 22,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 1,
+      "files": 2,
+      "changedLines": 14
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 2,
+      "files": 1,
+      "changedLines": 10
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 3,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 6,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 7,
+      "files": 1,
+      "changedLines": 16
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 8,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 9,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 10,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 11,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 12,
+      "files": 1,
+      "changedLines": 19
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 13,
+      "files": 2,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 14,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 16,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 17,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 19,
+      "files": 1,
+      "changedLines": 4
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 20,
+      "files": 1,
+      "changedLines": 7
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 21,
+      "files": 1,
+      "changedLines": 9
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 22,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 23,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 25,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 26,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "mongoose",
+      "bug": 29,
+      "files": 1,
+      "changedLines": 12
+    },
+    {
+      "source": "bugsjs",
+      "project": "node_redis",
+      "bug": 3,
+      "files": 1,
+      "changedLines": 2
+    },
+    {
+      "source": "bugsjs",
+      "project": "node_redis",
+      "bug": 4,
+      "files": 1,
+      "changedLines": 3
+    },
+    {
+      "source": "bugsjs",
+      "project": "node_redis",
+      "bug": 5,
+      "files": 1,
+      "changedLines": 5
+    },
+    {
+      "source": "bugsjs",
+      "project": "node_redis",
+      "bug": 7,
+      "files": 1,
+      "changedLines": 13
+    },
+    {
+      "source": "bugsjs",
+      "project": "shields",
+      "bug": 1,
+      "files": 1,
+      "changedLines": 6
+    },
+    {
+      "source": "bugsjs",
+      "project": "shields",
+      "bug": 4,
+      "files": 1,
+      "changedLines": 4
+    }
+  ],
+  "rejected": {
+    "only_additions": 117,
+    "too_many_lines": 145,
+    "file_too_long": 60,
+    "too_many_files": 21,
+    "no_source_files": 1,
+    "not_found": 1,
+    "file_unavailable": 20
+  }
+}

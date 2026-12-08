@@ -1,0 +1,19 @@
+{
+  "id": "bugsjs-eslint-1",
+  "source": "bugsjs",
+  "project": "eslint",
+  "bug": 1,
+  "repoUrl": "https://github.com/BugsJS/eslint",
+  "fixCommit": "Bug-1-fix",
+  "language": "javascript",
+  "files": [
+    {
+      "filename": "lib/rules/no-obj-calls.js",
+      "buggyContent": "/**\n * @fileoverview Rule to flag use of an object property of the global object (Math and JSON) as a function\n * @author James Allardice\n */\n\n\"use strict\";\n\n//------------------------------------------------------------------------------\n// Rule Definition\n//------------------------------------------------------------------------------\n\nmodule.exports = {\n    meta: {\n        docs: {\n            description: \"disallow calling global object properties as functions\",\n            category: \"Possible Errors\",\n            recommended: true\n        },\n\n        schema: []\n    },\n\n    create(context) {\n\n        return {\n            CallExpression(node) {\n\n                if (node.callee.type === \"Identifier\") {\n                    const name = node.callee.name;\n\n                    if (name === \"Math\" || name === \"JSON\") {\n                        context.report(node, \"'{{name}}' is not a function.\", { name });\n                    }\n                }\n            }\n        };\n\n    }\n};\n",
+      "patch": "@@ -28,7 +28,7 @@ module.exports = {\n                 if (node.callee.type === \"Identifier\") {\n                     const name = node.callee.name;\n \n-                    if (name === \"Math\" || name === \"JSON\" || name === \"Reflect\") {\n+                    if (name === \"Math\" || name === \"JSON\") {\n                         context.report(node, \"'{{name}}' is not a function.\", { name });\n                     }\n                 }",
+      "groundTruth": [
+        31
+      ]
+    }
+  ]
+}

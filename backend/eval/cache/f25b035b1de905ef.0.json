@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"This change adds support for the `saveExact` option during package installation and refactors how dependencies are saved based on `save`, `saveDev`, and `saveExact` options.\",\"issues\":[{\"line\":104,\"severity\":\"warning\",\"message\":\"The previous implementation would save a package to both `dependencies` and `devDependencies` if both `that._options.save` and `that._options.saveDev` were true; the new logic now only saves to `devDependencies` in this scenario, which is a change in behavior that might be unintended.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 1719,
+    "outputTokens": 118
+  }
+}

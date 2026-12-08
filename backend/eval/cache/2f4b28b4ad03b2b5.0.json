@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Removes explicit conversion of map keys to strings and adds a comment, potentially allowing non‑string keys to be used directly as object property names, which can lead to prototype pollution.\",\"issues\":[{\"line\":415,\"severity\":\"warning\",\"message\":\"The added comment does not mitigate the risk that map keys may be non‑string values; relying on implicit conversion can introduce unexpected property names.\"},{\"line\":417,\"severity\":\"critical\",\"message\":\"Assigning result.$[key] without sanitizing the key allows prototype‑pollution attacks if the serialized data contains keys like \\\"__proto__\\\" or \\\"constructor\\\".\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1168,
+    "outputTokens": 781
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change removes the special handling of double-underscore attributes in the ErrorsWithCodes class, causing attribute lookups for names like '__dict__' or '__class__' to raise AttributeError or return unexpected formatted error codes instead of accessing object internals.\",\n  \"issues\": [\n    {\n      \"line\": 10,\n      \"severity\": \"critical\",\n      \"message\": \"When any code accesses special attributes like '__class__' or '__dict__' on the returned ErrorsWithCodes object, getattr(err_cls, code) will fail because they do not exist on err_cls, causing an AttributeError when accessing dunder attributes.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1207,
+    "outputTokens": 145
+  }
+}

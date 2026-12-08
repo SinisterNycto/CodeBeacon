@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"Removing the dependency_overrides_provider argument from APIWebSocketRoute means router overrides are no longer passed, causing incorrect dependency resolution for websocket routes.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3266,
+    "outputTokens": 766
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"def to_list\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1454,
+    "outputTokens": 437
+  }
+}

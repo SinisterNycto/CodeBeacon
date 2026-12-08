@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_file\",\n  \"argument\": \"test/test_utils.py\",\n  \"start_line\": 170\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1237,
+    "outputTokens": 860
+  }
+}

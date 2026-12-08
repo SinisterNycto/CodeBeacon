@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds fix logic for removing padding in blocks but incorrectly calculates text ranges, potentially causing errors or incorrect code modifications.\",\"issues\":[{\"line\":195,\"message\":\"Incorrect calculation of text range for removing top padding: subtracting token column from start index leads to invalid or reversed range, which can cause errors or data loss.\",\"severity\":\"critical\"},{\"line\":208,\"message\":\"Incorrect calculation of text range for removing bottom padding: subtracting token column from start index leads to invalid or reversed range, which can cause errors or data loss.\",\"severity\":\"critical\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 2871,
+    "outputTokens": 943
+  }
+}

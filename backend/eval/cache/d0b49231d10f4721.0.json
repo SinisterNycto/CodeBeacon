@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change refactors the `MetricsHandler` to directly retrieve and write metrics, but it incorrectly attempts to configure the HTTP handler using the generated metrics data instead of the metrics collector.\", \"issues\": [{\"line\": 284, \"severity\": \"critical\", \"message\": \"The `configure_http_handler` method is called on `metrics`, which is the output of `generate_latest()` (likely metrics data, e.g., a string or bytes). This method should be called on the `_metrics_collector` object itself to set appropriate HTTP headers, as `metrics` will not have this method, leading to an `AttributeError`.\"}]}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 5717,
+    "outputTokens": 140
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds a fallback to an empty object when copying options to prevent crashes if options is undefined or null\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1293,
+    "outputTokens": 584
+  }
+}

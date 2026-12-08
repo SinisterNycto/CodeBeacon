@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"'\\\\\\\\' + sep\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1578,
+    "outputTokens": 521
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces the previous safeguard that handled reversed fix ranges with a simple assignment, potentially causing duplicated or incorrect output when a fix's start index is greater than its end index.\",\"issues\":[{\"line\":111,\"severity\":\"warning\",\"message\":\"Setting lastPos to end without handling cases where start > end can lead to duplicated text or incorrect fixes, reintroducing the bug referenced in issue #8116.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1896,
+    "outputTokens": 547
+  }
+}

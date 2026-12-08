@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates source file encoding detection to default to ASCII and removes the encoding parameter when opening files in FileWriter.\",\n  \"issues\": [\n    {\n      \"line\": 87,\n      \"severity\": \"critical\",\n      \"message\": \"Setting the default encoding to 'ascii' when reading Python source files that contain non-ASCII characters (e.g., UTF-8 without an explicit coding cookie) will trigger a UnicodeDecodeError when decoding the source.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 6140,
+    "outputTokens": 113
+  }
+}

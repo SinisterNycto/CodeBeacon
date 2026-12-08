@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds comments about versioning after the id virtual getter without changing functionality\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1225,
+    "outputTokens": 636
+  }
+}

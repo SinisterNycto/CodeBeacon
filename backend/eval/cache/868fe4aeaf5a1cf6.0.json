@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change restricts the regex to lowercase letters and incorrectly escapes double quotes, causing pattern mismatches and potential IndexError when extracting commands.\",\"issues\":[{\"line\":15,\"severity\":\"critical\",\"message\":\"Escaping double quotes inside a raw string adds a literal backslash, so the pattern will not match the actual output and re.findall will return an empty list.\"},{\"line\":16,\"severity\":\"critical\",\"message\":\"Continuation of the broken_cmd regex suffers the same escaping issue, leading to possible IndexError when accessing [0].\"},{\"line\":17,\"severity\":\"critical\",\"message\":\"The new_cmd regex also escapes double quotes incorrectly, preventing matches and causing IndexError.\"},{\"line\":18,\"severity\":\"critical\",\"message\":\"Limiting the captured command to [a-z]+ excludes valid commands with uppercase letters, numbers, or hyphens, breaking functionality for those cases.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1009,
+    "outputTokens": 733
+  }
+}

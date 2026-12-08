@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change explicitly sets UTF-8 encoding when opening the context file for reading.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 5741,
+    "outputTokens": 25
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"reject\",\"argument\":\"\",\"reason\":\"The deserialization format does not produce Symbol keys, so removing toString() does not introduce a malfunctioning non‑string property name.\",\"start_line\":1}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1186,
+    "outputTokens": 416
+  }
+}

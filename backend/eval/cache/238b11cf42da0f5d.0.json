@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Replaces complex escape-aware separator parsing with a simple regex that fails to recognize separators at the start of the string, breaking empty‑key handling.\",\"issues\":[{\"line\":43,\"severity\":\"warning\",\"message\":\"The regex '[^\\\\\\\\]' + sep requires a preceding character, so it will not match a separator at position 0 (e.g., \\\"=value\\\"), causing valid empty‑key inputs to be rejected.\"},{\"line\":44,\"severity\":\"warning\",\"message\":\"Using re.search with the above regex inherits the same limitation, potentially missing valid separators at the start of the string.\"},{\"line\":45,\"severity\":\"warning\",\"message\":\"Adding 1 to match.start() assumes the separator is preceded by a character; when the separator is at index 0 this logic is never reached, leading to a missing entry in 'found' and a subsequent argparse.ArgumentTypeError.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3812,
+    "outputTokens": 1599
+  }
+}

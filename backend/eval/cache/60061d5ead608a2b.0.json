@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"Removing the explicit UTF‑8 encoding makes NamedTemporaryFile use the system locale, so writing non‑ASCII characters can raise UnicodeEncodeError on non‑UTF‑8 systems.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2467,
+    "outputTokens": 343
+  }
+}

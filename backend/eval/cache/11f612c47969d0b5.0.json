@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds setting of requests_session.max_redirects from args.max_redirects\",\"issues\":[{\"line\":43,\"severity\":\"critical\",\"message\":\"If args.max_redirects is None (e.g., not provided), assigning None to requests_session.max_redirects causes a TypeError during redirect handling, crashing the request\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2062,
+    "outputTokens": 598
+  }
+}

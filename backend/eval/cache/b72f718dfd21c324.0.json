@@ -1,0 +1,8 @@
+{
+  "text": "{\n    \"action\": \"need_search\",\n    \"argument\": \"def _is_level_reference\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1537,
+    "outputTokens": 315
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Simplifies uppercase conversion for \\\"for-the-badge\\\" template but removes string coercion, risking TypeError on non‑string text values.\",\"issues\":[{\"line\":98,\"severity\":\"critical\",\"message\":\"Calling .toUpperCase() on data.text[0] without ensuring it is a string can throw if the value is null, undefined, or not a string; previous code coerced to string safely.\"},{\"line\":99,\"severity\":\"critical\",\"message\":\"Calling .toUpperCase() on data.text[1] without ensuring it is a string can throw if the value is null, undefined, or not a string; previous code coerced to string safely.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2361,
+    "outputTokens": 467
+  }
+}

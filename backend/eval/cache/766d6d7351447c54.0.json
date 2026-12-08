@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"The diff clearly replaces the template literal `${match[0]}` with the literal string \\\"match[0]\\\", which would break caching, so the claim is correct.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1427,
+    "outputTokens": 306
+  }
+}

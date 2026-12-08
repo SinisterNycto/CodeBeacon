@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change removes is_categorical_dtype from the excluded checks in is_string_dtype, causing categorical arrays or dtypes to be incorrectly classified as string dtypes.\",\n  \"issues\": [\n    {\n      \"line\": 602,\n      \"severity\": \"critical\",\n      \"message\": \"When is_string_dtype is called with a Categorical array or CategoricalDtype, it will now return True instead of False because is_categorical_dtype was removed from the exclusion list.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1273,
+    "outputTokens": 122
+  }
+}

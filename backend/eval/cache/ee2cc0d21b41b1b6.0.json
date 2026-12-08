@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\": \"This change updates the calculation of the `lastPos` variable to correctly handle fix ranges where the start index is greater than the end index, preventing text duplication.\", \"issues\": []}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 2192,
+    "outputTokens": 41
+  }
+}

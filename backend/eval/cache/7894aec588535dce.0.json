@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change removes the explicit utf8 encoding parameter when creating a temporary log file in dump_to_file.\",\n  \"issues\": [\n    {\n      \"line\": 2328,\n      \"severity\": \"warning\",\n      \"message\": \"When dump_to_file writes strings containing non-ASCII characters on systems where the default locale encoding is not UTF-8 (such as Windows with cp1252), omitting encoding=\\\"utf8\\\" will cause a UnicodeEncodeError when writing to the temporary file.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1410,
+    "outputTokens": 126
+  }
+}

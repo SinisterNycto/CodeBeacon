@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"Update the URL matching regular expression in the error formatter to specifically check for the configured hostname and port.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 2917,
+    "outputTokens": 35
+  }
+}

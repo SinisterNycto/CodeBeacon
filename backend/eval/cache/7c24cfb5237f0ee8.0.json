@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds an explicit key.toString() conversion when reading object properties\",\"issues\":[{\"line\":415,\"severity\":\"critical\",\"message\":\"Calling toString() on a potentially null or undefined key can throw a TypeError, causing decoding to fail for objects with null/undefined keys\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1302,
+    "outputTokens": 463
+  }
+}

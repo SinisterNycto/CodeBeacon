@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"def set_view_interval\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1747,
+    "outputTokens": 200
+  }
+}

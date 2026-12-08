@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"The code calls auth_callback with only a null error argument and omits the result, breaking the expected (err, result) callback signature.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2766,
+    "outputTokens": 822
+  }
+}

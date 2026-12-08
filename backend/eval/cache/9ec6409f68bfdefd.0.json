@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds show_choices=False to click.prompt in read_user_choice\",\"issues\":[{\"line\":91,\"severity\":\"warning\",\"message\":\"If the installed click version does not support the show_choices parameter, this call will raise a TypeError due to an unexpected keyword argument, breaking prompting functionality.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3008,
+    "outputTokens": 453
+  }
+}

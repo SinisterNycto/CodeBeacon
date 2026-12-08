@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change modifies isHomeHelper to only treat an empty path as home, alters the pagination home regex, and uses this.path directly without prior null checks.\",\"issues\":[{\"line\":26,\"severity\":\"warning\",\"message\":\"The new check only treats '' as home, dropping the previous handling of 'index.html' which may cause home pages with that path to be misidentified.\"},{\"line\":26,\"severity\":\"warning\",\"message\":\"If this.path is undefined or null, the subsequent regex.test(this.path) will throw a TypeError because there is no null/undefined guard.\"},{\"line\":32,\"severity\":\"warning\",\"message\":\"The updated regex no longer allows an optional 'index.html' suffix, potentially breaking detection of pagination home pages that end with 'index.html'.\"},{\"line\":35,\"severity\":\"warning\",\"message\":\"Calling r.test(this.path) without ensuring this.path is a string may cause runtime errors when this.path is undefined or not a string.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1859,
+    "outputTokens": 715
+  }
+}

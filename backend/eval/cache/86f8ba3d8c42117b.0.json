@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change removes type coercion to strings before calling .toUpperCase() on badge text fields when the template is for-the-badge.\",\n  \"issues\": [\n    {\n      \"line\": 98,\n      \"severity\": \"critical\",\n      \"message\": \"When data.text[0] or data.text[1] is passed as a number or undefined/null (before line 116 string coercion), calling .toUpperCase() directly will throw a TypeError and crash the application.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 2692,
+    "outputTokens": 120
+  }
+}

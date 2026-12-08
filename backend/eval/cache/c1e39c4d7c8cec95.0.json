@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates the named response middleware registration to append middleware to the left of the deque instead of the right, maintaining consistency with general response middleware order.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1360,
+    "outputTokens": 45
+  }
+}

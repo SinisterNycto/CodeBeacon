@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"need_search\",\"argument\":\"def to_unicode\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1089,
+    "outputTokens": 175
+  }
+}

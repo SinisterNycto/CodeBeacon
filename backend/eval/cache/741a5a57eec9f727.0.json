@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates slug generation by removing explicit string conversion.\",\"issues\":[{\"line\":50,\"severity\":\"warning\",\"message\":\"slugize may throw TypeError if data.slug or data.title is not a string; .toString() ensured string conversion.\"},{\"line\":207,\"severity\":\"warning\",\"message\":\"slugize may throw TypeError if data.slug is not a string; .toString() ensured string conversion.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 3771,
+    "outputTokens": 1290
+  }
+}

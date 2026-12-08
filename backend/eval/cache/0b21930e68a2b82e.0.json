@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change ensures object property keys read by the decoder are converted to strings.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1251,
+    "outputTokens": 30
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Removing dependency_overrides_provider means websocket routes no longer respect router's dependency overrides, causing incorrect dependency resolution\",\"start_line\":501}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1185,
+    "outputTokens": 364
+  }
+}

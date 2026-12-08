@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change removes the explicit UTF-8 encoding argument when opening the context file in generate_context().\",\n  \"issues\": [\n    {\n      \"line\": 85,\n      \"severity\": \"warning\",\n      \"message\": \"When running on Windows or systems where the default platform encoding is not UTF-8, calling open(context_file) without an explicit encoding will raise a UnicodeDecodeError or read incorrectly if the context file contains UTF-8 characters.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 5803,
+    "outputTokens": 115
+  }
+}

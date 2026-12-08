@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"need_file\",\n  \"argument\": \"blib2to3/pgen2/driver.py\",\n  \"start_line\": 144\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1335,
+    "outputTokens": 282
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds explicit conversion of object property keys to strings during decoding.\",\"issues\":[{\"line\":415,\"severity\":\"critical\",\"message\":\"Calling toString on key may throw if key is null or undefined, causing a crash during decoding of malformed data.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1163,
+    "outputTokens": 2022
+  }
+}

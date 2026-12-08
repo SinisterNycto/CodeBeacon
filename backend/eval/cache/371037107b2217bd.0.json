@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes the explicit UTF-8 encoding from the temporary file creation in dump_to_file, which can cause Unicode errors on non‑UTF‑8 systems.\",\"issues\":[{\"line\":2328,\"severity\":\"critical\",\"message\":\"Without specifying encoding, NamedTemporaryFile defaults to the system locale; writing non‑ASCII characters may raise UnicodeEncodeError on systems where the default encoding is not UTF‑8.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1375,
+    "outputTokens": 432
+  }
+}

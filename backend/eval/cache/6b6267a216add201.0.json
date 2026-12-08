@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates KeyValueType to better handle escaped separators using regular expressions.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 4739,
+    "outputTokens": 30
+  }
+}

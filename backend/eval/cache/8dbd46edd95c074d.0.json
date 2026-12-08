@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"The new filter uses p.significant instead of excluding global parameters, so global significant parameters become positional and non‑significant ones are omitted, leading to incorrect argument binding.\",\"start_line\":1}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1363,
+    "outputTokens": 526
+  }
+}

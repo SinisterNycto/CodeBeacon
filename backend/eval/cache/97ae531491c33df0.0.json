@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Undefined config values are concatenated into the RegExp pattern, inserting the literal string \\\"undefined\\\" and breaking URL matching.\",\"start_line\":28}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1340,
+    "outputTokens": 368
+  }
+}

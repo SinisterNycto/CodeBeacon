@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change forces MarkerStyle._filled to always be True, ignoring the fillstyle setting\",\"issues\":[{\"line\":235,\"severity\":\"critical\",\"message\":\"Setting _filled to True unconditionally disregards fillstyle='none', causing markers that should be unfilled to be reported as filled and potentially breaking rendering and logic that depends on is_filled\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1124,
+    "outputTokens": 347
+  }
+}

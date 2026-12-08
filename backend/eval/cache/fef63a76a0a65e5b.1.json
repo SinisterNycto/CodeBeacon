@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"reject\",\n  \"reason\": \"The code intentionally adds a dependency when saveExact is true, matching the expected behavior of the --save-exact flag, so the claim of unintended writing is incorrect\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1520,
+    "outputTokens": 507
+  }
+}

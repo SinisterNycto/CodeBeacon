@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds handling to skip None entries and warn on URL entries in allowed_domains when building the host regex\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1518,
+    "outputTokens": 1700
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Updates WebSocketHandler.set_nodelay to delegate to ws_connection and adds an abstract set_nodelay method to WebSocketProtocol with an implementation in WebSocketProtocol13.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2951,
+    "outputTokens": 1191
+  }
+}

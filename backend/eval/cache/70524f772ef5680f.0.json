@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change removes deduplication of formats by format_id and always appends a new format entry, potentially creating duplicate format IDs.\",\"issues\":[{\"line\":2015,\"severity\":\"warning\",\"message\":\"Always creating a new format entry without checking for an existing one can lead to duplicate format_id entries, which may break downstream logic that expects unique format IDs.\"},{\"line\":2017,\"severity\":\"warning\",\"message\":\"Appending duplicate formats can cause memory bloat and may result in multiple entries for the same representation, leading to ambiguous format selection.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1730,
+    "outputTokens": 599
+  }
+}

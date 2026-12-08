@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change modifies BaseModel handling to directly access obj.Config.json_encoders and conditionally omit custom_encoder, altering encoding behavior.\",\"issues\":[{\"line\":18,\"severity\":\"critical\",\"message\":\"If a BaseModel's Config does not define a json_encoders attribute, accessing obj.Config.json_encoders raises AttributeError, causing a crash.\"},{\"line\":18,\"severity\":\"warning\",\"message\":\"When Config.json_encoders exists but is an empty dict, the code skips using the provided custom_encoder argument, resulting in missing custom encoding that the original implementation would have applied.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1527,
+    "outputTokens": 797
+  }
+}

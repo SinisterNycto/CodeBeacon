@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"reject\",\"argument\":\"\",\"start_line\":1,\"reason\":\"All concrete WebSocketProtocol subclasses implement the new abstract set_nodelay method, so instantiation will not raise TypeError.\"}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1451,
+    "outputTokens": 688
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"The diff forces _filled to True unconditionally and no later code resets it for fillstyle='none', so is_filled() will incorrectly report filled markers.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3737,
+    "outputTokens": 3031
+  }
+}

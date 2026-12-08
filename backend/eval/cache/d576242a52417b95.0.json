@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change replaces the URL regular expression with a more permissive version that matches any domain instead of the configured hostname/port.\",\"issues\":[{\"line\":30,\"severity\":\"warning\",\"message\":\"The character class [A-z] includes non‑alphabetic characters (e.g., [, \\\\\\\\, ], ^, _, `) which can cause the path part of the URL to match unintended characters and break path parsing.\"},{\"line\":28,\"severity\":\"critical\",\"message\":\"By removing the hostname/port restriction, the new RegExp will accept arbitrary external URLs, potentially allowing untrusted input to be processed and leading to information leakage or misuse of source‑map lookup.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2590,
+    "outputTokens": 970
+  }
+}

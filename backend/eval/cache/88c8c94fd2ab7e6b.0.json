@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Using a string pattern in mout.string.replace replaces only the first '%' placeholder, so scripts with multiple '%' will not be fully expanded, causing incorrect command strings.\",\"start_line\":86}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1038,
+    "outputTokens": 270
+  }
+}

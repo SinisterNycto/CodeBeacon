@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change removes the automatic addition of the versionKey path to the schema during model compilation.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 1311,
+    "outputTokens": 33
+  }
+}

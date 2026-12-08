@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"When only saveExact is true the code still adds the dependency to dependencies due to the else branch, which is unintended\",\"start_line\":86}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1510,
+    "outputTokens": 605
+  }
+}

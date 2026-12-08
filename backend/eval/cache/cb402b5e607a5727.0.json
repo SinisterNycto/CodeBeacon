@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change updates DocumentArray validation to use a local error variable and correctly handle sparse array elements.\",\n  \"issues\": [\n    {\n      \"line\": 95,\n      \"severity\": \"critical\",\n      \"message\": \"When evaluating a sparse array with a missing element at line 95, the code references `errors` which is not defined in this scope, causing a ReferenceError crash when validating sparse arrays.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 3502,
+    "outputTokens": 106
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Removing the supports_masking check can cause compute_mask (returning None or a single mask) to be wrapped as a length‑1 list for multi‑output layers, leading zip to miss masks and break propagation.\",\"start_line\":140}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1473,
+    "outputTokens": 600
+  }
+}

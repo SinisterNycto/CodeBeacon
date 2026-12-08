@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Adds handling of escaped separators in KeyValueType parsing\",\"issues\":[{\"line\":45,\"severity\":\"critical\",\"message\":\"Escape regex '\\\\' + sep is interpreted by re as escaping the separator character, so it matches the separator itself instead of a backslash‑separator sequence; consequently all separators are treated as escaped, found stays empty and valid key/value strings raise ArgumentTypeError\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3875,
+    "outputTokens": 1605
+  }
+}

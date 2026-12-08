@@ -1,0 +1,8 @@
+{
+  "text": "{\"action\":\"confirm\",\"argument\":\"\",\"reason\":\"Opening files without specifying UTF-8 can raise UnicodeEncodeError on non‑UTF‑8 locales when writing Unicode data.\",\"start_line\":1}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1367,
+    "outputTokens": 264
+  }
+}

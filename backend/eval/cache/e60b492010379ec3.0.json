@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"Removed show_choices=False argument from click.prompt in read_user_choice.\",\n  \"issues\": []\n}",
+  "model": "gemini-3.5-flash-lite",
+  "usage": {
+    "inputTokens": 3551,
+    "outputTokens": 33
+  }
+}

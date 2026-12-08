@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Moves bias addition for LSTMCell gates to a conditional K.bias_add call, adding bias only when use_bias is true\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1736,
+    "outputTokens": 1124
+  }
+}

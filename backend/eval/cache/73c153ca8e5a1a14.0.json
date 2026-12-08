@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change updates the regular expression in url_basename to allow '/' characters in the optional path segment before the basename.\",\"issues\":[]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 1050,
+    "outputTokens": 1162
+  }
+}

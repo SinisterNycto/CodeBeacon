@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"summary\": \"This change adjusts number formatting thresholds, removes a fallback for `__len__` in `tqdm`, and makes minor whitespace changes.\",\n  \"issues\": [\n    {\n      \"line\": 363,\n      \"severity\": \"critical\",\n      \"message\": \"The change to `__len__` removes the fallback to `self.total` if `self.iterable` does not support `len()`. This will cause a `TypeError` when `tqdm` is initialized with an iterator (like a generator) or `iterable=None` and `total` is provided, breaking functionality that was previously supported.\"\n    }\n  ]\n}",
+  "model": "gemini-2.5-flash",
+  "usage": {
+    "inputTokens": 4439,
+    "outputTokens": 147
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "text": "{\n  \"action\": \"confirm\",\n  \"reason\": \"The new code always calls to_unicode/to_bytes on any non‑list, non‑dict value, and those functions raise TypeError for non‑string types, breaking export of such fields.\"\n}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 3393,
+    "outputTokens": 1058
+  }
+}

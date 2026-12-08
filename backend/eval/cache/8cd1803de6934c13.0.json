@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"The change modifies auth handling by emitting raw errors, always treating auth as successful, and adds a command_used property to errors in return_error.\",\"issues\":[{\"line\":219,\"severity\":\"critical\",\"message\":\"Removed validation that auth response must be \\\"OK\\\", so authentication failures may be reported as success.\"},{\"line\":512,\"severity\":\"critical\",\"message\":\"Assigning err.command_used assumes err is an object; if err is a non‑object (e.g., string) this will throw a TypeError.\"},{\"line\":512,\"severity\":\"critical\",\"message\":\"Uses command_obj.command without checking that command_obj exists; if the command queue is empty this will cause a TypeError.\"}]}",
+  "model": "openai/gpt-oss-120b",
+  "usage": {
+    "inputTokens": 2417,
+    "outputTokens": 1113
+  }
+}

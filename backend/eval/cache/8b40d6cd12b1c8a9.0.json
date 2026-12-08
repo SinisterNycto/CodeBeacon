@@ -1,0 +1,8 @@
+{
+  "text": "{\"summary\":\"Unconditionally adds bias tensors to LSTM cell inputs, causing errors when use_bias is False.\",\"issues\":[{\"line\":1806,\"severity\":\"critical\",\"message\":\"Bias tensors (bias_i, bias_f, bias_c, bias_o) are added unconditionally; if use_bias is False these are None, leading to a TypeError during execution.\"}]}",
+  "model": "openai/gpt-oss-20b",
+  "usage": {
+    "inputTokens": 1602,
+    "outputTokens": 645
+  }
+}
