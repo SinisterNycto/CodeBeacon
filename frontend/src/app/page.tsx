@@ -216,7 +216,7 @@ function ReviewWindow() {
         </pre>
         <div className="review-comment border-t border-[var(--line)] px-4 py-4 md:border-t-0 md:border-l">
           <p className="text-[13px] text-[var(--muted)]">codebeacon</p>
-          <p className="mt-2 leading-6">A cookie shorter than 20 characters still reaches verify.</p>
+          <p className="mt-2 leading-6">Tokens under 20 characters are now rejected. Check that no valid session token is that short.</p>
         </div>
       </div>
     </div>
