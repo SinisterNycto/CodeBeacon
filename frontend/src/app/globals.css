@@ -18,6 +18,9 @@
   --accent-ink: #ffffff;
   --added: #e5f3e8;
   --removed: #f8e4e2;
+  --critical: #b42318;
+  --warning: #b45309;
+  --suggestion: #1f2de6;
 }
 
 .dark {
@@ -31,6 +34,9 @@
   --accent-ink: #0b0c0e;
   --added: #16301c;
   --removed: #3a1816;
+  --critical: #f97066;
+  --warning: #fdb022;
+  --suggestion: #8098f9;
 }
 
 body {

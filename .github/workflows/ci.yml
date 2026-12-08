@@ -70,7 +70,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - run: npm ci
-      # Lint joins once the frontend rewrite clears the existing errors.
+      - run: npm run lint
+      - run: npm test
       - run: npm run build
 
   docker:
