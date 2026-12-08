@@ -4,7 +4,7 @@ A GitHub App that reviews pull requests with a language model. It comments on th
 
 **Live:** [code-beacon.vercel.app](https://code-beacon.vercel.app)
 
-How good is it? On 50 real bugs put back into open-source projects, the recommended setup flagged the bug in 45. It also flagged something in 23 of the 50 *correct* fixes. Both numbers matter, and [the benchmark](#how-well-it-works) reports both.
+Its accuracy is measured rather than assumed: a [benchmark of 50 real bugs](#how-well-it-works) reports both what it catches and what it gets wrong.
 
 ## What it does
 
