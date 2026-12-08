@@ -89,8 +89,3 @@ test('GET /api/config without a file shows the defaults; unreadable is 404; a Gi
   assert.equal(down.status, 502);
   assert.deepEqual(down.body, { error: 'config_unavailable' });
 });
-
-test('GET /api/insights has a daily series', async () => {
-  const res = await setup().get('/api/insights');
-  assert.deepEqual(res.body.daily, []);
-});

@@ -73,26 +73,6 @@ export function reviewUsage(
   return usage;
 }
 
-export interface DailyUsage {
-  /** UTC, YYYY-MM-DD. */
-  date: string;
-  calls: number;
-  /** Of the priced calls; null when none that day could be priced. */
-  costUsd: number | null;
-}
-
-export function dailyUsage(calls: Array<{ createdAt: Date; costUsd: number | null }>): DailyUsage[] {
-  const days = new Map<string, DailyUsage>();
-  for (const call of calls) {
-    const date = call.createdAt.toISOString().slice(0, 10);
-    const day = days.get(date) ?? { date, calls: 0, costUsd: null };
-    day.calls += 1;
-    if (call.costUsd !== null) day.costUsd = (day.costUsd ?? 0) + call.costUsd;
-    days.set(date, day);
-  }
-  return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
-}
-
 export function summarizeUsage(groups: CallGroup[], reviews: number): UsageStats {
   const stats: UsageStats = {
     reviews, calls: 0, failedCalls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0, unpricedCalls: 0, byModel: [],

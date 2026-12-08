@@ -135,18 +135,6 @@ function storeContract(
     assert.equal(await store.getReview('missing'), null);
   });
 
-  test(`${label}: dailyUsage adds up the calls of the given repos since a date`, async () => {
-    const store = await makeStore();
-    const { run } = await store.admitRun(runInput(), { dailyLimit: 5, since: new Date(0) }, async () => {});
-    await store.recordModelCalls(run.id, [
-      { provider: 'groq', model: 'm', purpose: 'review', inputTokens: 1, outputTokens: 1, latencyMs: 1, ok: true, costUsd: 0.5 },
-    ]);
-    const days = await store.dailyUsage(['acme/api'], new Date(Date.now() - 86_400_000));
-    assert.deepEqual(days.map((d) => [d.calls, d.costUsd]), [[1, 0.5]]);
-    assert.deepEqual(await store.dailyUsage(['acme/api'], new Date(Date.now() + 60_000)), []);
-    assert.deepEqual(await store.dailyUsage(['acme/other'], new Date(0)), []);
-  });
-
   test(`${label}: saveRepoAccess upserts one row per user and repo`, async () => {
     const store = await makeStore();
     const user = await store.syncUser({ clerkId: 'c1', githubId: 1, githubLogin: 'x' });
@@ -570,7 +558,7 @@ storeContract('fake store', () => createFakeStore(), {
   calls: async (store, runId) => (store as FakeStore).state.modelCalls
     .filter((c) => c.runId === runId)
     .sort((a, b) => Number(b.ok) - Number(a.ok))
-    .map(({ runId: _, createdAt: _c, ...rest }) => rest),
+    .map(({ runId: _, ...rest }) => rest),
   comments: async (store, repoName, prNumber) => (store as FakeStore).state.botComments
     .filter((c) => c.repoName === repoName && c.prNumber === prNumber)
     .sort((a, b) => Number(a.id - b.id))

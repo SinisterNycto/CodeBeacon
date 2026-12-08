@@ -2,10 +2,10 @@ import type { Issue, Review, ReviewRun, RunStatus, RunTrigger, User } from '@pri
 import type { Config } from './config.js';
 import type { FeedbackStats } from './feedback/rate.js';
 import type { CallRecord } from './model/meter.js';
-import type { DailyUsage, ReviewUsage, UsageStats } from './model/usage.js';
+import type { ReviewUsage, UsageStats } from './model/usage.js';
 import type { PullSummary, RepoSummary } from './activity.js';
 
-export type { CallRecord, Config, DailyUsage, FeedbackStats, PullSummary, RepoSummary, ReviewUsage, UsageStats };
+export type { CallRecord, Config, FeedbackStats, PullSummary, RepoSummary, ReviewUsage, UsageStats };
 export type { Issue, Review, ReviewRun, RunStatus, RunTrigger, User };
 
 export type Verdict = 'APPROVE' | 'REQUEST_CHANGES' | 'COMMENT';
@@ -150,8 +150,6 @@ export interface Store {
   saveBotComments(repoName: string, prNumber: number, comments: FindingComment[], syncedAt: Date): Promise<void>;
   feedbackStats(repoNames: string[]): Promise<FeedbackStats>;
   usageStats(repoNames: string[]): Promise<UsageStats>;
-  /** Model calls per UTC day since `since`, oldest first. */
-  dailyUsage(repoNames: string[], since: Date): Promise<DailyUsage[]>;
   repoActivity(repoNames: string[]): Promise<RepoSummary[]>;
   /** The repository's pull requests with their latest run, newest activity first. */
   listPulls(repoName: string, limit?: number): Promise<PullSummary[]>;

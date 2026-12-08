@@ -136,8 +136,7 @@ test('GET /api/insights adds up only the repos the user can read', async () => {
     assert.equal(res.status, 200, path);
     assert.equal(res.body.feedback.comments, 1);
     assert.equal(res.body.feedback.acceptanceRate, 1);
-    assert.equal(res.body.usage.calls, 1);
-    assert.equal(res.body.usage.costUsd, 0.5);
+    assert.deepEqual(Object.keys(res.body), ['feedback']);
   }
 });
 
@@ -150,11 +149,15 @@ test('GET /api/insights?repo=<unreadable> -> 404, and without a session -> 401',
   assert.equal((await request(app, 'GET', '/api/insights', {})).status, 401);
 });
 
-test('GET /api/reviews carries each review\'s usage', async () => {
+test('reviews say which model ran and how long, never what it cost', async () => {
   const { app, as, store } = setup();
   await recorded(store, 'acme/api', 1n);
-  const res = await request(app, 'GET', '/api/reviews', as('alice'));
-  assert.equal(res.status, 200);
-  const calls = Object.fromEntries(res.body.map((r: { commitSha: string; usage: { calls: number } | null }) => [r.commitSha, r.usage?.calls ?? null]));
-  assert.deepEqual(calls, { s1: 1, a: null });
+  const list = await request(app, 'GET', '/api/reviews', as('alice'));
+  assert.equal(list.status, 200);
+  const ran = list.body.find((r: { commitSha: string }) => r.commitSha === 's1');
+  assert.deepEqual(Object.keys(ran.usage).sort(), ['models', 'runMs']);
+  assert.equal(list.body.find((r: { commitSha: string }) => r.commitSha === 'a').usage, null);
+  const one = await request(app, 'GET', `/api/reviews/${ran.id}`, as('alice'));
+  assert.deepEqual(one.body.usage, ran.usage);
+  assert.ok(!/cost|token/i.test(JSON.stringify([list.body, one.body])));
 });

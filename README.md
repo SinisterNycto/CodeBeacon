@@ -74,7 +74,7 @@ The application follows a robust 3-layer architecture. A Node.js backend acts as
 Add a `.codebeacon.yml` to the default branch to ignore paths, add review rules, set a severity threshold or turn inline comments off. See [`.codebeacon.example.yml`](.codebeacon.example.yml). Comment `@codebeacon review` on a pull request (with write access) to ask for a full review at any time. How the engine works is in [`docs/design.md`](docs/design.md).
 
 ### Feedback and cost
-CodeBeacon reads the thumbs-up and thumbs-down reactions and the resolved state of its own inline comments, and turns them into an acceptance rate. It also records the tokens, latency and estimated list-price cost of every model call. Both are served by `GET /api/insights`, and each review in `GET /api/reviews` has its own `usage`. How it works is in [`docs/design.md`](docs/design.md).
+CodeBeacon reads the thumbs-up and thumbs-down reactions and the resolved state of its own inline comments, and turns them into an acceptance rate. The acceptance rate is on the dashboard. It also records the tokens, latency and estimated list-price cost of every model call in the database, for whoever runs the service; users are not shown cost. How it works is in [`docs/design.md`](docs/design.md).
 
 Subscribing the GitHub App to the optional "Pull request review thread" event makes resolved state update as soon as a thread is resolved or reopened. Without it, resolved state is picked up at the next review or when the PR closes.
 

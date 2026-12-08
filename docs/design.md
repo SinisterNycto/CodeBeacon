@@ -401,16 +401,21 @@ is priced with the price in effect when it ran (UTC). Prices were read from the
 vendors' pages on 2026-12-07. An unknown model or missing token counts give no
 cost (null), never zero.
 
-**Endpoints.** `GET /api/insights?repo=owner/name` returns `{ feedback, usage }`:
-the feedback counts and acceptance rate, and the cost totals (including how
-many calls failed) with one row per provider and model (calls, tokens, cost,
-average latency).
-Without `repo` it covers every repository the user can read. A `repo` the user
-can't read gets 404, as `GET /api/reviews` does. Each review in
-`GET /api/reviews` has a `usage` field: its calls, tokens, cost, time spent in
-model calls (calls run in parallel, so this can exceed run time), run time and
-models. It is null for a review with no recorded calls, such as one from before
-this feature.
+**Endpoints.** `GET /api/insights?repo=owner/name` returns `{ feedback }`: the
+feedback counts and acceptance rate. Without `repo` it covers every repository
+the user can read. A `repo` the user can't read gets 404, as `GET /api/reviews`
+does.
+
+Cost and token counts are not served. The person reading the dashboard does not
+pay for the model calls, and anyone signed in can read a public repository's
+reviews, so a review only says which models ran and how long it took. The
+operator reads cost from the `ModelCall` table.
+
+The dashboard also uses `GET /api/repos`, `GET /api/pulls?repo=`,
+`GET /api/reviews/:id`, `GET /api/reviews/:id/diff` and
+`GET /api/config?repo=`. The diff is fetched from GitHub on each view; no source
+code is stored. A run's stored error text is never returned, only a reason from
+a fixed list.
 
 ## Context size per call
 
@@ -462,6 +467,3 @@ being cut off at the cap, which could drop the change itself.
   any tokens the vendor billed for it are missing from the totals.
 - **Cost ignores caching and batch discounts.** It is the list price of the
   tokens sent and received.
-- **A repository whose runs all failed is not in insights.** A repository is
-  listed only once it has a saved review, so the failed calls of such a
-  repository are not counted either.

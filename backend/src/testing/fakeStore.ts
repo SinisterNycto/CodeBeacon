@@ -1,7 +1,7 @@
 import type { CallRecord, FindingComment, Issue, RepoAccessRow, ReviewRun, ReviewStats, ReviewWithIssues, RunStatus, Store, User } from '../types.js';
 import { EMPTY_STATS } from '../store.js';
 import { feedbackStats as rateFeedback } from '../feedback/rate.js';
-import { dailyUsage as byDay, reviewUsage, summarizeUsage } from '../model/usage.js';
+import { reviewUsage, summarizeUsage } from '../model/usage.js';
 import { summarizePulls, summarizeRepos } from '../activity.js';
 
 type SeedUser = Partial<User> & { id: string; clerkId: string };
@@ -18,7 +18,7 @@ export interface FakeStore extends Store {
     repoAccess: SeedAccess[];
     runs: ReviewRun[];
     summaryComments: Map<string, bigint>;
-    modelCalls: Array<CallRecord & { runId: string; createdAt: Date }>;
+    modelCalls: Array<CallRecord & { runId: string }>;
     botComments: Array<FindingComment & { repoName: string; prNumber: number; syncedAt: Date }>;
   };
 }
@@ -166,11 +166,6 @@ export function createFakeStore(
         state.reviews.filter((r) => r.repoName === repoName),
         limit,
       );
-    },
-
-    async dailyUsage(repoNames, since) {
-      const ids = new Set(state.runs.filter((r) => repoNames.includes(r.repoName)).map((r) => r.id));
-      return byDay(state.modelCalls.filter((c) => ids.has(c.runId) && c.createdAt >= since));
     },
 
     async reviewStats(repoNames) {
@@ -350,7 +345,7 @@ export function createFakeStore(
     async recordModelCalls(runId, calls) {
       if (calls.length === 0) return;
       findRun(runId); // the foreign key
-      state.modelCalls.push(...calls.map((call) => ({ ...call, runId, createdAt: new Date() })));
+      state.modelCalls.push(...calls.map((call) => ({ ...call, runId })));
     },
 
     async saveBotComments(repoName, prNumber, comments, syncedAt) {

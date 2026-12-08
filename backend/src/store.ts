@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client';
 import { fromPrisma } from 'pg-boss';
 import { feedbackStats as rateFeedback } from './feedback/rate.js';
-import { dailyUsage as byDay, reviewUsage, summarizeUsage } from './model/usage.js';
+import { reviewUsage, summarizeUsage } from './model/usage.js';
 import { summarizePulls, summarizeRepos } from './activity.js';
 import type { ReviewRun, ReviewStats, RunStatus, Store } from './types.js';
 
@@ -119,13 +119,6 @@ export function createStore(prisma: PrismaClient): Store {
 
     async listPulls(repoName, limit) {
       return summarizePulls(...await activityOf([repoName]), limit);
-    },
-
-    async dailyUsage(repoNames, since) {
-      return byDay(await prisma.modelCall.findMany({
-        where: { run: { repoName: { in: repoNames } }, createdAt: { gte: since } },
-        select: { createdAt: true, costUsd: true },
-      }));
     },
 
     async reviewStats(repoNames) {

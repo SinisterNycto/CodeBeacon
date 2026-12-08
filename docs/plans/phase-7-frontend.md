@@ -1,8 +1,9 @@
 # Frontend revamp implementation plan
 
-**Goal:** Show what the backend already knows. The dashboard starts from the repositories a user can read, lists their pull requests with the status of each run, opens a review next to the diff it was made on, charts acceptance and cost, and shows the config a repository is reviewed with. The landing page claims only what the code does.
+**Goal:** Show what a reader can use. The dashboard starts from the repositories a user can read, lists their pull requests with the status of each run, opens a review next to the diff it was made on, shows how often comments are accepted, and shows the config a repository is reviewed with. The landing page claims only what the code does.
 
 **Design decisions:**
+- **No cost in the product.** Readers don't pay for model calls and public repositories are visible to anyone signed in. Cost stays in the database for the operator. Task 3's daily cost series and the cost parts of tasks 6 and 7 were built and then removed; the overview leads with the latest reviews instead.
 - **Extend the current design, don't replace it.** The colour tokens, type, buttons and layout of the redesigned landing page and dashboard stay. New screens use them.
 - **The diff is fetched, never stored.** `GET /api/reviews/:id/diff` asks GitHub to compare the reviewed commit with its base (the previous reviewed commit for an incremental review, otherwise the pull request's base). No source code is kept in the database. If GitHub can no longer compare them (force-push, app removed), the page says so and still lists the findings.
 - **Repo config is read-only.** It lives in `.codebeacon.yml`; editing it from the dashboard would need `contents: write`. The dashboard shows the effective settings and their problems, and links to the file on GitHub.

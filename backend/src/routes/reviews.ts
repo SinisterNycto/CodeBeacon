@@ -4,7 +4,12 @@ import type { Logger } from '../logger.js';
 import { reviewDiff, type DiffGithub } from '../review/diff.js';
 import type { ReviewWithUsage, Store, User } from '../types.js';
 
-const DAILY_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+// Tokens and cost are the operator's business, not the reader's: they stay in
+// the database and never go into a response.
+const forReader = ({ usage, ...review }: ReviewWithUsage) => ({
+  ...review,
+  usage: usage && { models: usage.models, runMs: usage.runMs },
+});
 
 /**
  * Review data, limited to repositories GitHub says the user can read.
@@ -31,12 +36,12 @@ export function createReviewsRouter(
       res.status(404).json({ error: 'not_found' });
       return;
     }
-    res.json(await store.listReviews({ repoNames, repo }));
+    res.json((await store.listReviews({ repoNames, repo })).map(forReader));
   });
 
   router.get('/reviews/:id', async (req, res) => {
     const review = await readableReview(req, res);
-    if (review) res.json(review);
+    if (review) res.json(forReader(review));
   });
 
   router.get('/reviews/:id/diff', async (req, res) => {
@@ -48,7 +53,7 @@ export function createReviewsRouter(
     res.json(await store.reviewStats(await repoAccess.readableRepos(req.user as User)));
   });
 
-  // Whether the reviews are wanted, and what they cost.
+  // Whether the reviews are wanted.
   router.get('/insights', async (req, res) => {
     const repoNames = await repoAccess.readableRepos(req.user as User);
     const { repo } = req.query;
@@ -56,11 +61,7 @@ export function createReviewsRouter(
       res.status(404).json({ error: 'not_found' });
       return;
     }
-    const names = repo === undefined ? repoNames : [repo];
-    const [feedback, usage, daily] = await Promise.all([
-      store.feedbackStats(names), store.usageStats(names), store.dailyUsage(names, new Date(Date.now() - DAILY_WINDOW_MS)),
-    ]);
-    res.json({ feedback, usage, daily });
+    res.json({ feedback: await store.feedbackStats(repo === undefined ? repoNames : [repo]) });
   });
 
   return router;
