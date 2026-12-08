@@ -27,7 +27,7 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** "@codebeacon review" as words: not inside an email or a longer name. */
+/** "@codebeacon-by-swastik review" as words: not inside an email or a longer name. */
 export function asksForReview(body: unknown, mention: string): boolean {
   if (typeof body !== 'string') return false;
   return new RegExp(`(^|\\s)${escapeRegExp(mention)}\\s+review\\b`, 'i').test(body);
@@ -44,7 +44,7 @@ const ignored = (res: Response, reason?: string) => {
  * a redelivery of something already queued is answered as a duplicate.
  *
  * Reviews start on PR opened, synchronize and ready_for_review (never for a
- * draft), or when someone with write access comments "@codebeacon review".
+ * draft), or when someone with write access comments "@codebeacon-by-swastik review".
  * A closed PR, or a review thread resolved or reopened, queues a feedback sync.
  */
 export function createWebhookHandler(

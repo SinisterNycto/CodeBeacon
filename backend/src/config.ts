@@ -159,7 +159,7 @@ export function loadConfig(env: Env = process.env) {
     maxFilesPerReview: positiveInt(env, 'MAX_FILES_PER_REVIEW', 25),
     reviewFileConcurrency: positiveInt(env, 'REVIEW_FILE_CONCURRENCY', 4),
     // "<mention> review" in a PR comment asks for a full review.
-    botMention: mention(env, 'BOT_MENTION', '@codebeacon'),
+    botMention: mention(env, 'BOT_MENTION', '@codebeacon-by-swastik'),
   });
 }
 

@@ -9,7 +9,7 @@ import { meterProvider } from '../model/meter.js';
 import type { FileReview, FileReviewInput, RunInput } from '../types.js';
 import type { Job } from 'pg-boss';
 
-const config = { queueRetryLimit: 3, queueRetryDelaySeconds: 30, maxFilesPerReview: 25, reviewFileConcurrency: 2 };
+const config = { queueRetryLimit: 3, queueRetryDelaySeconds: 30, maxFilesPerReview: 25, reviewFileConcurrency: 2, botMention: '@beacon-bot' };
 const httpError = (status: number) => Object.assign(new Error(`HTTP ${status}`), { status });
 const critical = (input: FileReviewInput): FileReview => ({
   summary: `Changes ${input.filename}.`,
@@ -256,6 +256,7 @@ test('unreadable model output fails the run; the check run ends neutral; nothing
   assert.equal(githubCalls.summaries.length, 0);
   assert.equal(githubCalls.finished[0].conclusion, 'neutral');
   assert.equal(githubCalls.finished[0].output.title, 'Review could not be completed');
+  assert.match(githubCalls.finished[0].output.summary, /comment "@beacon-bot review"/);
 });
 
 test('a retryable error on the last retry fails the run instead of throwing', async () => {

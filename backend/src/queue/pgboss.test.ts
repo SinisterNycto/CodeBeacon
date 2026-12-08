@@ -20,7 +20,7 @@ if (url) {
   const prisma = new PrismaClient({ datasources: { db: { url } } });
   const boss = createBoss({ databaseUrl: url }, silentLogger);
   const config = {
-    queueRetryLimit: 1, queueRetryDelaySeconds: 1, maxReviewsPerInstallationPerDay: 50, maxFilesPerReview: 25, reviewFileConcurrency: 2,
+    queueRetryLimit: 1, queueRetryDelaySeconds: 1, maxReviewsPerInstallationPerDay: 50, maxFilesPerReview: 25, reviewFileConcurrency: 2, botMention: '@beacon-bot',
   };
   let store: Store;
   let delivery = 0;
