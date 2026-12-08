@@ -3,6 +3,13 @@
 import { useApi } from "@/lib/useApi";
 import type { RepoConfig as RepoConfigData } from "@/types";
 
+const EXAMPLE = `ignore:
+  - "docs/**"
+rules:
+  - "validate all user input"
+severity_threshold: warning
+inline_comments: true`;
+
 export default function RepoConfig({ repo }: { repo: string }) {
   const { data, loading } = useApi<RepoConfigData>(`/api/config?repo=${encodeURIComponent(repo)}`);
 
@@ -62,13 +69,24 @@ function Settings({ repo, data }: { repo: string; data: RepoConfigData }) {
           </ul>
         </div>
       )}
+      {!found && (
+        <div className="mt-4">
+          <p className="text-[14px] leading-[1.5]">
+            To change them, create a file named <code className="font-mono text-[13px]">{path}</code> in the repository&apos;s
+            top folder. Every line is optional.
+          </p>
+          <pre className="mt-2 whitespace-pre-wrap break-words rounded-[8px] bg-[var(--bg)] p-3 font-mono text-[13px] leading-6">
+            {EXAMPLE}
+          </pre>
+        </div>
+      )}
       <a
         className="link mt-4 inline-flex min-h-[44px] items-center text-[14px] underline underline-offset-4"
         href={found ? `https://github.com/${repo}/blob/HEAD/${path}` : `https://github.com/${repo}`}
         target="_blank"
         rel="noopener noreferrer"
       >
-        {found ? "Open the file on GitHub" : `Add ${path} on GitHub`}
+        {found ? "Open the file on GitHub" : "Open the repository on GitHub"}
       </a>
     </>
   );
