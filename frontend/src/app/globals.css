@@ -83,7 +83,8 @@ input:focus-visible {
   background: #ffffff;
 }
 
-.btn-primary:active {
+.btn-primary:active,
+.btn-secondary:active {
   transform: translateY(1px);
 }
 
