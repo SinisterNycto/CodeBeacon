@@ -204,11 +204,11 @@ function ReviewWindow() {
       </div>
       <div className="grid md:grid-cols-[1.2fr_0.8fr]">
         <pre className="overflow-hidden px-4 py-4 font-mono text-[13px] leading-7">
-          <div className="review-line review-line-1 px-2 text-[var(--muted)]">  const token = readCookie(req);</div>
-          <div className="review-line review-line-2 bg-[var(--removed)] px-2">- if (!token) return null;</div>
-          <div className="review-line review-line-3 bg-[var(--added)] px-2">+ if (!token || token.length &lt; 20) return null;</div>
-          <div className="review-line review-line-4 px-2 text-[var(--muted)]">  return verify(token);</div>
-          <div className="review-line review-line-5 px-2 text-[var(--muted)]">{"}"}</div>
+          <div className="review-line review-line-1 px-2 text-[var(--muted)]">{"    const token = readCookie(req);"}</div>
+          <div className="review-line review-line-2 bg-[var(--removed)] px-2">{"-   if (!token) return null;"}</div>
+          <div className="review-line review-line-3 bg-[var(--added)] px-2">{"+   if (!token || token.length < 20) return null;"}</div>
+          <div className="review-line review-line-4 px-2 text-[var(--muted)]">{"    return verify(token);"}</div>
+          <div className="review-line review-line-5 px-2 text-[var(--muted)]">{"  }"}</div>
         </pre>
         <div className="review-comment border-t border-[var(--line)] px-4 py-4 md:border-t-0 md:border-l">
           <p className="text-[13px] text-[var(--muted)]">codebeacon</p>
