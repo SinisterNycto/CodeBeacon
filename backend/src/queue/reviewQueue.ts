@@ -4,6 +4,8 @@ import type { Logger } from '../logger.js';
 import type { AdmitOutcome, FeedbackTarget, RunInput, Store } from '../types.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+// Longer than every retry put together: four 10 minute attempts plus backoff.
+const ABANDONED_AFTER_MS = 60 * 60 * 1000;
 
 export interface ReviewQueue {
   /** Admit a delivery; a queued run and its job commit together. */
@@ -30,7 +32,11 @@ export function createReviewQueue(
 
   return {
     async enqueue(input) {
-      const limit = { dailyLimit: config.maxReviewsPerInstallationPerDay, since: new Date(now() - DAY_MS) };
+      const limit = {
+        dailyLimit: config.maxReviewsPerInstallationPerDay,
+        since: new Date(now() - DAY_MS),
+        staleBefore: new Date(now() - ABANDONED_AFTER_MS),
+      };
       const { outcome, run } = await store.admitRun(input, limit, async (admitted, db) => {
         const jobId = await boss.send(QUEUE_NAME, { runId: admitted.id }, db ? { db } : {});
         if (!jobId) throw new Error(`review job was not created for run ${admitted.id}`);
