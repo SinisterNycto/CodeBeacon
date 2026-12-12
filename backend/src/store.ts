@@ -157,7 +157,7 @@ export function createStore(prisma: PrismaClient): Store {
       return [...new Set(users.map((user) => user.alertEmail).filter((email): email is string => Boolean(email)))];
     },
 
-    async admitRun(input, { dailyLimit, since }, enqueue) {
+    async admitRun(input, { dailyLimit, since, staleBefore }, enqueue) {
       return prisma.$transaction(async (tx) => {
         // Serialise admissions per installation. Under READ COMMITTED every
         // statement after the lock sees what the previous holder committed,
@@ -166,6 +166,15 @@ export function createStore(prisma: PrismaClient): Store {
 
         const sameDelivery = await tx.reviewRun.findUnique({ where: { deliveryId: input.deliveryId } });
         if (sameDelivery) return { outcome: 'duplicate' as const, run: sameDelivery };
+
+        // A process killed on every attempt leaves its run `running` with no
+        // job behind it, which the checks below would treat as active for ever.
+        if (staleBefore) {
+          await tx.reviewRun.updateMany({
+            where: { installationId: input.installationId, status: 'running', startedAt: { lt: staleBefore } },
+            data: { status: 'failed', error: 'abandoned', finishedAt: new Date() },
+          });
+        }
 
         const trigger = input.trigger ?? 'push';
         const commit = { repoName: input.repoName, prNumber: input.prNumber, commitSha: input.commitSha };

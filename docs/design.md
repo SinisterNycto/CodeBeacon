@@ -99,6 +99,14 @@ A job that stays active for 10 minutes (the process died mid-review) expires
 and pg-boss retries it. `startRun` accepts a run that is still `running` for
 exactly this case.
 
+If the process dies on every attempt, pg-boss gives up on the job but nothing
+in the worker gets to run, so the run stays `running`. The next admission for
+that installation marks a run `failed` (`abandoned`) once an hour has passed
+since its last start, which is longer than all the retries together. It happens
+there, not on a timer, so an idle database can still sleep. Until a delivery
+arrives the dashboard shows the run as running, and its check run on GitHub
+stays in progress.
+
 ## The database is allowed to sleep
 
 Production runs on Neon's free tier, which suspends the database after a few

@@ -127,7 +127,7 @@ export interface Store {
    * Otherwise the run is queued and `enqueue` runs inside the same
    * transaction (if it throws, nothing is kept).
    */
-  admitRun(input: RunInput, limit: { dailyLimit: number; since: Date }, enqueue: Enqueue): Promise<{ outcome: AdmitOutcome; run: ReviewRun }>;
+  admitRun(input: RunInput, limit: { dailyLimit: number; since: Date; staleBefore?: Date }, enqueue: Enqueue): Promise<{ outcome: AdmitOutcome; run: ReviewRun }>;
   getRun(id: string): Promise<ReviewRun | null>;
   /** queued or running -> running, attempts + 1. Null if the run is finished. */
   startRun(id: string): Promise<ReviewRun | null>;

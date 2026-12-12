@@ -209,9 +209,16 @@ export function createFakeStore(
 
     // No awaits between the checks and the write, so each call is atomic
     // in a single-threaded event loop, like the advisory lock in store.ts.
-    async admitRun(input, { dailyLimit, since }, enqueue) {
+    async admitRun(input, { dailyLimit, since, staleBefore }, enqueue) {
       const sameDelivery = state.runs.find((r) => r.deliveryId === input.deliveryId);
       if (sameDelivery) return { outcome: 'duplicate', run: { ...sameDelivery } };
+
+      for (const run of state.runs) {
+        if (staleBefore && run.installationId === input.installationId && run.status === 'running'
+          && run.startedAt && run.startedAt < staleBefore) {
+          Object.assign(run, { status: 'failed', error: 'abandoned', finishedAt: new Date() });
+        }
+      }
 
       const trigger = input.trigger ?? 'push';
       const samePr = (r: { repoName: string; prNumber: number }) => r.repoName === input.repoName && r.prNumber === input.prNumber;
