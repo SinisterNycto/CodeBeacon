@@ -298,6 +298,39 @@ function storeContract(
     assert.equal((await store.startRun(run.id))?.attempts, 2);
   });
 
+  // A process killed on every attempt never runs the worker's error handling.
+  const abandoned = () => ({ ...window(), staleBefore: new Date(Date.now() + 60_000) });
+
+  test(`${label}: an abandoned running run is failed, and its commit can be queued again`, async () => {
+    const store = await makeStore();
+    const { run } = await store.admitRun(runInput(), window(), recorder().enqueue);
+    await store.startRun(run.id);
+    const again = await store.admitRun(runInput({ deliveryId: 'd2' }), abandoned(), recorder().enqueue);
+    assert.equal(again.outcome, 'queued');
+    assert.equal(again.run.id, run.id);
+  });
+
+  test(`${label}: an abandoned running run no longer blocks a requested review`, async () => {
+    const store = await makeStore();
+    const { run } = await store.admitRun(runInput(), window(), recorder().enqueue);
+    await store.startRun(run.id);
+    const asked = await store.admitRun(runInput({ deliveryId: 'd2', trigger: 'comment' }), abandoned(), recorder().enqueue);
+    assert.equal(asked.outcome, 'queued');
+    const old = await store.getRun(run.id);
+    assert.equal(old?.status, 'failed');
+    assert.equal(old?.error, 'abandoned');
+    assert.ok(old?.finishedAt instanceof Date);
+  });
+
+  test(`${label}: a run that started recently is left running`, async () => {
+    const store = await makeStore();
+    const { run } = await store.admitRun(runInput(), window(), recorder().enqueue);
+    await store.startRun(run.id);
+    const limit = { ...window(), staleBefore: new Date(Date.now() - 60_000) };
+    assert.equal((await store.admitRun(runInput({ deliveryId: 'd2' }), limit, recorder().enqueue)).outcome, 'duplicate');
+    assert.equal((await store.getRun(run.id))?.status, 'running');
+  });
+
   test(`${label}: skipRun records the reason`, async () => {
     const store = await makeStore();
     const { run } = await store.admitRun(runInput(), window(), recorder().enqueue);

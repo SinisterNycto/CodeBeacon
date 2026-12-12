@@ -40,6 +40,22 @@ test('duplicate and skipped deliveries send nothing and wake nobody', async () =
   assert.equal(boss.notified.length, 1);
 });
 
+test('a run still running an hour after its last start is failed at the next delivery', async () => {
+  const store = createFakeStore();
+  let ahead = 0;
+  const queue = createReviewQueue({ store, boss: createFakeBoss(), config, logger: silentLogger, now: () => Date.now() + ahead });
+  const { runId } = await queue.enqueue(input());
+  await store.startRun(runId);
+
+  ahead = 50 * 60_000;
+  await queue.enqueue(input({ deliveryId: 'd2', commitSha: 'b' }));
+  assert.equal(store.state.runs[0].status, 'running');
+
+  ahead = 61 * 60_000;
+  await queue.enqueue(input({ deliveryId: 'd3', commitSha: 'c' }));
+  assert.equal(store.state.runs[0].status, 'failed');
+});
+
 test('pg-boss refusing the job rolls the run back', async () => {
   const { queue, store } = setup({ sendResult: null });
   await assert.rejects(queue.enqueue(input()), /not created/);
